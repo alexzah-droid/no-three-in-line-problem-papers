@@ -125,7 +125,7 @@ Y7 after Y77 & \(192^2\) & \(5781504647/3686400000\) & \(1.568334667657704\)\\
 \bottomrule
 \end{tabular*}
 \end{center}
-\noindent The first two rows are distinct modifications of M85. With the common
+\noindent The first two rows of Table~\ref{tab:compare} are distinct modifications of M85. With the common
 scale \(s\) of Section~\ref{sec:close}, the gain of the last row over
 the first is exactly \(s\cdot53887/3686400000\), about
 \(1.462\times10^{-5}\). The seven fine cells contribute
@@ -546,7 +546,7 @@ We count directions only up to simultaneous sign reversal.
 \small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
 \toprule
-Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
+Field & \(h_0\) & Directions tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 \midrule
 \(17X\)&41&110&\(71959657/36000000\)&\(34564179/65600000\)\\
 \(17Y/16\)&41&110&\(340845733/614400000\)&\(785628871/6297600000\)\\
@@ -607,7 +607,7 @@ implements these finite sums.
 \small
 \begin{tabular}{lrrll}
 \toprule
-Field & \(h_0\) & Pairs & Peak below \(h_0\) & Tail bound\\
+Field & \(h_0\) & Pairs tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 \midrule
 \(U+V\)&3&6&\(19191302/9595819\)&\(2162056828434257/1135829161600891\)\\
 \(17U\)&11&8&\(287838628/143937285\)&\(207385074/105554009\)\\
@@ -621,7 +621,6 @@ All bounds are below \(2\), proving feasibility and equality.
 down. Angular feasibility of this extension is open. All seven Y7 edits
 lie inside the fixed square. The proposition gives no upper bound on \(C\).
 
-\newpage
 \sect{What the angular computations must certify}\label{sec:angles}
 \noindent Write \(\widehat K_\sigma\) for the costs in
 \eqref{eq:A}--\eqref{eq:B} with \(3/\pi^2\) replaced by
@@ -1161,7 +1160,7 @@ The commands \texttt{python3 -B code/verify.py strict} and \texttt{python3 -B co
 input hashes and the validity of the local bounds at every accepted
 node. A successful test of four individual addresses alone cannot
 establish those conditions.
-\newpage
+
 \appsect{An independent bound by column jumps}\label{ind}
 \noindent We give a second test on selected receiver squares. It uses
 neither M83 clipping nor its envelopes. Both densities and the clock
@@ -1195,7 +1194,7 @@ size times the maximum allowed height. Divide by \(10^5K\), square
 and sum over the four charts with bin width \(1/N\). This gives
 uniform upper bounds before the positive combinations in Section~\ref{sec:passes}.
 
-\begin{center}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
 \tabcap{tab:ind}{Independent normalized upper bounds on four receiver squares.}
 \small
 \begin{tabular}{llrrrll}
@@ -1208,7 +1207,7 @@ Y77 & B & 372736 & 372736 & 4096 & 4096 & 0.999074\\
 Y7 & B & 11927552 & 11927552 & 65536 & 131072 & 0.999832\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{minipage}\par\medskip
 \noindent The last column rounds the normalized costs upwards.
 The last two squares touch the maximum-clock vertex of each table.
 The program \texttt{code/paper\_checks/independent.py} accepts other squares and
