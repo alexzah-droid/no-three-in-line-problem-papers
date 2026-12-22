@@ -37,3 +37,6 @@ _minted*/
 Thumbs.db
 *~
 *.swp
+
+# Keep archived verification reference logs
+!papers/order-preserving-grid-refinement/data/logs/*.log
