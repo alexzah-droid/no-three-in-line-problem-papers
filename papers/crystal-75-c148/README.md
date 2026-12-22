@@ -2,7 +2,7 @@
 
 **Russian title:** *Найдена конфигурация из 148 точек без трёх на одной прямой на решётке 75×75*
 
-**Author:** Александр Захаров (Alexander Zakharov)
+**Author:** Alexander Zakharov
 
 This folder contains the Russian manuscript (LaTeX source and compiled PDF), the coordinate dataset, and an independent exact-integer verifier for **C148** — an irreducible pure crystal of **148 points** ($m = 2n - 2$, $T = 0$) with no three points collinear on the $75 \times 75$ integer grid $\{0, \dots, 74\}^2$ (discovered December 2026).
 
