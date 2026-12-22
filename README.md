@@ -4,14 +4,17 @@ This repository hosts preprints, research articles, compiled PDFs, configuration
 
 ## Preprints
 
-*Table of contents is currently empty. Preprints and articles on the No-Three-in-Line problem will be published here as they are completed.*
+| Paper | Version | Description | Status |
+|---|---|---|---|
+| [Local refinement of a two-pass mod-17 sweep for the no-three-in-line problem](papers/r002-v5.1/) | R002 v5.1 (21 Dec 2026) | Integer grid refinement preserving sweep order and ties; conditional lower bound $\liminf D(n)/n > 1.568334666$ via seven-cell correction `Y7` plus linear extremal results ([PDF](papers/r002-v5.1/mod17.pdf), [TeX](papers/r002-v5.1/mod17.tex)) | ready for submission to Thomas Prellberg |
+| [Pure Crystal `e026` on the 75 × 75 Grid (148 Points)](papers/crystal-75-e026/) | Placeholder | Independent pure crystal of $148 = 2n - 2$ points ($T = 0$) on $75 \times 75$, found December 2026 | manuscript in progress (placeholder) |
 
 ## Repository Layout
 
-- `papers/` — LaTeX sources and manuscript folders (one directory per paper)
-- `pdf/` — compiled PDF preprints
-- `data/` — point-configuration datasets and invariants
-- `code/` — independent verification scripts and helper tools
+- `papers/` — LaTeX sources, compiled PDFs, datasets, and verification code (one directory per paper)
+- `pdf/` — shared compiled PDF preprints directory
+- `data/` — shared point-configuration datasets and invariants
+- `code/` — shared independent verification scripts and helper tools
 
 ## License
 
