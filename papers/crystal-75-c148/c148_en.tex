@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{PT Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.82]{DejaVu Sans Mono}
+
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={Alexander Zakharov},pdftitle={A Found Configuration of 148 Points with No Three on a Line on a 75×75 Grid}]{hyperref}
+
+\geometry{margin=2.2cm}
+\emergencystretch=2em
+\hbadness=10000
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newcommand{\paperrepo}{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}
+
+\title{\textbf{A Found Configuration of 148 Points with No Three on a Line on a $75 \times 75$ Grid}}
+\author{Alexander Zakharov}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the classical \emph{no-three-in-line problem} on an $n \times n$ integer grid, at most two points can be chosen in each row, so $D(n) \le 2n$. As of December 22, 2026, in Achim Flammenkamp's public archive ($431{,}028$ known solutions), full $2n$-point configurations are recorded for all $2 \le n \le 74$ as well as for $n \in \{76, 78, 80\}$; thus $n = 75$ is the smallest open grid size for which a full configuration of $2n = 150$ points is not known.
+
+In this short note, we present and independently certify an explicit configuration $C_{148}$ of $148$ points with no three on a line ($m = 148 = 2n - 2$, $T = 0$) on the $75 \times 75$ grid, and we introduce in Section~1 a compact glossary of the working terms used throughout the paper.
+
+The numerical lower bound $D(75) \ge 148$ already follows from $D(74) = 148$. The configuration $C_{148}$ uses all $75$ rows and all $75$ columns of the $75 \times 75$ grid (removing any single row and any single column leaves at most $146$ points) and is completely asymmetric ($|\operatorname{Aut}_{D_4}| = 1$). Under the symmetries of the square $D_4$ and arbitrary integer translations, the maximum overlaps of $C_{148}$ with the two known $74 \times 74$ solutions are $11$ and $10$ points out of $148$, respectively ($8$ and $9$ points for the four corner embeddings). This result does not establish the existence of a $150$-point configuration on $75 \times 75$. The full list of $148$ coordinates and its cryptographic hash are published in a public repository.
+\end{abstract}
+
+\section{Glossary}
+
+This glossary establishes the working terminology used throughout the note (for the integer grid $G_n = \{0, 1, \dots, n-1\}^2$, $n \ge 2$). Throughout, the first coordinate $x$ indexes rows and the second coordinate $y$ indexes columns.
+\begin{enumerate}
+    \item \textbf{Crystal} --- a point configuration $S \subseteq G_n$ on an integer grid; a working term for the no-three-in-line problem, not standard mathematical terminology.
+    \item \textbf{$n \times n$ crystal with $k$ points} --- a configuration of $k$ points on an $n \times n$ grid; for example, a $75 \times 75$ crystal with $148$ points.
+    \item \textbf{Pure crystal} --- a crystal with no collinear triples ($T(S) = 0$).
+    \item \textbf{Ideal crystal} --- a pure crystal of $2n$ points (achieving the upper bound $2n$).
+    \item \textbf{Triple} --- three distinct points $\{p_1, p_2, p_3\} \subseteq S$ lying on a single Euclidean line; their total count $T(S) = \sum_{L} \binom{|S \cap L|}{3}$, where the sum runs over all lines $L$ determined by pairs of points in $S$, is the collinearity defect.
+\end{enumerate}
+
+We call a pure crystal $S \subseteq G_n$ \emph{irreducible} if it is not contained in any coordinate subgrid $I \times J \subset G_n$ with $|I| = |J| = n - 1$ (that is, it does not reduce to an embedding from the $(n-1) \times (n-1)$ grid).
+
+\section{Introduction and Problem Context}
+
+The \emph{no-three-in-line problem}, posed by Henry Dudeney in 1917~\cite{Dudeney1917}, asks for the maximum number $D(n)$ of points that can be placed on the integer grid $\{0, 1, \dots, n-1\}^2$ so that no three lie on a single Euclidean line. By the pigeonhole principle, each of the $n$ horizontal rows can contain at most two points, immediately giving the trivial upper bound $D(n) \le 2n$. Heuristic arguments of Guy and Kelly~\cite{GuyKelly1968} suggest that attaining $2n$ points is probably impossible for sufficiently large $n$, yet for specific finite values of $n$ the boundary between solvable and unsolvable cases remains an active subject of computational and theoretical study.
+
+\paragraph{Status as of December 22, 2026.}
+According to the classical results~\cite{Flammenkamp1992,Flammenkamp1998}, OEIS sequence~A000769~\cite{OEIS_A000769}, and Achim Flammenkamp's current tables and public archive~\cite{FlammenkampReadme,FlammenkampTable,FlammenkampArchive} (table updated December 14, 2026; the locally verified archive snapshot \texttt{all\_known\_solutions} contains $431{,}028$ solutions, with its SHA-256 given in Section~\ref{sec:verify}), full $2n$-point no-three-in-line configurations are known for \emph{every} $n \in \{2, 3, \dots, 74\}$, as well as for the even sizes $n \in \{76, 78, 80\}$:
+\begin{itemize}
+    \item for $n = 74$, the archive records $2$ inequivalent solutions ($m = 148$, $T = 0$), both having $4$-fold rotational symmetry ($C_4$);
+    \item for $n = 76$, there are $2$ recorded solutions ($m = 152$, $T = 0$), for $n = 78$ there is $1$ solution ($m = 156$, $T = 0$), and for $n = 80$ there is $1$ solution ($m = 160$, $T = 0$);
+    \item the missing values in the range $2 \le n \le 80$ are precisely $\{75, 77, 79\}$.
+\end{itemize}
+All of the above solutions for $n \in \{74, 76, 78, 80\}$ were independently decoded from the archive and verified by us for strict equality $T = 0$. Thus, as of December 22, 2026, according to the cited sources~\cite{FlammenkampReadme,FlammenkampTable,FlammenkampArchive,OEIS_A000769}, \textbf{the $75 \times 75$ grid is the smallest open case} for which a full $2n$-point configuration ($m = 150$) is not recorded in the archive; at the same time, the absence of a record in the archive does not prove the impossibility of such a solution.
+
+\paragraph{Positioning of the result.}
+The numerical lower bound $D(75) \ge 148$ is not new in itself: it follows trivially by embedding either of the two known $74 \times 74$ solutions into one of the four corners of the $75 \times 75$ grid, leaving one empty row and one empty column. This note does not resolve the open question of whether a $150$-point configuration exists on $75 \times 75$. In the course of a computational search for pure configurations on $75 \times 75$, we obtained an explicit irreducible pure crystal $C_{148}$ of $148$ points ($m = 2n - 2$, $T = 0$) that does not reduce to any embedding from the $74 \times 74$ grid. The purpose of this note is to fix the working terminology and publish the certified example $C_{148}$ together with reproducible verification code.
+
+\section{Main Result: The Irreducible Pure Crystal \texorpdfstring{$C_{148}$}{C148}}
+
+\begin{theorem}\label{thm:main}
+On the $75 \times 75$ grid there exists an irreducible pure crystal $C_{148}$ of size $m = 148 = 2n - 2$ ($T(C_{148}) = 0$) with the following properties:
+\begin{enumerate}
+    \item All $75$ rows and all $75$ columns are non-empty: exactly $73$ rows contain $2$ points each and $2$ rows ($x \in \{36, 41\}$) contain $1$ point each; similarly, exactly $73$ columns contain $2$ points each and $2$ columns ($y \in \{37, 42\}$) contain $1$ point each.
+    \item Deleting any single row and any single column from $G_{75}$ leaves at most $146$ points of $C_{148}$; in particular, $C_{148}$ is not an embedding of any configuration from the $74 \times 74$ grid.
+    \item The configuration is completely asymmetric under the dihedral group of the square $D_4$: $|\operatorname{Aut}_{D_4}(C_{148})| = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The explicit list of all $148$ integer coordinates of $C_{148}$ is given in Appendix~\ref{app:coords}, and the machine-readable data together with the independent verification script are hosted in the public repository of this paper~\cite{PaperRepo} (see Section~\ref{sec:verify}).
+
+\emph{Verification of purity ($T = 0$).} All $148$ points are pairwise distinct and lie in $\{0, \dots, 74\}^2$. The absence of collinear triples is confirmed by two independent exact algorithms in integer arithmetic without rounding error: (a)~for each anchor point $p_i \in S$ separately, grouping the difference vectors $(x_j - x_i, y_j - y_i)$ ($j \neq i$) by reduced directions via the greatest common divisor $\gcd$ with opposite vectors identified ($21{,}756$ directed pairs, corresponding to $\binom{148}{2} = 10{,}878$ unordered pairs; parallel lines are permitted, and having no repeated directions at each anchor point is equivalent to $T(C_{148}) = 0$); (b)~direct exhaustive enumeration of all $\binom{148}{3} = 529{,}396$ triples, checking $(x_2 - x_1)(y_3 - y_1) \neq (y_2 - y_1)(x_3 - x_1)$. Both methods yield $T(C_{148}) = 0$.
+
+\emph{Verification of irreducibility and the $\le 146$ bound.} Direct counting over the coordinates in Appendix~\ref{app:coords} shows that $\min x = \min y = 0$, $\max x = \max y = 74$, the row degrees $d_{\mathrm{row}}(x) = |\{(x, y) \in S\}|$ equal $1$ for $x \in \{36, 41\}$ and $2$ for all other $x$, and the column degrees $d_{\mathrm{col}}(y) = |\{(x, y) \in S\}|$ equal $1$ for $y \in \{37, 42\}$ and $2$ for all other $y$. Moreover, direct inspection verifies that none of the four intersection cells of the degree-$1$ lines belongs to the configuration:
+\[
+    \{36, 41\} \times \{37, 42\} \cap C_{148} = \varnothing.
+\]
+Now let $r \in \{0, \dots, 74\}$ and $c \in \{0, \dots, 74\}$ be an arbitrary row and column. The number of points of $C_{148}$ lying in the union of row $r$ and column $c$ is
+\[
+    \Delta(r, c) = d_{\mathrm{row}}(r) + d_{\mathrm{col}}(c) - \mathbf{1}_{(r, c) \in C_{148}}.
+\]
+If $(r, c) \notin C_{148}$, then $\Delta(r, c) = d_{\mathrm{row}}(r) + d_{\mathrm{col}}(c) \ge 1 + 1 = 2$. If $(r, c) \in C_{148}$, then since $\{36, 41\} \times \{37, 42\} \cap C_{148} = \varnothing$, at least one of $d_{\mathrm{row}}(r), d_{\mathrm{col}}(c)$ equals $2$, whence $\Delta(r, c) \ge 1 + 2 - 1 = 2$. Consequently, deleting any single row and any single column leaves $|S| - \Delta(r, c) \le 148 - 2 = 146$ points.
+
+\emph{Symmetries.} Direct verification of all $8$ elements of the dihedral group $D_4$ (rotations by $0^\circ, 90^\circ, 180^\circ, 270^\circ$ and reflections) shows that the identity transformation $\mathrm{id}$ is the only element mapping $C_{148}$ onto itself.
+\end{proof}
+
+A summary of the verified invariants of $C_{148}$ is given in Table~\ref{tab:invariants}. The configuration $C_{148}$ was discovered during a computational search for pure crystals on the $75 \times 75$ grid.
+
+\begin{table}[ht]
+\centering
+\caption{Verified invariants of the pure crystal $C_{148}$ on the $75 \times 75$ grid.}
+\label{tab:invariants}
+\small
+\begin{tabular}{@{}lp{9.8cm}@{}}
+\toprule
+Invariant & Verified value \\
+\midrule
+Grid size $n$ & $75$ \\
+Number of points $m = |S|$ & $148 = 2n - 2$ \\
+Collinearity defect $T(S)$ & $0$ (verified via $\gcd$ and exhaustive check of $529{,}396$ triples) \\
+Bounding box & $x \in [0, 74]$, $y \in [0, 74]$ (full $75 \times 75$ span) \\
+Row degree distribution & $73$ rows of degree $2$; $2$ rows ($x \in \{36, 41\}$) of degree $1$; $0$ empty \\
+Column degree distribution & $73$ columns of degree $2$; $2$ columns ($y \in \{37, 42\}$) of degree $1$; $0$ empty \\
+Cells $\{36, 41\} \times \{37, 42\} \cap S$ & $\varnothing$ (deleting any $1$ row and $1$ column leaves $\le 146$ points) \\
+Symmetry group $\operatorname{Aut}_{D_4}(S)$ & $\{\mathrm{id}\}$, order $1$ (complete asymmetry) \\
+Centrally symmetric pairs ($C_2$) & exactly $2$ points satisfy $(74 - x, 74 - y) \in S$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Maximum Overlaps with Known Solutions on \texorpdfstring{$74 \times 74$}{74x74}}
+
+Even if a configuration on $75 \times 75$ does not formally embed into $74 \times 74$, it could still be a small local perturbation of one of the two known $74 \times 74$ solutions. To quantify proximity, we computed the exact maximum overlaps of $C_{148}$ with \emph{both} known $74 \times 74$ solutions from Flammenkamp's archive (denoted \texttt{F74\_0} and \texttt{F74\_1}; both have $m = 148$, $T = 0$, and $|\operatorname{Aut}_{D_4}| = 4$).
+
+For any pair of configurations $(A, B)$ with $A \subset G_{75}$ and $B \subset G_{74}$, we considered two measures of maximum coincidence:
+\begin{enumerate}
+    \item $\operatorname{ov}_{\mathrm{corner}}(A, B) = \max_{g \in D_4,\; \delta \in \{0,1\}^2} |A \cap (g(B) + \delta)|$ --- the maximum over all $8$ symmetries in $D_4$ and all $4$ corner embeddings $74 \times 74 \hookrightarrow 75 \times 75$;
+    \item $\operatorname{ov}_{\mathrm{shift}}(A, B) = \max_{g \in D_4,\; v \in \mathbb{Z}^2} |A \cap (g(B) + v)|$ --- the maximum over all symmetries in $D_4$ and arbitrary integer translations.
+\end{enumerate}
+
+The exact results are summarized in Table~\ref{tab:overlaps}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact maximum overlaps of $C_{148}$ with both of Flammenkamp's solutions for $n = 74$.}
+\label{tab:overlaps}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Compared configurations & Max $D_4 \times 4$ corners & Max $D_4 + \text{shift}$ \\
+\midrule
+$C_{148}$ vs \texttt{F74\_0} (corners: $(0,0){:}5,\,(0,1){:}4,\,(1,0){:}8,\,(1,1){:}5$) & \textbf{8} & \textbf{11} \\
+$C_{148}$ vs \texttt{F74\_1} (corners: $(0,0){:}7,\,(0,1){:}8,\,(1,0){:}9,\,(1,1){:}7$) & \textbf{9} & \textbf{10} \\
+\texttt{F74\_0} vs \texttt{F74\_1} (on $74 \times 74$, $D_4$ / $D_4 + \text{shift}$) & 8 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:overlaps}, even under arbitrary symmetries from $D_4$ and arbitrary integer translations, obtaining $C_{148}$ from \texttt{F74\_0} requires replacing at least $148 - 11 = 137$ points, and from \texttt{F74\_1} at least $148 - 10 = 138$ points. For the four corner embeddings, the corresponding lower bounds are $148 - 8 = 140$ and $148 - 9 = 139$ points (these counts measure the number of non-matching points between the two sets, with no assumptions on the validity of intermediate configurations).
+
+\section{Verification and Reproducibility}\label{sec:verify}
+
+So that any reader can independently confirm every claim of Theorem~\ref{thm:main} in a fraction of a second, we provide the canonical checksums and verification protocol:
+\begin{itemize}
+    \item \textbf{Public repository (data \texttt{data/c148\_coords.txt} and script \texttt{code/verify.py}):}\\
+    \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}
+    \item \textbf{Canonical format of $C_{148}$:} compact JSON array of $148$ lexicographically sorted pairs \texttt{[[0,24],[0,50],...,[74,38]]} without whitespace (UTF-8 encoding).
+    \item \textbf{SHA-256 of the canonical list $C_{148}$:}\\
+    \texttt{29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d}
+    \item \textbf{SHA-256 of the verified archive snapshot \texttt{all\_known\_solutions}~\cite{FlammenkampArchive} ($431{,}028$ lines):}\\
+    \texttt{40951f87a20bc206462bdd531f55c85a1ef0616e13dae857cf6afd141cbee8a0}
+\end{itemize}
+Independent verification reduces to five elementary steps: (1)~read the $148$ pairs from Appendix~\ref{app:coords} and verify the SHA-256 hash; (2)~confirm that all $148$ coordinate pairs $(x, y)$ lie in $\{0, \dots, 74\}^2$ and are pairwise distinct; (3)~check the condition $(x_2 - x_1)(y_3 - y_1) \neq (y_2 - y_1)(x_3 - x_1)$ across all $529{,}396$ triples (or group reduced directions separately at each anchor point); (4)~check the row and column degree histograms and verify that $\{36, 41\} \times \{37, 42\}$ contains no points; (5)~check the action of all $8$ symmetries of $D_4$ (as well as the number of points invariant under $180^\circ$ rotation for the last row of Table~\ref{tab:invariants}). The script \texttt{code/verify.py} implements all checks using explicit conditionals (without critical reliance on Python \texttt{assert} statements, which are disabled under the \texttt{-O} flag), so it runs reliably both under \texttt{python3 -I -B code/verify.py} and with \texttt{-O}.
+
+\section{Conclusion}
+
+In this note, we introduced a compact working glossary for the problem and presented a certified irreducible pure crystal $C_{148}$ of size $m = 148 = 2n - 2$ on the $75 \times 75$ grid. The configuration $C_{148}$ uses all rows and columns of the $75 \times 75$ grid and is completely asymmetric ($|\operatorname{Aut}_{D_4}| = 1$). Under the symmetries of the square and arbitrary integer translations, its maximum overlaps with the two examined $74 \times 74$ solutions are $11$ and $10$ points out of $148$, respectively. This result does not establish the existence of a $150$-point configuration on $75 \times 75$. The coordinates of $C_{148}$ and the verification script are published in the public repository~\cite{PaperRepo}.
+
+\begin{thebibliography}{9}
+
+\bibitem{Dudeney1917}
+H.~E.~Dudeney, \emph{Amusements in Mathematics}, Thomas Nelson and Sons, London, 1917, Problem~317 (A Puzzle with Pawns).
+
+\bibitem{FlammenkampReadme}
+A.~Flammenkamp, \emph{Progress in the No-Three-in-Line-Problem}, \url{https://wwwhomes.uni-bielefeld.de/~achim/no3in/readme.html} (accessed December 2026).
+
+\bibitem{FlammenkampTable}
+A.~Flammenkamp, \emph{Table of known no-three-in-line solutions} (updated December 14, 2026),\\
+\url{https://wwwhomes.uni-bielefeld.de/~achim/no3in/table.html}.
+
+\bibitem{FlammenkampArchive}
+A.~Flammenkamp, \emph{Downloadable archive \texttt{all\_known\_solutions}} ($431{,}028$ solutions, snapshot verified December 22, 2026),\\
+\url{https://wwwhomes.uni-bielefeld.de/~achim/no3in/download/all_known_solutions}.
+
+\bibitem{Flammenkamp1992}
+A.~Flammenkamp, \emph{Progress in the no-three-in-line problem}, Journal of Combinatorial Theory, Series A \textbf{60} (1992), 305--311. \url{https://doi.org/10.1016/0097-3165(92)90012-J}
+
+\bibitem{Flammenkamp1998}
+A.~Flammenkamp, \emph{Progress in the no-three-in-line problem, II}, Journal of Combinatorial Theory, Series A \textbf{81} (1998), 108--113. \url{https://doi.org/10.1006/jcta.1997.2829}
+
+\bibitem{GuyKelly1968}
+R.~K.~Guy and P.~A.~Kelly, \emph{The no-three-in-line problem}, Canadian Mathematical Bulletin \textbf{11} (1968), 527--531.
+
+\bibitem{OEIS_A000769}
+OEIS Foundation Inc., \emph{Sequence A000769: Number of inequivalent solutions to the no-3-in-line problem on an $n \times n$ grid}, \url{https://oeis.org/A000769}.
+
+\bibitem{PaperRepo}
+A.~Zakharov, \emph{No-three-in-line preprints repository: \texttt{papers/crystal-75-c148/}} (tag \texttt{v2}),\\
+\url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Full Coordinate List of the Pure Crystal \texorpdfstring{$C_{148}$}{C148}}\label{app:coords}
+
+Below are all $148$ integer points $(x, y) \in \{0, \dots, 74\}^2$ of the configuration $C_{148}$ in lexicographic order. Canonical SHA-256 of the compact JSON coordinate array (\texttt{[[0,24]},~\dots, \texttt{[74,38]]}):
+
+\noindent\texttt{29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d}.
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rc@{\hspace{12pt}}rc@{\hspace{12pt}}rc@{\hspace{12pt}}rc@{}}
+\toprule
+\# & $(x,y)$ & \# & $(x,y)$ & \# & $(x,y)$ & \# & $(x,y)$ \\
+\midrule
+  1 & ( 0,\,24) &  38 & (18,\,71) &  75 & (37,\, 3) & 112 & (56,\,32) \\
+  2 & ( 0,\,50) &  39 & (19,\,65) &  76 & (38,\,28) & 113 & (57,\,35) \\
+  3 & ( 1,\,30) &  40 & (19,\,68) &  77 & (38,\,48) & 114 & (57,\,53) \\
+  4 & ( 1,\,32) &  41 & (20,\, 5) &  78 & (39,\, 9) & 115 & (58,\,62) \\
+  5 & ( 2,\,37) &  42 & (20,\,69) &  79 & (39,\,58) & 116 & (58,\,69) \\
+  6 & ( 2,\,47) &  43 & (21,\,58) &  80 & (40,\,34) & 117 & (59,\,29) \\
+  7 & ( 3,\,19) &  44 & (21,\,66) &  81 & (40,\,41) & 118 & (59,\,62) \\
+  8 & ( 3,\,50) &  45 & (22,\,11) &  82 & (41,\,70) & 119 & (60,\,64) \\
+  9 & ( 4,\,42) &  46 & (22,\,31) &  83 & (42,\, 2) & 120 & (60,\,67) \\
+ 10 & ( 4,\,54) &  47 & (23,\, 8) &  84 & (42,\,57) & 121 & (61,\,15) \\
+ 11 & ( 5,\,21) &  48 & (23,\,74) &  85 & (43,\,12) & 122 & (61,\,16) \\
+ 12 & ( 5,\,59) &  49 & (24,\, 1) &  86 & (43,\,23) & 123 & (62,\,44) \\
+ 13 & ( 6,\,20) &  50 & (24,\, 4) &  87 & (44,\, 2) & 124 & (62,\,57) \\
+ 14 & ( 6,\,46) &  51 & (25,\,48) &  88 & (44,\,65) & 125 & (63,\,14) \\
+ 15 & ( 7,\,51) &  52 & (25,\,56) &  89 & (45,\,60) & 126 & (63,\,23) \\
+ 16 & ( 7,\,61) &  53 & (26,\,26) &  90 & (45,\,68) & 127 & (64,\,30) \\
+ 17 & ( 8,\,22) &  54 & (26,\,39) &  91 & (46,\,39) & 128 & (64,\,55) \\
+ 18 & ( 8,\,35) &  55 & (27,\, 3) &  92 & (46,\,72) & 129 & (65,\,40) \\
+ 19 & ( 9,\,20) &  56 & (27,\,36) &  93 & (47,\,36) & 130 & (65,\,53) \\
+ 20 & ( 9,\,45) &  57 & (28,\, 7) &  94 & (47,\,49) & 131 & (66,\,14) \\
+ 21 & (10,\,52) &  58 & (28,\,15) &  95 & (48,\,19) & 132 & (66,\,24) \\
+ 22 & (10,\,61) &  59 & (29,\,10) &  96 & (48,\,27) & 133 & (67,\,29) \\
+ 23 & (11,\,18) &  60 & (29,\,73) &  97 & (49,\,71) & 134 & (67,\,55) \\
+ 24 & (11,\,31) &  61 & (30,\,52) &  98 & (49,\,74) & 135 & (68,\,16) \\
+ 25 & (12,\,59) &  62 & (30,\,63) &  99 & (50,\, 1) & 136 & (68,\,54) \\
+ 26 & (12,\,60) &  63 & (31,\,18) & 100 & (50,\,67) & 137 & (69,\,21) \\
+ 27 & (13,\, 8) &  64 & (31,\,73) & 101 & (51,\,44) & 138 & (69,\,33) \\
+ 28 & (13,\,11) &  65 & (32,\, 0) & 102 & (51,\,64) & 139 & (70,\,25) \\
+ 29 & (14,\,13) &  66 & (32,\, 5) & 103 & (52,\, 9) & 140 & (70,\,56) \\
+ 30 & (14,\,46) &  67 & (33,\,34) & 104 & (52,\,17) & 141 & (71,\,28) \\
+ 31 & (15,\, 6) &  68 & (33,\,41) & 105 & (53,\, 6) & 142 & (71,\,38) \\
+ 32 & (15,\,13) &  69 & (34,\,17) & 106 & (53,\,70) & 143 & (72,\,43) \\
+ 33 & (16,\,22) &  70 & (34,\,66) & 107 & (54,\, 7) & 144 & (72,\,45) \\
+ 34 & (16,\,40) &  71 & (35,\,27) & 108 & (54,\,10) & 145 & (73,\,25) \\
+ 35 & (17,\,43) &  72 & (35,\,47) & 109 & (55,\, 4) & 146 & (73,\,51) \\
+ 36 & (17,\,63) &  73 & (36,\,72) & 110 & (55,\,49) & 147 & (74,\,33) \\
+ 37 & (18,\,26) &  74 & (37,\, 0) & 111 & (56,\,12) & 148 & (74,\,38) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
