@@ -1,0 +1,61 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Liberation Sans}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+
+\definecolor{asymblue}{HTML}{2563EB}
+\definecolor{natred}{HTML}{DC2626}
+\definecolor{c4teal}{HTML}{0D9488}
+\definecolor{c2amber}{HTML}{D97706}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=14.4cm,
+  height=5.6cm,
+  ybar,
+  bar width=3.5pt,
+  bar shift=0pt,
+  xlabel={Grid size $n$},
+  ylabel={Point gain $\Delta = k_{\mathrm{new}} - k_{\mathrm{cat}}$},
+  xmin=100, xmax=202,
+  ymin=0, ymax=7.0,
+  xtick={105,110,120,130,140,150,160,170,180,190,200},
+  ytick={0,1,2,3,4,5,6},
+  ymajorgrids=true,
+  major grid style={gray!22},
+  tick label style={font=\small},
+  label style={font=\small\bfseries},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,column sep=12pt,font=\footnotesize,fill=white,draw=gray!40,cells={anchor=west}},
+]
+\addplot[fill=asymblue, draw=asymblue!80!black] coordinates {
+  (106,1) (107,3) (108,3) (109,1) (133,1) (134,1) (139,1) (142,4) (143,1) (150,1) (151,1) (154,2) (158,1) (161,1) (162,1) (167,1) (169,1) (170,1) (173,1) (174,1) (175,6) (177,3) (181,2) (182,2) (183,2) (185,2) (190,1) (195,2) (197,1) (198,1)
+};
+\addlegendentry{Asymmetric lift/crop improvements (30 grids)}
+
+\addplot[fill=natred, draw=natred!80!black] coordinates {
+  (176,3)
+};
+\addlegendentry{Native catalogue record beaten ($n{=}176$, $+3$)}
+
+\addplot[fill=c4teal, draw=c4teal!80!black] coordinates {
+  (178,2)
+};
+\addlegendentry{$C_4$ symmetric record ($n{=}178$, $+2$)}
+
+\addplot[fill=c2amber, draw=c2amber!80!black] coordinates {
+  (186,4)
+};
+\addlegendentry{$C_2$ symmetric record ($n{=}186$, $+4$)}
+
+\node[font=\scriptsize\bfseries, anchor=south west, xshift=-2pt, yshift=2pt] at (axis cs:104.5,3) {$107,108\,({+}3)$};
+\node[font=\scriptsize\bfseries, above, yshift=2pt] at (axis cs:142,4) {$142\,({+}4)$};
+\node[font=\scriptsize\bfseries, above, yshift=2pt] at (axis cs:175,6) {$175\,({+}6)$};
+\node[font=\scriptsize\bfseries, anchor=south west, xshift=1pt, yshift=2pt, natred] at (axis cs:175.6,3) {$176,177$};
+\node[font=\scriptsize\bfseries, above, yshift=2pt, c2amber] at (axis cs:186,4) {$186\,({+}4)$};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}
