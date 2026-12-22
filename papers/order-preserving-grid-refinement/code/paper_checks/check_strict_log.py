@@ -3,8 +3,8 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "code"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "code" / "lib"))
 import audit
 
 
@@ -33,7 +33,7 @@ def extract(lines):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O")
-    reference = (ROOT/"logs/audit/wide.txt").read_text().splitlines()
+    reference = (ROOT/"data/logs/audit/wide.txt").read_text().splitlines()
     current = Path(sys.argv[1]).read_text().splitlines()
     if current[-1] != "DONE strict" or extract(current) != extract(reference):
         raise ValueError("strict replay missing or differs from wide run")

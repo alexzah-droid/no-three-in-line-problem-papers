@@ -1,5 +1,8 @@
 """Small exact controls for the column-jump method. Run with python3 -B."""
 from fractions import Fraction as Q
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from independent import chart, clock, envelope
 from pathlib import Path
 import sys

@@ -4,7 +4,8 @@ from hashlib import sha256
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
 S = Q("1.00000073888263036")
 DEN = 96**2 * 100000
 
@@ -17,7 +18,7 @@ def require(ok, label):
 def fields(work, name, k, manifest="GENERATED.sha256"):
     data = (work / name).read_bytes()
     require(f"{sha256(data).hexdigest()}  {name}" in
-            (ROOT / manifest).read_text().splitlines(), name)
+            (DATA / manifest).read_text().splitlines(), name)
     rows = [list(map(int, row.split())) for row in data.splitlines()]
     require(rows[0] == [k, 17, 1, 4, 1, 100000, 1000000], "header")
     t = rows[2*k+1:]
@@ -100,5 +101,5 @@ def check(work):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("usage: python3 -B paper/check.py WORK")
+        sys.exit("usage: python3 -B code/paper_checks/check.py WORK")
     check(Path(sys.argv[1]))

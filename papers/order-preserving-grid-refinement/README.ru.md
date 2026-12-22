@@ -2,11 +2,11 @@
 
 *Order-Preserving Local Grid Refinement for Two-Pass Lower Bounds in the No-Three-in-Line Problem — приложение к конструкции mod-17 ($p = 17$)*
 
-- **Автор:** Александр Захаров (Alex Zah)
-- **Версия:** Preprint v5.1 (21 декабря 2026)
+- **Автор:** Александр Захаров (Alexander Zakharov)
+- **Версия:** Preprint v5.1 (21 декабря 2026) — [тег `opgr-v5.1`](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/opgr-v5.1/papers/order-preserving-grid-refinement)
 - **Параметр конструкции:** mod-17 ($p = 17$)
 - **Статус:** ready for submission to Thomas Prellberg (готов к отправке Томасу Преллбергу)
-- **Папка в репозитории:** [papers/order-preserving-grid-refinement](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/main/papers/order-preserving-grid-refinement)
+- **Папка в репозитории:** [papers/order-preserving-grid-refinement](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/opgr-v5.1/papers/order-preserving-grid-refinement)
 
 ## Аннотация и обзор
 
@@ -21,8 +21,8 @@ $$\liminf_{n\to\infty} \frac{D(n)}{n} > 1.568334666$$
 - `mod17.tex` — автономный исходник LaTeX (Preprint v5.1)
 - `mod17.pdf` — скомпилированный PDF (собран через Tectonic)
 - `docs/` — заметки по верификации из библиографии (`AUDIT.md`, `GEOMETRY.md`)
-- `data/` — патчи таблиц (`y7.json`, `y77.json`) и манифесты контрольных сумм (`SHA256SUMS`, `UPSTREAM.sha256`, `GENERATED.sha256`)
-- `code/` — точка входа верификатора (`verify.py`), вспомогательные модули (`lib/`) и независимые скрипты проверки утверждений статьи (`paper_checks/`: `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `independent.py`, `strip_kernel.cpp` и др.)
+- `data/` — патчи таблиц (`y7.json`, `y77.json`), манифесты контрольных сумм (`SHA256SUMS`, `UPSTREAM.sha256`, `GENERATED.sha256`) и эталонные журналы повторов (`logs/`)
+- `code/` — точка входа верификатора (`verify.py`), вспомогательные модули (`lib/`) и независимые скрипты проверки утверждений статьи (`paper_checks/`: `check.py`, `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `check_source.py`, `independent.py`, `strip_kernel.cpp` и др.)
 - `README.md` — английская версия описания
 
 ## Сборка PDF
@@ -35,4 +35,16 @@ tectonic mod17.tex
 
 ## Верификация
 
-Независимые алгебраические и LP-проверки из статьи сохранены в `code/paper_checks/` (например, `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `test_independent.py`), а полный драйвер верификации и модули — в `code/verify.py` и `code/lib/` вместе с манифестами в `data/`.
+Из каталога `papers/order-preserving-grid-refinement/`:
+
+```bash
+sha256sum -c data/SHA256SUMS
+python3 -B code/verify.py quick
+# Подставьте WORK из вывода verify.py quick:
+python3 -B code/paper_checks/check.py WORK
+python3 -B code/paper_checks/check_optimum.py WORK/base/m85_p17_cert_final_96.dat data
+python3 -B code/paper_checks/check_axis.py
+python3 -B code/paper_checks/check_axis_lp.py
+python3 -B code/paper_checks/check_source.py
+python3 -B code/paper_checks/test_independent.py
+```

@@ -84,7 +84,7 @@ def main():
         assert depth>=0 and d==root*2**depth and n==ns[min(depth,len(ns)-1)]
         assert d<=(256 if stage else 4096) and 0<=x<k*d and 0<=y<k*d and u in (0,1)
         log = (work/"base/replays/cert_full_replay.log" if label=="base"
-               else audit.ROOT/("logs/"+label+".log"))
+               else audit.DATA/("logs/"+label+".log"))
         assert q==audit.tree(label,audit.normalize(log))[stage]
         exe,path = observe.build(work,label,stage)
         bins = observe.observe(exe,path,stage,address,q)

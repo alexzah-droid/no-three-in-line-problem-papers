@@ -9,7 +9,8 @@ import ranges
 
 if not __debug__:
     raise SystemExit("Run without -O")
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
 SCALE = Q("1.00000073888263036")
 SIGNS = ((0, 1), (1, 0))
 SPECS = {
@@ -59,7 +60,7 @@ def changes(name, old, new, factor, count, gain, cut, minimum):
             v = y[i][j]-oy[i//factor][j//factor]
             if v:
                 delta[i, j] = v
-    patch = json.loads((ROOT / "patches" / (name+".json")).read_text())
+    patch = json.loads((DATA / (name+".json")).read_text())
     assert patch == [[i, j, h] for (i, j), h in sorted(delta.items()) if i <= j]
     assert len(delta) == count and sum(delta.values()) == gain
     assert min(t[i+a][j+b] for i, j in delta for a in range(2) for b in range(2)) == minimum >= cut
@@ -236,9 +237,9 @@ def run(work):
     changes("y77", m85, y77, 1, 77, 35651, 1980001, 1980001)
     changes("y7", y77, y7, 2, 7, 24047, 2131900, 2131975)
     logs = {"base": normalize(base / "replays/h4_ubsan_32t_replay.log"),
-            "y77": normalize(ROOT / "logs/y77.log"), "y7": normalize(ROOT / "logs/y7.log")}
+            "y77": normalize(DATA / "logs/y77.log"), "y7": normalize(DATA / "logs/y7.log")}
     compare_replay(logs["base"], normalize(base / "replays/cert_full_replay.log"))
-    compare_replay(logs["y7"], normalize(ROOT / "logs/replay-y7.log"))
+    compare_replay(logs["y7"], normalize(DATA / "logs/replay-y7.log"))
     m0, a = inspect("base", m85, logs["base"])
     m1, b = inspect("y77", y77, logs["y77"])
     m2, c = inspect("y7", y7, logs["y7"])

@@ -95,19 +95,19 @@ def run(work, label, threads, sample=False):
     data = {"base": "base/m85_p17_cert_final_96.dat", "y77": "y77.dat", "y7": "y7.dat"}[label]
     source = {"base": "base/m83_verify_int128.cpp", "y77": "verify77.cpp", "y7": "verify7.cpp"}[label]
     reference = (work / "base/replays/cert_full_replay.log" if label == "base"
-                 else audit.ROOT / "logs" / (label+".log"))
+                 else audit.DATA / "logs" / (label+".log"))
     cpp = work / (label+"-trace.cpp")
     cpp.write_text(instrument((work/source).read_text()))
     digest = hashlib.sha256(cpp.read_bytes()).hexdigest()
     print("SOURCE", label, digest, flush=True)
-    records = (audit.ROOT / "logs/audit/wide.txt").read_text().splitlines()
+    records = (audit.DATA / "logs/audit/wide.txt").read_text().splitlines()
     if records.count(f"SOURCE {label} {digest}") != 1:
         raise ValueError(f"Unrecognized instrumented source for {label}")
     exe = work / (label+"-trace")
     subprocess.run([os.environ.get("CXX", "clang++"), "-std=c++20", "-O3", "-pthread",
                     "-fsanitize=signed-integer-overflow,shift,integer-divide-by-zero,bounds",
                     "-fsanitize-trap=all", str(cpp), "-o", str(exe)], check=True)
-    addresses = (audit.ROOT / "logs/audit/addresses.txt").read_text().splitlines()
+    addresses = (audit.DATA / "logs/audit/addresses.txt").read_text().splitlines()
     expected = [line.split() for line in addresses if line.split()[1] == label]
     assert len(expected) == (2 if label == "base" else 1)
     if sample:

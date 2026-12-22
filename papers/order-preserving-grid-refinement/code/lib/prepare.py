@@ -6,7 +6,8 @@ import subprocess
 import sys
 import grid
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
 UPSTREAM = "https://raw.githubusercontent.com/dualverse-ai/no-three-in-line/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883"
 if not __debug__:
     raise SystemExit("Run without -O")
@@ -19,7 +20,7 @@ def verified(data, digest, name):
 
 
 def prepare(base, dst):
-    for line in (ROOT / "UPSTREAM.sha256").read_text().splitlines():
+    for line in (DATA / "UPSTREAM.sha256").read_text().splitlines():
         digest, name = line.split()
         if base:
             data = (Path(base) / name).read_bytes()
@@ -35,7 +36,7 @@ def prepare(base, dst):
     original = dst / "base/m85_p17_cert_final_96.dat"
     rows = [list(map(int, row.split())) for row in original.read_text().splitlines()]
     assert rows[0] == [96, 17, 1, 4, 1, 100000, 1000000]
-    changes = json.loads((ROOT / "patches/y77.json").read_text())
+    changes = json.loads((DATA / "y77.json").read_text())
     seen = set()
     for x, y, h in changes:
         assert all(type(u) is int for u in (x, y, h))
@@ -50,7 +51,7 @@ def prepare(base, dst):
     with (dst / "y77.dat").open("x") as out:
         for row in rows:
             print(*row, file=out)
-    grid.apply(dst / "y77.dat", ROOT / "patches/y7.json", dst / "y7.dat")
+    grid.apply(dst / "y77.dat", DATA / "y7.json", dst / "y7.dat")
 
     # Generate exactly the four edits used in the PrimeTail98a replay of Y77.
     m83 = dst / "base/m83_verify_int128.cpp"
@@ -65,9 +66,9 @@ def prepare(base, dst):
         assert source.count(before) == 1
         source = source.replace(before, after)
     (dst / "verify77.cpp").write_text(source)
-    subprocess.run([sys.executable, "-B", str(ROOT / "code/make_verifier.py"),
+    subprocess.run([sys.executable, "-B", str(ROOT / "code/lib/make_verifier.py"),
                     str(m83), "2131900", str(dst / "verify7.cpp")], check=True)
-    for line in (ROOT / "GENERATED.sha256").read_text().splitlines():
+    for line in (DATA / "GENERATED.sha256").read_text().splitlines():
         digest, name = line.split()
         verified((dst / name).read_bytes(), digest, name)
         print("OK", name)

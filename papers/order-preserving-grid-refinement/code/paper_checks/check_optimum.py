@@ -139,5 +139,5 @@ def main(table, patches):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("usage: python3 -B check_optimum.py M85.dat patches/")
+        raise SystemExit("usage: python3 -B code/paper_checks/check_optimum.py M85.dat data/")
     main(*map(Path, sys.argv[1:]))

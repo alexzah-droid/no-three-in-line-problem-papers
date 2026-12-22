@@ -9,14 +9,15 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
 if not __debug__:
     raise SystemExit("Run without -O")
 sys.dont_write_bytecode = True
 
 
 def manifest():
-    entries = (ROOT / "SHA256SUMS").read_text().splitlines()
+    entries = (DATA / "SHA256SUMS").read_text().splitlines()
     for entry in entries:
         digest, name = entry.split()
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
@@ -32,7 +33,7 @@ def main():
     parser.add_argument("--work-root", type=Path, help="Existing, writable parent for a new run directory")
     args = parser.parse_args()
     manifest()
-    sys.path.insert(0, str(ROOT / "code"))
+    sys.path.insert(0, str(ROOT / "code" / "lib"))
     import audit
     import prepare
     from controls import controls
@@ -58,8 +59,8 @@ def main():
     modes = {"quick": (), "smoke": ("y7", "y77"), "legacy-full": all_trees}
     files = {"base": ("base/m83_verify_int128.cpp", "base/m85_p17_cert_final_96.dat",
                       work / "base/replays/h4_ubsan_32t_replay.log"),
-             "y77": ("verify77.cpp", "y77.dat", ROOT / "logs/y77.log"),
-             "y7": ("verify7.cpp", "y7.dat", ROOT / "logs/y7.log")}
+             "y77": ("verify77.cpp", "y77.dat", DATA / "logs/y77.log"),
+             "y7": ("verify7.cpp", "y7.dat", DATA / "logs/y7.log")}
     for label in modes[args.mode]:
         cpp, dat, reference = files[label]
         exe = work / ("run-"+label)

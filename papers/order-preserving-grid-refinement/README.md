@@ -2,11 +2,11 @@
 
 *Application to the mod-17 ($p = 17$) wavefront construction*
 
-- **Author:** Alexander Zakharov (Alex Zah)
-- **Version:** Preprint v5.1 (21 December 2026)
+- **Author:** Alexander Zakharov
+- **Version:** Preprint v5.1 (21 December 2026) — [release tag `opgr-v5.1`](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/opgr-v5.1/papers/order-preserving-grid-refinement)
 - **Construction parameter:** mod-17 ($p = 17$)
 - **Status:** ready for submission to Thomas Prellberg
-- **Repository folder:** [papers/order-preserving-grid-refinement](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/main/papers/order-preserving-grid-refinement)
+- **Repository folder:** [papers/order-preserving-grid-refinement](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/opgr-v5.1/papers/order-preserving-grid-refinement)
 
 ## Abstract / Overview
 
@@ -21,8 +21,8 @@ with angular slack above $1.39 \cdot 10^{-9}$ (and a strict bound of $1.56833466
 - `mod17.tex` — self-contained LaTeX source (Preprint v5.1)
 - `mod17.pdf` — compiled PDF (built with Tectonic)
 - `docs/` — verification notes referenced in the bibliography (`AUDIT.md`, `GEOMETRY.md`)
-- `data/` — patch definitions (`y7.json`, `y77.json`) and SHA-256 manifests (`SHA256SUMS`, `UPSTREAM.sha256`, `GENERATED.sha256`)
-- `code/` — verification entry point (`verify.py`), supporting library modules (`lib/`), and paper-level check scripts (`paper_checks/`, including `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `independent.py`, `strip_kernel.cpp`)
+- `data/` — patch definitions (`y7.json`, `y77.json`), SHA-256 manifests (`SHA256SUMS`, `UPSTREAM.sha256`, `GENERATED.sha256`), and reference replay logs (`logs/`)
+- `code/` — verification entry point (`verify.py`), supporting library modules (`lib/`), and paper-level check scripts (`paper_checks/`, including `check.py`, `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `check_source.py`, `independent.py`, `strip_kernel.cpp`)
 - `README.ru.md` — Russian version of this document
 
 ## How to Compile
@@ -35,4 +35,22 @@ tectonic mod17.tex
 
 ## How to Verify
 
-Standalone algebraic and LP checks from the paper are archived in `code/paper_checks/` (for example `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, and `test_independent.py`), and the full verification driver and modules are archived in `code/verify.py` and `code/lib/` alongside the manifests in `data/`.
+From `papers/order-preserving-grid-refinement/`:
+
+```bash
+sha256sum -c data/SHA256SUMS
+python3 -B code/verify.py quick
+# Replace WORK with the temporary directory printed by verify.py quick:
+python3 -B code/paper_checks/check.py WORK
+python3 -B code/paper_checks/check_optimum.py WORK/base/m85_p17_cert_final_96.dat data
+python3 -B code/paper_checks/check_axis.py
+python3 -B code/paper_checks/check_axis_lp.py
+python3 -B code/paper_checks/check_source.py
+python3 -B code/paper_checks/test_independent.py
+```
+
+To recompute the angular bounds from the roots (requires Clang with C++20 and `__int128`):
+
+```bash
+python3 -B code/verify.py strict --threads 1
+```

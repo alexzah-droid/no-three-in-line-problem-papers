@@ -1,167 +1,49 @@
-# Геометрия M83 и независимая проверка отдельных интервалов
+# Geometry of M83 Envelopes and Independent Interval Sampling
 
-[Метод](METHOD.md) · [диапазоны операций](RANGES.md) · [воспроизведение](REPRODUCE.md)
+See also: [Verification Audit Notes](AUDIT.md) · [Verification Driver](../code/verify.py)
 
-Здесь разобраны две разные задачи. Для переноса мажоранты на целый треугольник
-используем свойства формул [M83](https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/m83_verify_int128.cpp).
-Для независимой выборочной проверки начинаем с полигонов источника и самостоятельно
-ограничиваем интеграл по угловому интервалу. Четыре точки сами по себе
-не доказывают утверждения о всём треугольнике.
+This note addresses two distinct questions. First, how the majorants in the pinned upstream verifier [`m83_verify_int128.cpp`](https://github.com/dualverse-ai/no-three-in-line/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/m83_verify_int128.cpp) transfer from three vertices to an entire receiver triangle. Second, how the independent sampling check (`code/lib/geometry.py`, `code/lib/polygon.py`) starts directly from source polygons and bounds the integral over selected slope bins. Checking four individual addresses does not by itself prove the uniform bound over every triangle.
 
-## 1. Как мажоранта переносится на треугольник
+## 1. Transferring the Majorant to a Receiver Triangle
 
-Разбиваем направления на четыре карты поворотом осей и отражением.
-В каждой карте прямая имеет уравнение $y-p_y=m(x-p_x)$, $0\le m\le1$.
-Знаки и перестановка координат сохраняют длину. Сетка и часы симметричны
-по главной диагонали. В интеграле квадрата хорды множитель $1+m^2$
-сокращается с якобианом $d\theta=dm/(1+m^2)$. Остаётся интеграл квадрата
-взвешенной проекции на x. Концы карт имеют меру нуль. Бин j соответствует
-$z=Nm\in[j,j+1]$.
+Directions are partitioned into four angular charts by coordinate reflection and transposition. In each chart a line has equation $y - p_y = m(x - p_x)$ with $0 \le m \le 1$. Reflections and transposition preserve Euclidean length, and both density fields and the clock are transpose-symmetric across the main diagonal. In the squared-chord integral, the factor $1 + m^2$ cancels the Jacobian $\mathrm{d}\theta = \mathrm{d}m / (1 + m^2)$, leaving the integral of the squared weighted projection onto the $x$-axis. Chart endpoints have measure zero. Slope bin $j$ corresponds to $z = Nm \in [j, j+1]$.
 
-Получатель p лежит в замкнутом треугольнике P с весами $\lambda_i$ при трёх
-вершинах. P целиком лежит в одной аффинной части часов, в том числе при касании
-диагонали. Значит, $p_x,p_y,T(p)$ аффинны в $\lambda$. Работать можно с
-нестрогим условием $T(u)\le T(p)$ для верхней оценки. Граничные равенства
-на неопределённом числе точек вдоль одной прямой возможны только для конечного
-набора направлений при фиксированной таблице. Часы не постоянны ни на одном
-исходном треугольнике.
+A receiver $p$ lies in a closed triangle $P$ with barycentric weights $\lambda_i$ at its three vertices. Every $P$ lies inside a single affine piece of the clock (even when touching a diagonal), so $p_x, p_y, T(p)$ are affine in $\lambda$. Replacing the strict prefix $T(u) < T(p)$ by $T(u) \le T(p)$ yields an upper bound; boundary ties of positive measure along a line occur only for finitely many directions because the clock is nonconstant on every source triangle.
 
-### Классификация источников
+### Source Classification
 
-Условие полного включения квадрата — его верхнее время не выше минимума на P.
-Строгий префикс может иметь положительную меру в оставшемся квадрате только
-если нижнее время меньше максимума на P. Целочисленные пороги равны
-floor(low/D) и floor((high−1)/D). Дерево отсортировано по минимуму, максимум
-поддерева ограничивает все его элементы. Это оправдывает обе отсечки straddlers.
-Условие для всей клетки X в проходе B от времени не зависит.
+A whole source cell is included when its maximum corner clock value is at most $\min_P T$. A strict earlier contribution can have positive measure in a remaining cell only if its minimum corner clock value is strictly below $\max_P T$. In integer clock units scaled by $D$, the thresholds are $\lfloor L / D \rfloor$ and $\lfloor (H - 1) / D \rfloor$. Sorting straddlers by minimum time and tracking subtree maxima validates both pruning tests in `straddlers`. The full first-pass field $X$ in pass B bypasses both time tests.
 
-В chart с расширенными разностями координат $[a,b],[f,g]$ пересечение требует
-$bm\ge f$ и $am\le g$. Одновременная смена знака обеих разностей сохраняет
-наклон. При $b>0$ нижняя граница $fN/b$ округляется вниз до номера возможного
-бина, при $a>0$ для верхней границы $gN/a$ оставляется ещё один индекс.
-При $a<0$ отношение даёт нижнюю границу. Отрицательный результат усечения
-на нижней границе заменяется минимумом 1. На верхней границе отрицательное
-отношение вообще исключает положительные наклоны. Нулевые a и b проверяются
-без деления. Касание лишь конца бина не влияет на интеграл.
-При $j=0$ возможные строки ограничиваются шириной $K/N$ по обе стороны
-проекции P. В каждом столбце берётся максимум среди таких строк. Их сумма
-ограничивает всю хорду на этом бине.
+In `chart`, with receiver-to-source coordinate differences in $[a, b] \times [f, g]$, intersection requires $bm \ge f$ and $am \le g$. Simultaneous negation of both intervals preserves the slope. For $b > 0$, the lower cutoff $fN/b$ is rounded down; for $a > 0$, the upper cutoff $gN/a$ retains its integer part. For $a < 0$, the quotient gives a lower bound; negative truncated quotients are clamped to bin $1$ on the lower side and reject all positive slopes on the upper side. Zero $a$ or $b$ is handled without division. Touching only a bin endpoint has measure zero. For the first bin ($j = 0$), reachable rows lie within $K/N$ of the vertical projection of $P$ on both sides; summing the column maxima over those rows bounds the entire chord throughout the bin.
 
-### Целые клетки, rect
+### Whole Cells (`rect`)
 
-После умножения длины на положительный наклон вклад прямоугольника
-выражается через четыре положительные части
-$[m(x-p_x)+p_y-y]_+$ со знаками $-,+,-,+$ при обходе углов против
-часовой стрелки от нижнего левого. Это следует из длины пересечения
-двух отрезков на оси y. Коэффициенты совпадающих углов складываются.
-Для положительного коэффициента положительная часть выпукла по p при
-фиксированном m и по m при фиксированном p. Применяя интерполяцию дважды,
-получаем верхнюю границу по шести значениям. Для отрицательного коэффициента c
-и аргумента h обе функции 0 и ch мажорируют $c[h]_+$. Используется одна
-из них на всём произведении P на бин. Выбор в средней точке служит для
-точности. Именно для постоянства выбора нужны поправки правого конца в rect.
-При целочисленном корне положительной части включение нулевого слагаемого
-безразлично.
+After multiplying projected length by $m > 0$, a whole cell contributes the alternating sum of four positive parts $[m(x - p_x) + p_y - y]_+$ with signs $-, +, -, +$ counterclockwise from the lower-left corner. Coincident corners combine linearly. For a positive coefficient, the positive part is convex in $p$ at fixed $m$ and in $m$ at fixed $p$, so successive interpolation yields an upper bound from the six product corners. For a negative coefficient $c$ and argument $h$, both $0$ and $ch$ upper-bound $c[h]_+$; one fixed choice is applied across the entire product $P \times [j, j+1]$ (chosen at the midpoint for tightness, which requires the right-endpoint adjustments in `rect`). Including a zero at an integer root has no effect.
 
-### Частичные клетки, cut и apply
+### Cut Cells (`cut` and `apply`)
 
-Три полуплоскости исходного треугольника и часовая полуплоскость
-дают ограничения $D(a+bm)\Delta x\le u(p)$ с аффинной правой частью.
-Верхняя и нижняя грани берутся лишь при строгом постоянном знаке знаменателя
-на обеих границах бина. Любая такая пара мажорирует длину после взятия
-положительной части. Отсутствие пары компенсируется шириной единичного
-квадрата. При фиксированных знаках сравнение кандидатов после домножения
-на знаменатели аффинно по j. При фиксированном порядке разрешения равенств
-каждая область выбора — интервал. Это обосновывает группировку соседних
-бинов. В empty знак суммы после устранения двух положительных знаменателей
-проверяется по функции, аффинной отдельно по p и z. Достаточно трёх вершин
-и двух крайних наклонов всей группы.
+The three triangle-edge half-planes and the clock half-plane give inequalities $D(a + bm)\Delta x \le u(p)$ with affine $u(p)$. An upper and lower bound on $\Delta x$ are used only when both denominators have strict constant sign across the closed bin; any valid pair bounds the projected length after taking the positive part, and absence of a valid pair falls back to the unit cell width. With fixed denominator signs, cross-multiplied comparisons are affine in $j$, so each selected pair (with fixed tie-breaking) occupies a contiguous run of bins. In `empty`, clearing the two positive denominators yields a function affine separately in $p$ and $z$, so nonpositivity at the six corners of the run suffices.
 
-После приведения нижнего ограничения к слагаемому с положительным знаменателем
-каждая сторона даёт функцию, пропорциональную $u(p)z/(aN+bz)$. Для фиксированного
-z она аффинна по p. Поэтому сперва раскладываем её по вершинам, ещё до выбора
-между касательной и секущей. Во второй производной знак определяется
-$-u(p_i)ab$. При вогнутости берём касательную в середине, при выпуклости
-секущую. При нулевом a или b функция соответственно постоянна или линейна.
-Округляем оба конца вверх. Положительная часть суммы сохраняет мажорирование
-по выпуклости. Замену границей квадрата делают сразу для всех шести узлов.
-Таким образом, после суммирования получаем одну билинейно интерполируемую
-мажоранту числителя на всём произведении.
+After sign normalization, each side yields a term proportional to $u(p)z / (aN + bz)$. At fixed $z$ this is affine in $p$, so it is expanded in barycentric weights first. Its second derivative in $z$ has the sign of $-u(p_i)ab$: concave terms ($ABu > 0$) use the midpoint tangent, convex terms use the endpoint secant, and $a=0$ or $b=0$ reduces to a constant or linear function. Both endpoints are rounded upward, and taking the positive part of the sum preserves the majorant by convexity. Falling back to the cell-width cap replaces all six entries together, yielding a single bilinearly interpolated numerator majorant over $P \times [j, j+1]$.
 
-### Деление на наклон, интегрирование и общий предел
+### Division by Slope, Integration, and Common Cap
 
-При $j\ge1$ делим на z. Для каждого i пусть a,b — округлённые вверх значения
-на концах, уже после деления и нормировки. Они неотрицательны. При $t=z-j$
-достаточно функции
-
+For $j \ge 1$, dividing by $z = j + t$ ($0 \le t \le 1$) with upward-rounded nonnegative endpoint values $a, b$ gives
 $$
-h(t)=\frac{(1-t)ja+t(j+1)b}{j+t}
-     =(1-t)a+tb+\frac{(b-a)t(1-t)}{j+t}.
+h(t) = \frac{(1-t)ja + t(j+1)b}{j+t} = (1-t)a + tb + \frac{(b-a)t(1-t)}{j+t}.
 $$
-
-По выпуклости квадрата сначала можно оценить квадрат выпуклой комбинации
-таких функций комбинацией квадратов. Для $b\le a$ достаточно квадрата
-линейной части. Для $b>a$ обе величины лежат в $[0,b]$, поэтому разность
-квадратов не превосходит $2b(b-a)t(1-t)/j$. Интегрируя, получаем
-$(a^2+ab+b^2)/3+b(b-a)_+/(3j)$. Это формула integrate с двумя округлениями
-вверх. Если сработало ограничение сверху, берётся **один общий** предел
-$L^2$ для всех трёх вершин. Он следует из максимальной плотности и длины
-проекции ≤ 1. Индивидуальное отсечение по вершинам такого вывода не даёт.
-
-Суммируем бины и карты с теми же весами получателя. В B сначала берётся
-положительная линейная комбинация двух полей в каждой вершине, затем максимум.
-Полученное ограничение распространяется на весь P. Корни покрывают половину
-квадрата вплоть до транспонирования. При делении пополам по каждой оси в P
-помещаются ровно четыре малых треугольника. В trace проверяются принадлежность,
-различность, число и маски детей. Для каждой стадии учитывается узел её приёмки.
-Такой узел может быть внутренним для объединённого дерева. Обоснование зависит
-от соответствия реализации разобранным формулам. Машинной формализации нет.
-
-## 2. Независимая выборка
-
-[observe.py](../code/observe.py) выводит использованные M83 целые вклады в
-режиме одного треугольника. [geometry.py](../code/geometry.py) заново суммирует
-все бины каждого поля на четырёх картах, сравнивает все девять компонент и
-восстанавливает точное отношение риска. Это проверка подключения наблюдателя.
-
-[polygon.py](../code/polygon.py) отдельно решает задачу в фиксированной точке.
-Каждый треугольник источника обрезается по уровню времени точной рациональной
-арифметикой. Для поля X без отсечения используется квадрат. В координатах
-относительно получателя и для знака $\sigma$ рассматриваем ориентированное
-ребро $(x,y)\to(u,v)$. Его вклад в проекцию — абсцисса пересечения
-
+By convexity of the square, the squared barycentric combination is bounded by the barycentric combination of squares. For $b \le a$ the linear part dominates; for $b > a$ both functions lie in $[0, b]$, so the excess of $h(t)^2$ over the squared linear part is at most $2b(b-a)t(1-t)/j$. Integrating over $t \in [0, 1]$ gives
 $$
-\frac{xv-yu}{v-y-\sigma m(u-x)}
+\int_0^1 h(t)^2\,\mathrm{d}t \le \frac{a^2 + ab + b^2}{3} + \frac{b(b-a)_+}{3j},
 $$
+which is the formula in `integrate` with two upward integer roundings. When the global density cap triggers, a **single common cap** $L^2$ replaces all three vertex values together; clipping individual vertices would break the interpolation inequality.
 
-с множителем $\mathbf1_{v>\sigma mu}-\mathbf1_{y>\sigma mx}$.
-Положительная смена даёт правый конец хорды, отрицательная — левый.
-Если ребро проходит через начало, вклад нулевой почти всюду. Вершина в начале
-обрабатывается тем же полуоткрытым правилом. Разбиваем бин по всем изменениям
-знака у концов рёбер. На каждом открытом участке остаются константа и сумма
-$C/(m-\rho)$ без полюсов на замыкании. Полюс проверяется явным условием.
-Грани, касающиеся только конца участка, имеют нулевую меру.
+Summing over bins and charts with the same weights $\lambda_i$, and in pass B forming the positive linear combination of the two fields at each vertex before taking the maximum, extends the bound to all of $P$. The roots cover $x \le y$ (sufficient by transposition symmetry), and midpoint subdivision partitions each triangle into four congruent children whose membership, distinctness, count, and pass masks are verified in `trace`. Soundness depends on the implementation matching these formulas; there is no machine-checked formalization.
 
-Для положительного слагаемого секущая даёт верх, касательная в середине даёт
-низ, для отрицательного роли меняются. Константы учитываются с обоими знаками.
-Концы верхней аффинной функции округляются вверх с шагом $10^{-12}$,
-нижняя средняя вниз. Сверху интегрируем квадрат аффинной функции точно,
-снизу применяем неравенство Йенсена с неотрицательной частью нижней средней.
-Для перевода в единицы M83 умножаем на $N(10/K)^2$. Если границы перекрываются,
-дробим участки пополам до восьми раз. Превышение строгой нижней границей
-означает контрпример. Неразрешённое перекрытие завершает проверку с ошибкой.
+## 2. Independent Interval Sampling
 
-В каждой карте выбраны осевой бин, следующий, средний, последний и бин
-с внутренней сменой знака знаменателя часовой грани. Последний выбирается
-по ближайшим клеткам и проверяет такой наклон, без утверждения об активности
-именно этой грани в M83. В каждом бине проверяются три вершины и центр
-тяжести с барицентрическим средним трёх мажорант. Аналитические тесты отдельно
-включают шов сетки, рациональный интеграл и заведомо ложную нулевую границу.
-Выборка детерминирована, симметричные вклады могут повторяться.
+In `code/lib/geometry.py` and `code/lib/polygon.py`, for a fixed receiver $p$, chart, and slope bin $[m_0, m_1]$, each source triangle is intersected with the half-plane $T(u) \le T(p)$ in exact rational arithmetic, producing a convex polygon. A line of slope $m$ through $p$ intersects each polygon edge at an affine-rational parameter in $m$; sorting all vertex-ray event slopes partitions $[m_0, m_1]$ into elementary subintervals on which the chord length is a smooth rational function of $m$.
 
-В файлах *.samples запись CHART задаёт номер карты, точку смены знака в
-координате Nm и номера бинов. Поля SAMPLE идут в порядке
-«карта, бин, поле, номер точки, низ, верх, мажоранта M83, глубина дробления,
-число участков, нижняя оценка запаса». Низ, верх и запас даны в миллионных
-долях единицы счётчика с внешним округлением, мажоранта — в единицах счётчика.
-Поле 0 соответствует причинному X, 1 полному X с причинным Y, 2 причинному Y.
+On each elementary subinterval, exact interval arithmetic bounds the squared chord integral from below and above; subintervals are bisected up to eight times if needed. A lower bound exceeding the M83 majorant would constitute a counterexample; unresolved overlap raises an error.
+
+In each chart, five bins are sampled: the axis bin ($j=0$), the next bin ($j=1$), the middle bin, the last bin, and a bin containing an interior sign change of a clock-edge denominator. In each sampled bin, the three triangle vertices and the centroid (compared against the barycentric average of the three M83 vertex majorants) are tested. Analytic unit tests additionally cover grid seams, exact rational integrals, and a deliberately false zero bound. The sample is deterministic; symmetric contributions may repeat.

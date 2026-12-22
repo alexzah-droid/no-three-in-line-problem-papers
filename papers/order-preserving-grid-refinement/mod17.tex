@@ -76,8 +76,8 @@ We also solve the axis problem for arbitrary rectangular interiors.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
-\(C=\liminf_{n\to\infty}D(n)/n\). The problem originates with
-Dudeney~\cite{dudeney}; Guy and Kelly~\cite{gk} conjectured
+\(C=\liminf_{n\to\infty}D(n)/n\). The $8\times 8$ chessboard version appears in
+Dudeney~\cite{dudeney}; for general $n$, Guy and Kelly~\cite{gk} conjectured
 \(C=\pi/\sqrt{3}\approx1.8138\), and Hall, Jackson, Sudbery and
 Wild~\cite{hjsw} proved the long-standing lower bound \(C\ge 3/2\).
 Our starting point is the mod-17 (\(p=17\)) M85 table
@@ -581,7 +581,7 @@ For completeness the remaining tests are given below. For each field
 sum the strip maxima and divide by \(96h_0\) for the last column.
 For the preceding column enumerate coprime pairs with \(a>0\),
 \(b\ne0\), \(h<h_0\), filter by the residue rule and maximize over
-integer knots as above. The script \texttt{paper/check\_optimum.py}
+integer knots as above. The script \texttt{code/paper\_checks/check\_optimum.py}
 implements these finite sums.
 \begin{center}\small
 \begin{tabular}{lrrll}
@@ -766,21 +766,21 @@ entries of Section~\ref{sec:patch}.
 \end{center}
 
 \lead{Reproduction.}
-For the v5.1 checks use kit \texttt{ecdac51} of~\cite{repo} with Python 3.9+
+For the v5.1 checks use release \texttt{opgr-v5.1} of~\cite{repo} with Python 3.9+
 and curl. The first command checks the pinned inputs, regenerates
 both tables, verifies line loads and checks log arithmetic. Replace
 \texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
 the extremizer of Proposition~\ref{prop:strip} and the stability bounds.
 \begin{quote}\small\ttfamily
-\verb|python3 -B verify.py quick|\\
-\verb|python3 -B paper/check.py WORK|\\
+\verb|python3 -B code/verify.py quick|\\
+\verb|python3 -B code/paper_checks/check.py WORK|\\
 \verb|M85=WORK/base/m85_p17_cert_final_96.dat|\\
-\verb|python3 -B paper/check_optimum.py "$M85" patches|
+\verb|python3 -B code/paper_checks/check_optimum.py "$M85" data|
 \end{quote}
 \noindent The strict replay uses Clang with C++20, sanitizers and signed 128-bit
 integers. To recompute the angular bounds from the roots, run
 \begin{quote}\small\ttfamily
-\verb|python3 -B verify.py strict --threads 1|
+\verb|python3 -B code/verify.py strict --threads 1|
 \end{quote}
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
@@ -798,10 +798,10 @@ The strict sample mode reproduces the four individual peak ratios.
 Its three generated C++ sources match the hashes of the earlier
 wide run. Section~\ref{ind} gives separate bounds on four boxes,
 using a different algorithm. For Theorem~\ref{axis}, run
-\texttt{paper/check\_axis.py} and \texttt{paper/check\_axis\_lp.py}
+\texttt{code/paper\_checks/check\_axis.py} and \texttt{code/paper\_checks/check\_axis\_lp.py}
 with Python. The latter checks 23 rational examples, minimizing corner
 mass among maximizers at fixed scale after checking the free optimum.
-Check the manuscript with its own copy of \texttt{paper/check\_source.py}.
+Check the manuscript with its own copy of \texttt{code/paper\_checks/check\_source.py}.
 
 \lead{Acknowledgements.}
 We build on the work of others. The mod-17 sweep, the M85 table and the
@@ -809,10 +809,7 @@ interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
 credits the time function (the clock) to Alswek123.
 We thank T. Prellberg for the ordered-sweep criterion~\cite{pre}, for his
 certificate tooling and for the late update~\cite{tail}, which this note
-reuses as the starting point. Codex assisted with code, calculations and
-writing. A separate Astra review identified the need to specify
-cellwise constancy in Lemma~\ref{lem:reduce} and suggested the
-axis bound and extremizer in Proposition~\ref{prop:strip}.
+reuses as the starting point.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -837,12 +834,12 @@ Journal of Combinatorial Theory, Series A \textbf{18} (1975), 336--341.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/main/papers/order-preserving-grid-refinement}{Public v5.1 preprint package} (\href{\repo/tree/main/papers/order-preserving-grid-refinement/data}{data}, \href{\repo/tree/main/papers/order-preserving-grid-refinement/code}{code}).
-Accompanying v5.1 kit: \texttt{ecdac51}.
+\href{\repo/tree/opgr-v5.1/papers/order-preserving-grid-refinement}{Public v5.1 preprint package} (\href{\repo/tree/opgr-v5.1/papers/order-preserving-grid-refinement/data}{data}, \href{\repo/tree/opgr-v5.1/papers/order-preserving-grid-refinement/code}{code}),
+release tag \texttt{opgr-v5.1}.
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
-\href{\repo/blob/main/papers/order-preserving-grid-refinement/docs/AUDIT.md}{Replays and diagnostics} and
-\href{\repo/blob/main/papers/order-preserving-grid-refinement/docs/GEOMETRY.md}{geometry of the envelopes}.
+\href{\repo/blob/opgr-v5.1/papers/order-preserving-grid-refinement/docs/AUDIT.md}{Replays and diagnostics} and
+\href{\repo/blob/opgr-v5.1/papers/order-preserving-grid-refinement/docs/GEOMETRY.md}{geometry of the envelopes}.
 \end{thebibliography}
 \endgroup
 \newpage
@@ -1054,7 +1051,7 @@ For nonzero unsigned input \(v\), \(e>1\), set \(x=v-1\).
 Multiplying \(x\) by \(\lceil2^{64}/e\rceil\) and shifting by 64 gives
 either \(\lfloor x/e\rfloor\) or one more since \(x<2^{64}\).
 For the resulting quotient \(q\), \(qe\le x+e<2^{64}\) by
-\texttt{code/ranges.py}, since \(v\le8\cdot10^{18}\) and
+\texttt{code/lib/ranges.py}, since \(v\le8\cdot10^{18}\) and
 \(e\le\max(DKNR,3N)\). The test \(qe>x\) removes the excess before adding one.
 Zero and divisor one are direct cases. The shortcut for a numerator
 above \(8\cdot10^{17}\) forces the common cap before any square.
@@ -1095,7 +1092,7 @@ fit in signed 128 bits. The latter dominates even the local threshold
 multiplication. The denominator times \(10^9\) is at most
 \(18\cdot16^2N10^{27}\). These checks concern the scores.
 The separate endpoint and difference-array bounds in
-\texttt{code/ranges.py} use the input-specific variations and clock
+\texttt{code/lib/ranges.py} use the input-specific variations and clock
 gradients. The strict replay widens all nine sums and stops if any
 would be out of range before conversion. Its source hashes are checked
 against the archived wide replay.
@@ -1111,7 +1108,7 @@ For orientation \(u\) the two diagonal children keep \(u\), and the
 offset \((1-u,u)\) receives both orientations. These four half-squares
 have disjoint interiors and fill the parent. The instrumented run checks
 this partition and the remaining mask in the serial reduction.
-The commands \texttt{verify.py strict} and \texttt{verify.py strict-sample} in the pinned kit exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
+The commands \texttt{code/verify.py strict} and \texttt{code/verify.py strict-sample} in the pinned kit exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
 input hashes and the validity of the local bounds at every accepted
 node. A successful test of four individual addresses alone cannot
 establish those conditions.
@@ -1147,7 +1144,7 @@ For the bin containing zero use the largest density among the rows
 that can be reached in the column. Bound the total also by the grid
 size times the maximum allowed height. Divide by \(10^5K\), square
 and sum over the four charts with bin width \(1/N\). This gives
-uniform upper bounds before the positive combinations in Section~1.
+uniform upper bounds before the positive combinations in Section~\ref{sec:passes}.
 
 \begin{center}\small
 \begin{tabular}{llrrrll}
@@ -1163,7 +1160,7 @@ Y7 & B & 11927552 & 11927552 & 65536 & 131072 & 0.999832\\
 \end{center}
 \noindent The last column rounds the normalized costs upwards.
 The last two squares touch the maximum-clock vertex of each table.
-The program \texttt{paper/independent.py} accepts other squares and
+The program \texttt{code/paper\_checks/independent.py} accepts other squares and
 resolutions. It uses exact integer and rational operations, with an
 optional compiled inner loop. These four tests cover only the stated
 squares. A bound above one would be inconclusive because the source

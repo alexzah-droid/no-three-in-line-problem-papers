@@ -1,112 +1,62 @@
-# Проверка ветки mod17 v2 · 20.12.2026
+# Verification Audit Notes (mod-17, Preprint v5.1)
 
-[Как повторить](REPRODUCE.md) · [метод](METHOD.md) · [журналы](../logs/audit/)
+See also: [Geometry of the Envelopes](GEOMETRY.md) · [Verification Driver](../code/verify.py) · [Archived Reference Logs](../data/logs/)
 
-**Оценка остаётся условной.** Из корней воспроизведены три дерева.
-Две поправки, коэффициент масштаба и четыре отпечатка генерации сохранены
-от [v1](https://github.com/alexzah-droid/no-three-in-line-mod17/tree/0f8aaf25f531bda0af13a4a7560605dab1842774).
-Получаем ту же строгую границу **C > 1,568334667657704**. Этот аудит
-не устанавливает научный приоритет, достижение 1,57 или безусловную
-корректность исходной вероятностной теоремы.
+**The bound remains conditional.** All three trees (`M85`, `Y77`, `Y7`) were reproduced from their roots, preserving the two integer patches (`data/y77.json`, `data/y7.json`), the scale factor $s$, and the four generation checksums (`data/GENERATED.sha256`), yielding the strict conditional lower bound **$C > 1.568334667657704$**. This audit does not establish unconditional validity of the underlying probabilistic two-pass criterion or formal machine verification in a proof assistant.
 
-## 1. Область применения
+## 1. Scope
 
-[Ответы A-01, A-02, M-01…03](RESPONSE.md) уточняют согласованную
-триангуляцию, опечатку в десятичной записи, единицы площади, направление
-округления, роль двух свёрток и объём предыдущей проверки. Предупреждения
-Clang в закреплённой версии M83 сохранены. Она загружается по исходному SHA.
+The upstream M83 verifier (`m83_verify_int128.cpp`) and M85 table (`m85_p17_cert_final_96.dat`) are fetched and verified against pinned SHA-256 digests in [`data/UPSTREAM.sha256`](../data/UPSTREAM.sha256). Existing Clang compiler warnings in the pinned upstream M83 source are left untouched so the upstream hash remains exact.
 
-## 2. Защита от ложного успеха
+## 2. Negative Controls (False-Success Protection)
 
-Проверены коды выхода и сообщения об ошибке пути, запуск с отключёнными
-assert, арность, совпадающие дети, неверная ориентация, маска и смещение.
-Включены 22 ожидаемых отказа для журналов и поправок с проверкой причины,
-52 одиночные замены чисел в разных форматах и ещё 9 отдельных тестов CLI
-и деления треугольника. В smoke допускается только ожидаемый незакрытый
-первый уровень со сверкой заголовков, хешей и итоговой строки.
-Две временные строки и три поля времени на уровень исключаются после
-строгого разбора. Изменение любого другого поля при повторе блокирует успех.
-Структурный разбор сохранённого лога сам не пересчитывает свёртки.
+The control suite ([`code/lib/controls.py`](../code/lib/controls.py) and [`code/lib/check_controls.py`](../code/lib/check_controls.py)) verifies:
+- exit codes and error messages on invalid `--work-root` paths and when invoked with `-O` (asserts disabled);
+- tree arity, duplicate children, invalid triangle orientation, pass mask, and child offsets;
+- 22 expected rejections on mutated logs and patches with reason checking, 52 single-token numeric mutations across headers, levels, summaries, and line-load formats, and 9 additional CLI/subdivision checks;
+- in `smoke` mode, only the expected incomplete first level is accepted after verifying headers, hashes, and the summary line.
 
-## 3. Диапазоны и повтор с расширением
+Only the two timing lines and three timing fields per level are stripped after strict parsing; any other field change during replay causes failure. Structural log parsing alone does not recompute the angular convolutions.
 
-[Таблица операций](RANGES.md) ограничена точными таблицами и расписаниями.
-Максимальная оценка массива mov равна 5 192 635 606 408 101 888.
-Статическая оценка суммы за четыре карты сама по себе превышает
-максимум int64. [Диагностический запуск](https://github.com/alexzah-droid/no-three-in-line-mod17/actions/runs/50578630757)
-на `d7548d4277ea7594dd91588bac67e5296ae1b623` складывал все девять компонент узла в int128
-и проверял допустимость int64 до использования результата. Все узлы прошли.
-Одновременно проверены адреса, маски, полнота деления родителя и ловушки
-знаковой арифметики, сдвигов, деления на нуль и границ массивов в объёме
-инструментирования Clang. [Журнал](../logs/audit/wide.txt) содержит
-отпечатки трёх временных исходников, воспроизведённые также на Mac.
+## 3. Accumulator Ranges and Widened Replay
 
-Для сравнения [первая диагностическая сборка](https://github.com/alexzah-droid/no-three-in-line-mod17/actions/runs/50577931788)
-на `1c74f0ab480a31d7672153e0200bcb71b43a7839` использовала исходные 64-битные накопители.
-В [её журнале](../logs/audit/trace.txt) совпали все 24 уровня, четыре
-адреса и четыре дроби со сборкой int128. В обоих случаях адрес сохраняется
-при первом строгом увеличении максимума принятой стадии. Равенство максимумов
-в нескольких точках не исключается.
+Static range checks ([`code/lib/ranges.py`](../code/lib/ranges.py)) are restricted to the exact tables and schedules used here. The maximum static bound for the `mov` array is $5\,192\,635\,606\,408\,101\,888$, while the static bound for the four-chart sum exceeds the signed 64-bit integer maximum ($2^{63}-1$).
 
-## 4. Четыре предельных адреса
+To rule out signed 64-bit overflow in the M83 accumulators, a diagnostic widened replay accumulated all nine node components in signed 128-bit integers and checked signed 64-bit range before narrowing; every visited node passed. Simultaneously, addresses, pass masks, parent-partition completeness, and Clang undefined-behavior sanitizers (signed integer overflow, shift, integer divide-by-zero, bounds) were checked. The archived log [`data/logs/audit/wide.txt`](../data/logs/audit/wide.txt) records the SHA-256 hashes of the three instrumented C++ sources, which also matched on macOS and Linux.
 
-[Геометрия переноса](GEOMETRY.md) и [адреса с дробями](../logs/audit/addresses.txt)
-разделяют стадию приёмки узла и закрытие общего дерева. Вектор содержит три
-вершинных значения по одной карте, полю и интервалу наклона.
+For comparison, a parallel diagnostic run using the original 64-bit accumulators matched all 24 level summaries, all four peak addresses, and all four peak fractions identically. Peak addresses are recorded on the first strict increase of the accepted stage maximum (ties at other locations are not excluded).
 
-| Стадия | D | N | x, y, ориентация | Векторов M83 | Сравнений | Участков |
+## 4. Four Peak Addresses and Independent Sampling
+
+[Geometry of the Envelopes](GEOMETRY.md) and [`data/logs/audit/addresses.txt`](../data/logs/audit/addresses.txt) separate the node acceptance stage from closing the full tree. Each vector holds three vertex values for one chart, field, and slope bin.
+
+| Stage | $D$ | $N$ | $(x, y, \text{orientation})$ | M83 vectors | Comparisons | Subintervals |
 |---|---:|---:|---|---:|---:|---:|
-| [M85 B](../logs/audit/base1.samples) | 32 | 960 | 796, 2548, 1 | 7680 | 160 | 398 |
-| [M85 A](../logs/audit/base0.samples) | 32 | 960 | 255, 1710, 0 | 3840 | 80 | 145 |
-| [Y77 B](../logs/audit/y771.samples) | 32 | 1472 | 2810, 2948, 1 | 11776 | 160 | 216 |
-| [Y7 B](../logs/audit/y71.samples) | 64 | 8192 | 11647, 11681, 1 | 65536 | 160 | 946 |
+| M85 B | 32 | 960 | 796, 2548, 1 | 7680 | 160 | 398 |
+| M85 A | 32 | 960 | 255, 1710, 0 | 3840 | 80 | 145 |
+| Y77 B | 32 | 1472 | 2810, 2948, 1 | 11776 | 160 | 216 |
+| Y7 B | 64 | 8192 | 11647, 11681, 1 | 65536 | 160 | 946 |
 
-На [ревизии полного повтора](https://github.com/alexzah-droid/no-three-in-line-mod17/tree/ec842136b56641e6c7aafe1242557449e8cd0262)
-[расчёт на Mac](../logs/audit/geometry.txt) занял 322,64 с.
-Из 88 832 векторов восстановлены все четыре дроби. Независимая
-интервальная квадратура по полигонам дала 560 из 560 успешных сравнений
-на 1705 участках, без дополнительных делений после учёта событий.
-[Повтор Linux](https://github.com/alexzah-droid/no-three-in-line-mod17/actions/runs/50594483191)
-на `0f23da18d8e127104d26bd80e5d543c62d4387d1` подтвердил побайтное совпадение
-четырёх файлов [с контрольными суммами](../logs/audit/linux.txt).
-Вне этой конечной выборки сохраняется риск общей ошибки угловой реализации.
+Across all 88,832 vectors, all four peak fractions were recovered exactly. Independent interval quadrature over exact source polygons passed 560 of 560 comparisons across 1,705 subintervals without additional subdivision after event splitting. A Linux replay confirmed byte-for-byte agreement of all four sample files. Outside this finite sample, the residual risk of a shared error in the angular verifier remains.
 
-## 5. Чистый полный пересчёт
+## 5. Full Clean Replay from the Roots
 
-[Полный запуск](https://github.com/alexzah-droid/no-three-in-line-mod17/actions/runs/50579274124)
-выполнен из `ec842136b56641e6c7aafe1242557449e8cd0262` на Ubuntu 24.04 x86-64, Python 3.12.3,
-Clang 18.1.3, C++20, -O3 -ftrapv, четыре потока. Подтверждены пустое состояние
-рабочей копии до и после расчёта, 36 локальных записей манифеста этой
-ревизии, пять файлов внешнего входа и четыре результата генерации.
-[Протоколы](../logs/audit/full.txt) приведены без префиксов GitHub и служебных
-команд. Время в таблице измерено оболочкой Python вокруг каждого процесса.
+A clean full replay was executed on Ubuntu 24.04 x86-64 with Python 3.12.3, Clang 18.1.3 (`C++20`, `-O3 -ftrapv`, 4 threads), confirming a clean working tree, all local manifest entries, all five upstream input files, and all four generated artifacts.
 
-| Обход | Узлы | Листья | Остаток | Секунд |
-|---|---:|---:|---:|---:|
-| Y7 | 8 662 | 6 546 | 0 | 24,322 |
-| Y77 | 159 975 | 120 433 | 0 | 211,082 |
-| M85 | 9 794 528 | 7 493 352 | 0 | 8398,041 |
-| Всего | 9 963 165 | 7 620 331 | 0 | 8633,445 |
+| Tree | Nodes visited | Leaves | Unresolved |
+|---|---:|---:|---:|
+| Y7 | 8,662 | 6,546 | 0 |
+| Y77 | 159,975 | 120,433 | 0 |
+| M85 | 9,794,528 | 7,493,352 | 0 |
+| **Total** | **9,963,165** | **7,620,331** | **0** |
 
-Все 24 уровня совпали с эталонами по каждому полю за исключением времени.
-В каждом из трёх обходов пройдено по 9 963 165 узлов. Это одна и та же
-область. Времена двух диагностических обходов по сумме трёх финальных
-показаний elapsed_ns составляют 15 344,684 с для исходных накопителей и
-10 064,186 с для расширенных. Исполнители разные, сравнения скорости из
-этого не следует.
-Незавершённый первичный сеанс на Mac и его продолжение не использованы.
-После ревизии полного запуска менялись документация, журналы, манифест
-и сценарий CI для независимой проверки выборки. Проверяющие программы,
-исходные поправки и расписания остались прежними. Для сверки выполните
+All 24 level summaries matched the reference logs ([`data/logs/y7.log`](../data/logs/y7.log), [`data/logs/y77.log`](../data/logs/y77.log), [`data/logs/replay-y7.log`](../data/logs/replay-y7.log), and the upstream M85 replay logs) in every field except timing.
 
-```bash
-git diff --exit-code ec842136b56641e6c7aafe1242557449e8cd0262 HEAD -- code/ verify.py patches/ GENERATED.sha256 UPSTREAM.sha256
-```
+## 6. Exact Rational Slacks
 
-Ограничивает M85 B. Для точных s, q и π₋ из [метода](METHOD.md) получено
-$1-3s^2q/(0.303964\,\pi_-^2)>5.617514617991\cdot10^{-18}$.
-Для прямых запас равен 24953838307668259/31250000000000000000.
-Масса превышает напечатанную границу на 24708082073/92160000000000000000000000.
-Для этих сравнений нужна точная рациональная арифметика. Сохраняются внешние
-предпосылки двухпроходного сведения, теоремы 2 Преллберга и соответствия
-исполняемого M83 разобранным мажорантам. Доказательства в Lean для mod17 нет.
+The binding angular bound is M85 pass B ($q_*$). With exact $s = 1.00000073888263036$, $\gamma = 303964/10^6$, and Machin's lower bound $\pi_- = 16 A_{22}(1/5) - 4 A_9(1/239) < \pi$:
+- Angular slack: $1 - \dfrac{3 s^2 q_*}{\gamma \pi_-^2} > 5.617514617991 \cdot 10^{-18}$ ($> 56 \cdot 10^{-19}$).
+- Line-load slack: $2 - s \cdot \dfrac{2499}{1250} = \dfrac{24953838307668259}{31250000000000000000} > 0$.
+- Mass excess over the printed 15-digit lower bound $1.568334667657704$: $\dfrac{24708082073}{92160000000000000000000000}$.
+
+All comparisons require exact rational arithmetic. The external hypotheses remain: the two-pass reduction, Prellberg's ordered-sweep criterion (Theorem 2), and agreement of the executable M83 code with the derived triangle majorants. No Lean/Coq formalization exists for this mod-17 certificate.

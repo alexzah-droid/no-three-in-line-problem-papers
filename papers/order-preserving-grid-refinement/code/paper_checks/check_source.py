@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import re
 
-PAPER = Path(__file__).resolve().parent
-PATCHES = PAPER.parent / "patches"
+PAPER = Path(__file__).resolve().parents[2]
+PATCHES = PAPER / "data"
 S = Fraction("1.00000073888263036")
 DEN = 96**2 * 100000
 
@@ -52,7 +52,7 @@ def verify_numbers(tex):
     expected = {str(v[1]) for v in masses.values()}
     require(printed == expected, "printed decimal bounds " + str(sorted(printed ^ expected)))
     require(tex.count("1.568334667657704") >= 3, "headline bound in abstract, theorem and table")
-    # Section 4: the 48-cell and 7-cell changes in the unscaled mass.
+    # Section 4: the 77-cell (43-orbit) and 7-cell changes in the unscaled mass.
     require(1445334499 + 35651 == 1445370150 and 4 * 1445370150 + 24047 == 5781504647,
             "increments")
     # Section 6: the largest unscaled angular value and the strict margins.
@@ -93,9 +93,9 @@ def verify_numbers(tex):
     require(re.search(r"Y77 & 1807&159975&120433&256&0", flat) and
             re.search(r"Y7 & 198&8662&6546&256&0", flat), "tree table")
     require("starting from 198 receiver triangles" in flat, "root count in the abstract")
-    # Reproduction: the pinned revision, short and full.
-    full = "0f67a45dd4f0664064bb8aa51b48fce1dfb6100f"
-    require(full in tex and "0f67a45" in tex and tex.count("ecdac51") >= 2 and "a6a28a8" not in tex, "pinned revision")
+    # Reproduction: pinned release tag opgr-v5.1, no stale commit hashes.
+    require(tex.count("opgr-v5.1") >= 4 and "ecdac51" not in tex
+            and "0f67a45" not in tex and "a6a28a8" not in tex, "pinned revision")
 
 
 def atan_sum(q, count):

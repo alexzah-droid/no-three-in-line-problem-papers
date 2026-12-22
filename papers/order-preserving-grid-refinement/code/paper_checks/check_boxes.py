@@ -3,6 +3,8 @@ import argparse
 from fractions import Fraction
 from pathlib import Path
 import re
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from independent import envelope, read
 
 
@@ -24,4 +26,4 @@ if __name__ == "__main__":
     parser.add_argument("work",type=Path)
     parser.add_argument("--kernel",type=Path)
     args = parser.parse_args()
-    check(args.work,args.kernel,Path(__file__).with_name("mod17.tex").read_text())
+    check(args.work,args.kernel,(Path(__file__).resolve().parents[2] / "mod17.tex").read_text())

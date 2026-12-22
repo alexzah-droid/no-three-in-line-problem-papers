@@ -19,8 +19,8 @@ def expect_rejection(name, test, reason=None):
 
 
 def controls(work):
-    good = audit.normalize(audit.ROOT / "logs/y7.log")
-    raw = (audit.ROOT / "logs/y7.log").read_text().splitlines()
+    good = audit.normalize(audit.DATA / "logs/y7.log")
+    raw = (audit.DATA / "logs/y7.log").read_text().splitlines()
     for key in ("digest", "stage_digest"):
         changed = good.copy()
         changed[9] = re.sub(r"\b"+key+r" \d+", key+" 0", good[9])

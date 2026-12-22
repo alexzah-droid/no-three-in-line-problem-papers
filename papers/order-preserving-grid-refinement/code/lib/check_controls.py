@@ -20,7 +20,7 @@ def rejection(cmd, status, marker, **kwargs):
 
 def run(w):
     cli = [sys.executable, "-B", "verify.py", "quick", "--work-root"]
-    for path in (w/"absent", audit.ROOT/"verify.py"):
+    for path in (w/"absent", audit.ROOT/"code/verify.py"):
         rejection(cli+[str(path)], 2, "--work-root "+str(path)+":", cwd=audit.ROOT)
     # Works even on hosts where UID 0 bypasses chmod.
     fail = """import errno,tempfile,verify
