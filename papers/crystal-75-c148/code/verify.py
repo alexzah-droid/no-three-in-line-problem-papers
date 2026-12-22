@@ -16,6 +16,12 @@ EXPECTED_M = 148
 EXPECTED_SHA256 = "29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d"
 
 
+def require(cond: bool, msg: str) -> None:
+    """Explicit runtime check that cannot be disabled by Python's -O flag."""
+    if not cond:
+        raise ValueError(msg)
+
+
 def load_coords(path: Path) -> list[tuple[int, int]]:
     pts: list[tuple[int, int]] = []
     for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -41,7 +47,7 @@ def check_gcd_directions(pts: list[tuple[int, int]]) -> int:
             dx, dy = x2 - x1, y2 - y1
             g = math.gcd(abs(dx), abs(dy))
             ux, uy = dx // g, dy // g
-            assert math.gcd(abs(ux), abs(uy)) == 1
+            require(math.gcd(abs(ux), abs(uy)) == 1, f"Non-coprime reduced vector {(ux, uy)}")
             # Normalize undirected slope sign
             if ux < 0 or (ux == 0 and uy < 0):
                 ux, uy = -ux, -uy
@@ -81,39 +87,43 @@ def main() -> int:
     coord_path = Path(sys.argv[1]) if len(sys.argv) > 1 else default_path
     pts = load_coords(coord_path)
 
-    assert len(pts) == EXPECTED_M, f"Expected {EXPECTED_M} points, got {len(pts)}"
+    require(len(pts) == EXPECTED_M, f"Expected {EXPECTED_M} points, got {len(pts)}")
     pts_set = set(pts)
-    assert len(pts_set) == EXPECTED_M, "Duplicate points detected"
-    assert all(0 <= x < N and 0 <= y < N for x, y in pts), "Coordinate out of [0, 74]"
+    require(len(pts_set) == EXPECTED_M, "Duplicate points detected")
+    require(all(0 <= x < N and 0 <= y < N for x, y in pts), "Coordinate out of [0, 74]")
 
     canon = json.dumps([[x, y] for x, y in sorted(pts)], separators=(",", ":"))
     sha = hashlib.sha256(canon.encode("utf-8")).hexdigest()
-    assert sha == EXPECTED_SHA256, f"SHA-256 mismatch: {sha}"
+    require(sha == EXPECTED_SHA256, f"SHA-256 mismatch: {sha}")
 
     # Method 1: GCD reduced-direction check
     gcd_hits = check_gcd_directions(pts)
-    assert gcd_hits == 0, f"GCD direction check found {gcd_hits} collinear hits"
+    require(gcd_hits == 0, f"GCD direction check found {gcd_hits} collinear hits")
 
     # Method 2: Exhaustive triple check
     total_triples, triple_hits = check_all_triples(pts)
-    assert total_triples == math.comb(EXPECTED_M, 3)
-    assert triple_hits == 0, f"Exhaustive check found {triple_hits} collinear triples"
+    require(total_triples == math.comb(EXPECTED_M, 3), f"Unexpected triple count: {total_triples}")
+    require(triple_hits == 0, f"Exhaustive check found {triple_hits} collinear triples")
 
     # Row & column degrees + irreducibility in 74x74
     row_deg = Counter(x for x, _ in pts)
     col_deg = Counter(y for _, y in pts)
-    assert len(row_deg) == N and all(row_deg[r] >= 1 for r in range(N)), "Empty row found"
-    assert len(col_deg) == N and all(col_deg[c] >= 1 for c in range(N)), "Empty col found"
+    require(len(row_deg) == N and all(row_deg[r] >= 1 for r in range(N)), "Empty row found")
+    require(len(col_deg) == N and all(col_deg[c] >= 1 for c in range(N)), "Empty col found")
     deg1_rows = sorted(r for r in range(N) if row_deg[r] == 1)
     deg1_cols = sorted(c for c in range(N) if col_deg[c] == 1)
-    assert deg1_rows == [36, 41], f"Unexpected degree-1 rows: {deg1_rows}"
-    assert deg1_cols == [37, 42], f"Unexpected degree-1 cols: {deg1_cols}"
-    assert all((r, c) not in pts_set for r in deg1_rows for c in deg1_cols), (
-        "Intersection of degree-1 lines is occupied"
+    require(deg1_rows == [36, 41], f"Unexpected degree-1 rows: {deg1_rows}")
+    require(deg1_cols == [37, 42], f"Unexpected degree-1 cols: {deg1_cols}")
+    require(
+        all((r, c) not in pts_set for r in deg1_rows for c in deg1_cols),
+        "Intersection of degree-1 lines is occupied",
     )
 
     aut_order = check_d4_automorphisms(pts_set, N)
-    assert aut_order == 1, f"Expected |Aut_D4| = 1, got {aut_order}"
+    require(aut_order == 1, f"Expected |Aut_D4| = 1, got {aut_order}")
+
+    c2_pts = sorted((x, y) for x, y in pts_set if (N - 1 - x, N - 1 - y) in pts_set)
+    require(c2_pts == [(6, 20), (68, 54)], f"Unexpected 180-deg invariant points: {c2_pts}")
 
     print(f"PASS: C148 on {N}x{N} verified.")
     print(f"  Points:          {len(pts)} (= 2*{N} - 2), all distinct in [0, {N-1}]^2")
@@ -123,6 +133,7 @@ def main() -> int:
     print(f"  Rows / Cols:     all {N} rows and {N} cols non-empty (73 of deg 2, 2 of deg 1)")
     print(f"  Irreducibility:  {{36,41}} x {{37,42}} disjoint from C148 -> deleting any row & col leaves <= 146 pts")
     print(f"  Symmetry:        |Aut_D4(C148)| = {aut_order}")
+    print(f"  C2 (180 deg):    {len(c2_pts)} invariant points {c2_pts}")
     return 0
 
 
