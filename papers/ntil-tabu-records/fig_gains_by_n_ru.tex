@@ -1,7 +1,18 @@
-\documentclass[border=4pt]{standalone}
+\documentclass{article}
+\setlength{\textwidth}{16cm}
+\usepackage[active,tightpage,xetex]{preview}
+\setlength{\PreviewBorder}{4pt}
 \usepackage{fontspec}
-\setmainfont{PT Sans}
-\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\setmainfont{PTS55F.ttf}[
+  BoldFont=PTS75F.ttf,
+  ItalicFont=PTS56F.ttf,
+  BoldItalicFont=PTS76F.ttf]
+
+\setmonofont{DejaVuSansMono.ttf}[
+  Scale=0.85,
+  BoldFont=DejaVuSansMono-Bold.ttf,
+  ItalicFont=DejaVuSansMono-Oblique.ttf,
+  BoldItalicFont=DejaVuSansMono-BoldOblique.ttf]
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{patterns}
@@ -11,6 +22,7 @@
 \definecolor{monogray}{HTML}{CBD5E1}
 \definecolor{specamber}{HTML}{D97706}
 
+\PreviewEnvironment{tikzpicture}
 \begin{document}
 \begin{tikzpicture}
 \begin{axis}[

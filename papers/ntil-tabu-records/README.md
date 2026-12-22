@@ -1,19 +1,40 @@
-# Improving 35 Lower Bounds in the `ntil` Catalogue for the No-Three-in-Line Problem
+# New lower bounds for the no-three-in-line problem on $n \times n$ grids ($81 \le n \le 200$)
 
 **Author:** Aleksandr Zakharov
 
 ## Manuscripts
 
-- **English (primary, arXiv / `pdflatex`-ready):** [`ntil_tabu_en.pdf`](ntil_tabu_en.pdf) · [`ntil_tabu_en.tex`](ntil_tabu_en.tex) (9 pages)
-- **Russian (ancillary):** [`ntil_tabu_ru.pdf`](ntil_tabu_ru.pdf) · [`ntil_tabu_ru.tex`](ntil_tabu_ru.tex) (10 pages)
+- **English (primary, arXiv / `pdflatex`-ready):** [`ntil_tabu_en.pdf`](ntil_tabu_en.pdf) · [`ntil_tabu_en.tex`](ntil_tabu_en.tex) (10 pages)
+- **Russian (ancillary):** [`ntil_tabu_ru.pdf`](ntil_tabu_ru.pdf) · [`ntil_tabu_ru.tex`](ntil_tabu_ru.tex) (11 pages)
 
 ## Summary
 
 - **35 improved lower bounds** on $D(n)$ over $106 \le n \le 198$ relative to the [`ntil` catalogue](https://github.com/ThomasPrellberg/ntil/tree/5537561d6a5e891808a0e0b4fa58a826c81aff73) snapshot of `2026-12-22T19:46:12Z` (source revision `5537561`), with gains summing to **63 points** (largest gain: $D(175) \ge 318$, $+6$).
 - **Mutually exclusive bound classification:** 7 implied lifts ($+11$), 4 implied crops ($+7$), 1 direct catalogue crop ($n=178$, $C_4$, $+2$), 1 crop plus two greedy insertions ($n=195$, $+2$), 1 earlier witness retained in Phase 2C ($n=108$, $+3$), and 21 remaining search bounds ($+38$).
-- **Archive & verification:** All 36 RLE witnesses (35 bounds + earlier $C_4$ witness at $n=108, k=196$), SHA-256 manifest, C++ solvers, phase scripts, phase summaries, and catalogue metadata are archived at [`alexzah-droid/no-3-inline-problem` (commit `6d44019`)](https://github.com/alexzah-droid/no-3-inline-problem/tree/6d44019585279fd9edc60d8c59aa05ef0a07a8dc/records) and verified $T = 0$ by both `records/solver/verify_rle.py` and `ThomasPrellberg/ntil` `tools/verify.cpp`.
 
-## Figures
+## Reproducibility
 
-- `fig_density_improvement.{tex,pdf,png}` and `fig_density_improvement_ru.{tex,pdf,png}`
-- `fig_gains_by_n.{tex,pdf,png}` and `fig_gains_by_n_ru.{tex,pdf,png}`
+The [witness archive at `efea98a`](https://github.com/alexzah-droid/no-3-inline-problem/tree/efea98a8b2d3c4b0cfa8c4b70c7d3f4e5c1da71f/records) contains 36 final RLE witnesses, their SHA-256 manifest, the C++ solvers, phase scripts, job summaries and catalogue metadata. The extra witness is the earlier $C_4$ configuration at $n=108$, $k=196$. Three programs checked all 36 witnesses using two algorithms. Both direction tests and exhaustive enumeration found $T=0$. Re-encoding preserved all 36 point sets and 33 byte sequences.
+
+The [supplementary Phase 2C inputs](https://github.com/alexzah-droid/no-3-inline-problem/tree/efea98a8b2d3c4b0cfa8c4b70c7d3f4e5c1da71f/records/solver/inputs) at $(n,k)=(107,194)$ and $(154,273)$ are separate from the 36 final witnesses. The earlier $(142,253)$ input is in [`052bb33`](https://github.com/alexzah-droid/no-3-inline-problem/blob/052bb33937f3e4773de5161c07588fd9753f7be1/records/n142_k253_asym.rle). See [`REPRODUCE.md`](https://github.com/alexzah-droid/no-3-inline-problem/blob/efea98a8b2d3c4b0cfa8c4b70c7d3f4e5c1da71f/records/solver/REPRODUCE.md) for hashes, commands and phase inputs. The individual author-reported V3/V4 trials in Table 3 are unavailable for independent verification.
+
+## Building the papers
+
+Run these commands in this directory. The supplied figure PDFs are sufficient to build the manuscripts. The Russian sources use PT Serif, PT Sans and DejaVu Sans Mono by filename.
+
+```bash
+for pass in 1 2 3; do pdflatex -halt-on-error ntil_tabu_en.tex; done
+tectonic ntil_tabu_ru.tex
+```
+
+To regenerate all four figure PDFs and their PNG previews before building the papers, run
+
+```bash
+for figure in fig_density_improvement fig_gains_by_n; do
+    pdflatex -halt-on-error "$figure.tex"
+    tectonic "${figure}_ru.tex"
+    for name in "$figure" "${figure}_ru"; do
+        pdftoppm -r 220 -singlefile -png "$name.pdf" "$name"
+    done
+done
+```
