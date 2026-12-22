@@ -123,7 +123,7 @@ def main() -> int:
     require(aut_order == 1, f"Expected |Aut_D4| = 1, got {aut_order}")
 
     c2_pts = sorted((x, y) for x, y in pts_set if (N - 1 - x, N - 1 - y) in pts_set)
-    require(c2_pts == [(6, 20), (68, 54)], f"Unexpected 180-deg invariant points: {c2_pts}")
+    require(c2_pts == [(6, 20), (68, 54)], f"Unexpected 180-deg antipodal pair: {c2_pts}")
 
     print(f"PASS: C148 on {N}x{N} verified.")
     print(f"  Points:          {len(pts)} (= 2*{N} - 2), all distinct in [0, {N-1}]^2")
@@ -133,7 +133,7 @@ def main() -> int:
     print(f"  Rows / Cols:     all {N} rows and {N} cols non-empty (73 of deg 2, 2 of deg 1)")
     print(f"  Irreducibility:  {{36,41}} x {{37,42}} disjoint from C148 -> deleting any row & col leaves <= 146 pts")
     print(f"  Symmetry:        |Aut_D4(C148)| = {aut_order}")
-    print(f"  C2 (180 deg):    {len(c2_pts)} invariant points {c2_pts}")
+    print(f"  C2 (180 deg):    one antipodal pair, {c2_pts[0]} and {c2_pts[1]} (|S ∩ R_180(S)| = {len(c2_pts)})")
     return 0
 
 

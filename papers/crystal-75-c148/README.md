@@ -1,4 +1,4 @@
-# A Found Configuration of 148 Points with No Three on a Line on a 75×75 Grid
+# 148 Points on a 75×75 Grid with No Three Collinear
 
 [Russian version](README.ru.md)
 
@@ -29,7 +29,7 @@ In addition, all 75 rows and all 75 columns are non-empty (73 of degree 2 and 2 
 - `c148_ru.pdf` — compiled Russian manuscript (6 pages).
 - `c148_ru.tex` — LaTeX source of the Russian manuscript.
 - `data/c148_coords.txt` — all 148 coordinates in plain text (`x y`, one point per line, lexicographically sorted).
-- `code/verify.py` — zero-dependency Python 3 verification script with explicit checks (safe even under `python3 -O`), verifying both collinearity methods, row/column degrees, irreducibility, $D_4$ asymmetry, 180-degree invariant points, and canonical SHA-256 (`29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d`).
+- `code/verify.py` — zero-dependency Python 3 verification script with explicit checks (safe even under `python3 -O`), verifying both collinearity methods, row/column degrees, irreducibility, $D_4$ asymmetry, the 180-degree antipodal pair (6, 20) and (68, 54), and canonical SHA-256 (`29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d`).
 - `README.ru.md` — Russian version of this README.
 
 ## Quick Verification
