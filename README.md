@@ -1,5 +1,7 @@
 # No-Three-in-Line Problem — Papers & Preprints
 
+Russian version: [README.ru.md](README.ru.md)
+
 This repository hosts preprints, research articles, compiled PDFs, configuration datasets, and verification code related to the **No-Three-in-Line problem** (placing points on an $n \times n$ grid with no three collinear).
 
 ## Preprints
