@@ -15,340 +15,361 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage[hyphens]{url}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={Alexander Zakharov},pdftitle={Thirty-Five New Lower Bounds for the No-Three-In-Line Problem via Catalogue-Seeded Tabu Search and Boundary-Crop Closure}]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={Aleksandr Zakharov},pdftitle={Improving 35 Lower Bounds in the ntil Catalogue for the No-Three-in-Line Problem}]{hyperref}
 
 \geometry{left=2.15cm,right=2.15cm,top=2.05cm,bottom=2.1cm}
 \emergencystretch=2em
+\setlength{\LTcapwidth}{\textwidth}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
 \newtheorem{remark}{Remark}
 
-\title{\textbf{Thirty-Five New Lower Bounds for the No-Three-In-Line Problem via Catalogue-Seeded Tabu Search and Boundary-Crop Closure}}
-\author{Alexander Zakharov}
+\title{\textbf{Improving 35 Lower Bounds in the \texttt{ntil} Catalogue\\for the No-Three-in-Line Problem}}
+\author{Aleksandr Zakharov}
 \date{December 22, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In Henry Dudeney's classical no-three-in-line problem, one seeks the maximum number $D(n)$ of points that can be placed on an $n \times n$ integer grid $G_n = \{0,1,\dots,n-1\}^2$ with no three points collinear. We present a computational note establishing \textbf{35 improved lower bounds} on $D(n)$ across $n \in [60, 200]$ relative to the \texttt{ntil} catalogue maintained by Thomas Prellberg (snapshot \texttt{2026-12-22T19:46:12Z}), for a cumulative gain of \textbf{$+63$ points}. Our pipeline combines (i)~catalogue-seeded unconstrained Tabu search using a per-cell collinear-pair counter ($O(1)$ candidate lookup after an $O(kn)$ point detachment; $\Theta(mn^2)$ per iteration over $m \le 16$ sampled points), (ii)~chained neighbor lifting and subwindow cropping, and (iii)~exact iterative closure under single-step lifts $D(n+1) \ge D(n)$ and border crops $D(n-1) \ge D(n) - 4$. We also evaluate a from-scratch rotational-symmetry orbital Tabu search ($C_4$ and $C_2$) with exact closed-form collinear-triple increments $\Delta T$; multi-seed ablations confirm that the gains are driven primarily by catalogue-seeded asymmetric Tabu search and exact closure rather than from-scratch symmetric initialization. Explicitly separating provenance, the 35 closed entries comprise 24 non-trivial Tabu search improvements ($+45$ points, including $D(175) \ge 318$ [$+6$], $D(142) \ge 256$ [$+4$], $D(186) \ge 334$ [$+4$, $C_2$-symmetric, improved $+2$ from a centered crop of Prellberg's \texttt{188.rle}], and $D(176) \ge 319$ [$+3$, improving a native catalogue entry]), 1 direct centered crop of Prellberg's \texttt{180.rle} ($D(178) \ge 320$, $+2$, $C_4$-symmetric), 7 trivial lifts $D(n+1) \ge D(n)$ ($+11$ points), and 3 trivial border crops $D(n-1) \ge D(n)-4$ ($+5$ points, at $n \in \{166, 174, 194\}$). All 35 witnesses and an additional $C_4$-symmetric witness at $n = 108$ ($k = 196$) are dual-verified ($T = 0$) by both an exact arbitrary-precision Python verifier and Prellberg's official C++ \texttt{tools/verify.cpp}, and are archived together with solver source code, run logs, and the hashed catalogue snapshot.
+Let $D(n)$ be the largest size of a subset of the $n \times n$ integer grid $G_n = \{0,1,\dots,n-1\}^2$ with no three points on a line. We give explicit configurations improving the lower bounds in the \texttt{ntil} catalogue of 22~December 2026 (\texttt{19:46:12Z}) for 35 grid sizes between $106$ and $198$. The gains over that snapshot sum to $63$ points; the largest single gain is six points, giving $D(175) \ge 318$. We distinguish configurations obtained by tabu search from earlier inputs, direct crops, greedy insertions, and bounds implied by neighbouring sizes via elementary monotonicity. After the updates, no further improvement follows from padding or cropping the available boards within $60 \le n \le 200$. The archive contains all $36$ witnesses (the $35$ updated bounds and an additional $C_4$-invariant configuration at $n=108$), solver source code, phase summaries, and catalogue metadata, verified by two independent algorithms.
 
 \medskip
-\noindent\textbf{MSC 2020:} 52C10, 90C59. \quad \textbf{Keywords:} no-three-in-line problem, Dudeney's problem, Tabu search, discrete geometry, lower bounds, border-crop closure.
+\noindent\textbf{MSC 2020:} 52C10, 90C59. \quad \textbf{Keywords:} no-three-in-line problem, Dudeney's problem, tabu search, discrete geometry, lower bounds.
 \end{abstract}
 
 \section{Introduction and Background}
 \label{sec:intro}
 
-The \emph{no-three-in-line problem}, posed by Henry Dudeney for a chessboard and collected in \emph{Amusements in Mathematics}~\cite{dudeney1917} (Puzzle~317; having earlier appeared in the periodical press), asks for the maximum cardinality $D(n)$ of a subset $S \subseteq G_n = \{0,1,\dots,n-1\}^2$ containing no three collinear points. By the pigeonhole principle, at most two points may occupy any row or column, so $D(n) \le 2n$. Erd\H{o}s (in Roth~\cite{roth1951}) gave the first linear lower bound $(1 - o(1))n$, and Hall, Jackson, Sudbery, and Wild~\cite{hjsw1975} established the best known general asymptotic lower bound $D(n) \ge (\frac{3}{2} - o(1))n$ via a modular hyperbola construction. For the generalized no-$(k+1)$-in-line problem on $G_n$, Kovács, Nagy, and Szabó~\cite{kns2025} recently proved that the exact maximum is $kn$ whenever $n \ge k \ge C \log n$ for an absolute constant $C < 20$, leaving the classical $k = 2$ case open. General surveys and historical context appear in Brass, Moser, and Pach~\cite{bmp2005} and Eppstein~\cite{eppstein2018book}.
+Dudeney posed the chessboard version of the no-three-in-line problem in Puzzle~317 of \emph{Amusements in Mathematics}~\cite{dudeney1917} (as reported in~\cite{flammenkampweb}, an earlier appearance was in \emph{The Tribune} on 7~November 1906). For an integer $n \ge 1$, let $G_n = \{0,1,\dots,n-1\}^2$ and let $D(n)$ denote the maximum cardinality of a subset $S \subseteq G_n$ containing no three collinear points; see Brass, Moser, and Pach~\cite{brass2005} and Eppstein~\cite{eppstein2018book}. We have $D(1)=1$, and since each of the $n$ rows contains at most two points of a feasible set, $D(n) \le 2n$ for all $n \ge 2$.
 
-On the heuristic side, Guy and Kelly~\cite{guykelly1968} originally estimated a conjectural asymptotic upper bound of $(2\pi^2/3)^{1/3} n \approx 1.874\,n$ assuming independent random placement. In 2004, Gabor Ellmann identified a missing factor in that probabilistic argument (communicated via Pegg~\cite{pegg2005} and derived in detail by Voutier~\cite{voutier2026} and Prellberg~\cite{prellberg2026csp}), yielding the corrected conjectural density $\pi/\sqrt{3} \approx 1.8138$.
+Erd\H{o}s observed via the modular parabola $\{(x, x^2 \bmod p)\}$ on a prime grid $p \times p$ (published by Roth~\cite{roth1951}) that $D(n) \ge (1 - o(1))n$. The classical construction of Hall, Jackson, Sudbery, and Wild~\cite{hjsw1975} gives $3(p-1)$ points on a $2p \times 2p$ grid for odd primes $p$, yielding $D(n) \ge (3/2 - o(1))n$; for subsequent claims and their verification status, see entry~98a of the optimization constants registry~\cite{hjsw1975}. In the generalized no-$(k+1)$-in-line problem, Kov\'acs, Nagy, and Szab\'o~\cite{kovacs2025} (v2, Theorem~1.2) proved that for every $C > (\ln(7/5) - 2/7)^{-1} \approx 19.70135$ and all sufficiently large $n$ depending on $C$, the maximum is $kn$ whenever $C \ln n \le k \le n$. On the heuristic side, Guy and Kelly~\cite{guykelly1968} predicted $D(n) \sim (2\pi^2/3)^{1/3} n \approx 1.8739\,n$. Ellmann's 2004 correction~\cite{pegg2005,voutier2026} (fixing the exponent in~\cite[p.~530]{guykelly1968}) changes the predicted constant to $\pi/\sqrt{3} \approx 1.8138$. The model assumes independence of triple events and gives no rigorous upper bound~\cite{prellberg2026csp}.
 
-Computationally, early exact constructions for small grids (e.g., Harborth, Oertel, and Prellberg~\cite{hop1989} for $n = 17, 19$) were extended systematically by Flammenkamp~\cite{flammenkamp1992,flammenkamp1998,flammenkampweb}, Eppstein~\cite{eppstein2018blog}, and more recently by constraint-satisfaction, SAT/LNS, and AI-assisted searches~\cite{charton2024,ramanathan2025,prellberg2026csp}. In particular, Prellberg~\cite{prellberg2026csp} exhibited $2n$-point configurations for all $n \le 60$, and the community \texttt{ntil} catalogue~\cite{prellberg_ntil} (combining contributions by Flammenkamp, Prellberg, Riley, and others) now records $D(n) = 2n$ for all $n \le 74$ and for $n \in \{76, 78, 80\}$.
+Computationally, early exact constructions (such as Harborth, Oertel, and Prellberg~\cite{hop1989} for $n=17,19$) were extended by Flammenkamp~\cite{flammenkamp1992,flammenkamp1998,flammenkampweb}. Eppstein~\cite{eppstein2018blog} tested an integer programming formulation. Ramanathan et~al.~\cite{ramanathan2025} compared integer programming with learning-based methods, including PatternBoost~\cite{charton2024}. Prellberg~\cite{prellberg2026csp} used constraint satisfaction programming to establish $D(n) = 2n$ for $2 \le n \le 60$. The public \texttt{ntil} catalogue maintained by Thomas Prellberg~\cite{prellberg_ntil} (compiling constructions from numerous contributors; see Table~\ref{tab:records}) certifies $D(n) = 2n$ for $2 \le n \le 74$ and $n \in \{76, 78, 80\}$ in the snapshot of 22~December 2026 (\texttt{19:46:12Z}, revision \texttt{5537561}).
 
-For larger grids $n \in [81, 200]$, however, the \texttt{ntil} catalogue is necessarily sparse: only a subset of sizes have native (directly solved) configurations, while intermediate sizes inherit lower bounds via two elementary monotonicities:
+For $81 \le n \le 200$, only $37$ of the $120$ sizes in that snapshot use a board of that exact size as their source. Intermediate sizes inherit lower bounds via two elementary monotonicity inequalities:
 \begin{equation}
-  D(n+1) \ge D(n) \qquad \text{(trivial lift)}, \qquad\qquad D(n-1) \ge D(n) - 4 \qquad \text{(border crop)}.
-  \label{eq:mono}
+  D(n+1) \ge D(n) \quad (n \ge 1), \qquad\text{and}\qquad D(n-1) \ge D(n) - 4 \quad (n \ge 2).
+  \label{eq:monotone}
 \end{equation}
-(Deleting one border row and one adjacent border column removes at most $2 + 2 = 4$ points.) Consequently, constant-$k$ plateaus under lifting and steep drops under cropping create local troughs in the catalogue density $k_{\mathrm{cat}}(n)/n$, frequently dipping well below $\pi/\sqrt{3}$.
+The first embeds a feasible set on $G_n$ into $G_{n+1}$ by adding an empty row and column; the second deletes an outer row and column of $G_n$, which together contain at most four points because each row and each column contains at most two points. In the snapshot over $60 \le n \le 200$, the ratio $k_{\mathrm{cat}}(n)/n$ fell below $\pi/\sqrt{3}$ at $68$ of the $141$ sizes, with a minimum of $272/154 \approx 1.7662$ (after our updates, $64$ sizes remain below $\pi/\sqrt{3}$, with minimum $337/190 \approx 1.7737$).
 
-In this note we show that seeding a lightweight incremental asymmetric Tabu search~\cite{glover1989,glover1990} directly from nearby \texttt{ntil} catalogue boards, followed by exact iterative closure under~\eqref{eq:mono}, yields \textbf{35 improved lower bounds} across $n \in [60, 200]$ (total gain $+63$ points over the \texttt{2026-12-22T19:46:12Z} snapshot) in 28~minutes of wall-clock search time (67.8~CPU-minutes). We also document the exact orbital $\Delta T$ formulas for a from-scratch $C_4$/$C_2$ symmetric Tabu search, and show via multi-seed ablations that catalogue seeding and exact closure—not from-scratch symmetric search—account for the observed improvements.
+\paragraph{Contribution.}
+A \emph{configuration} is a subset $S \subseteq G_n$; it is \emph{feasible} if its number of collinear triples $T(S)$ equals zero. (In our companion interactive catalogue, configurations and feasible configurations are informally called \emph{crystals} and \emph{pure crystals}, respectively.) Using an incremental tabu search~\cite{glover1989,glover1990} seeded from boards in the \texttt{ntil} snapshot, together with exact closure under~\eqref{eq:monotone}, we obtain $35$ improved lower bounds over $106 \le n \le 198$ whose gains relative to the \texttt{19:46:12Z} snapshot sum to $63$ points. We also tested a tabu search that builds rotationally invariant sets ($C_4$ and $C_2$) from scratch and moves one orbit at a time using exact closed-form triple increments. On six selected sizes, catalogue-seeded runs exceeded the snapshot bound in $22$ of $30$ trials, whereas symmetry-seeded runs did so in $0$ of $30$ trials and matched it on three sizes.
 
-\section{Methodology}
-\label{sec:method}
+\section{Algorithms and Exact Incremental Formulas}
+\label{sec:methods}
 
-Let $S \subseteq G_n$ be a point configuration (a \emph{crystal}), and let $T(S)$ denote the number of unordered collinear triples $\{p, q, r\} \subseteq S$. A configuration with $T(S) = 0$ is a \emph{pure crystal} (a valid no-three-in-line configuration).
-
-\subsection{Incremental Asymmetric Tabu Search (\texttt{asym\_tabu})}
+\subsection{Unconstrained Tabu Search with a Per-Cell Pair Counter}
 \label{sec:asym}
 
-Given a current configuration $S \subseteq G_n$ of cardinality $k = |S|$, we maintain a per-cell collinear-pair counter $\mathrm{col\_cnt} : G_n \to \mathbb{Z}_{\ge 0}$ defined for every cell $u \in G_n$ by
+We work on a word RAM and assume $k = |S| = O(n)$ throughout the search. For a configuration $S \subseteq G_n$, define the array $C_S : G_n \to \mathbb{Z}_{\ge 0}$ storing, for each cell $u \in G_n$, the number of selected pairs not incident to $u$ whose line passes through $u$:
 \begin{equation}
-  \mathrm{col\_cnt}[u] = \bigl|\bigl\{ \{q, r\} \subseteq S \setminus \{u\} : q, r, u \text{ are collinear} \bigr\}\bigr|.
+  C_S(u) = \Bigl|\Bigl\{\,\{q, r\} \in \binom{S \setminus \{u\}}{2} : u, q, r \text{ are collinear}\,\Bigr\}\Bigr|.
   \label{eq:colcnt}
 \end{equation}
-Note that $\mathrm{col\_cnt}[u]$ is a per-cell pair count (not a line-occupancy table): it equals the exact number of collinear triples that contain $u$ (if $u \in S$) or would be created by inserting $u$ (if $u \notin S$).
+For $p \in S$, $C_S(p)$ is the number of collinear triples containing $p$, and $\sum_{p \in S} C_S(p) = 3\,T(S)$. Detaching a point $p \in S$ to form $S' = S \setminus \{p\}$ decreases $T$ by $C_S(p)$ and requires decrementing $C(u)$ along the line through $p$ and $q$ once for each remaining point $q \in S'$ (with multiplicity when $T>0$). Each line traversal uses a precomputed gcd table ($O(n^2 \log n)$ preprocessing, $O(n^2)$ memory) and visits $O(n)$ grid points, so detaching or attaching one point costs $O(kn) = O(n^2)$ time.
 
-When a single point $p \in S$ is temporarily \emph{detached} to form $S' = S \setminus \{p\}$, the counter is updated by walking, for each remaining point $q \in S'$, the grid line through $p$ and $q$ in reduced integer direction $(dx, dy) = (q - p)/\gcd(|q_x - p_x|, |q_y - p_y|)$ and decrementing $\mathrm{col\_cnt}[u]$ for every grid cell $u \neq p, q$ on that line. Although a cell lies on $\Theta(n^2)$ distinct grid lines in $G_n$, detaching or attaching $p$ walks only the at most $k - 1$ lines passing through the other selected points $q \in S'$. Each line intersects $G_n$ in at most $n$ cells, so a detach or attach operation costs $O(kn) = O(n^2)$ in the worst case (since $k \le 2n$).
-
-Once $p$ is detached, moving $p \to v$ for any empty cell $v \in G_n \setminus S'$ changes the triple count by
+Once $p$ is detached, a genuine move to an empty destination $v \in G_n \setminus S$ changes the triple count by
 \begin{equation}
-  \Delta T(p \to v) = \mathrm{col\_cnt}'[v] - \mathrm{col\_cnt}[p],
-  \label{eq:asym_delta}
+  \Delta T(p \to v) = C_{S'}(v) - C_S(p).
+  \label{eq:delta_asym}
 \end{equation}
-where $\mathrm{col\_cnt}'$ is the counter for $S'$. Thus each candidate cell $v$ is evaluated in \textbf{$O(1)$ time} after the $O(kn)$ detachment, and a full scan over all $n^2 - k$ empty cells costs $\Theta(n^2)$ (amortized $O(1)$ per candidate). One Tabu iteration samples up to $m \le 16$ active points $p \in S$ (prioritizing points with $\mathrm{col\_cnt}[p] > 0$, i.e., points participating in collinear triples), evaluates the full empty grid for each, and executes the best admissible move $p \to v$ in \textbf{$\Theta(mn^2)$ time per iteration}. On our Intel Xeon host, this achieves $510$--$1180$ iterations/s ($0.85$--$1.96\,$ms per iteration) for $n \in [108, 195]$.
+For each fixed $v$, reading $C_{S'}(v)$ takes $O(1)$ worst-case time. In our C++ implementation \texttt{asym\_tabu.cpp}, a regular move-selection step considers $m = \min(16, \#\{p \in S : C_S(p) > 0\})$ distinct conflicting points (chosen without replacement). For each chosen $p$, it detaches $p$, inspects all $n^2$ array positions to evaluate the $n^2 - k$ destinations $v \in G_n \setminus S$ other than $p$, and reattaches $p$. Thus a regular move-selection step costs $\Theta(m n^2)$ time, excluding restarts and validation. Rebuilding the state from scratch (\texttt{reset\_to\_pts}) takes $O(n^2 + k^2 n)$ time, and exact cubic verification (\texttt{exact\_triples}) takes $\Theta(n^2 + k^3)$ time.
 
-\paragraph{Tabu list, aspiration, and ascent.}
-Every executed move $p \to v$ marks the vacated cell $p$ tabu for a randomized tenure $\tau \in [12, 35]$ iterations. A tabu move is accepted by aspiration if it yields $T_{\mathrm{new}} < T_{\mathrm{best}}$ (which automatically covers $T_{\mathrm{new}} = 0$ whenever $T_{\mathrm{best}} > 0$). Whenever $T(S)$ reaches $0$, the pure crystal is saved and the solver immediately ascends to $k + 1$ by inserting an empty cell minimizing $\mathrm{col\_cnt}[v]$ and resetting the tabu table. If $T_{\mathrm{best}}$ does not improve for $2000$--$3000$ iterations, a perturbation (\emph{kick}) relocates $3$--$5$ points involved in collinear triples to low-conflict cells.
+\paragraph{Tabu tenure, aspiration, and restarts.}
+The following rules match \texttt{asym\_tabu.cpp} (lines~265--328). After moving a point at step $t$, its old cell is marked tabu at subsequent steps $s < t + 15 + U$, where $U = \texttt{rng()} \bmod 25$ (under strict comparison \texttt{> step}, this forbids $14$ to $38$ subsequent steps). A tabu move is accepted by aspiration if $T_{\mathrm{new}} < T_{\mathrm{best}}$ or $T_{\mathrm{new}} = 0$. Whenever $T(S) = 0$, the solver records the witness and inserts an empty cell minimizing $C_S(v)$ to ascend to cardinality $k+1$. If $T > T_{\mathrm{best}} + 8$ or more than $2500$ steps have elapsed since the last improvement or restart, the solver restores the best configuration seen at the current cardinality, performs two perturbation attempts (each selecting a random point and testing $80$ random cells, ignoring occupied ones, to pick the free cell with smallest $C$), and clears the tabu array.
 
-\subsection{Catalogue Seeding, Subwindow Cropping, and Exact Closure}
+\subsection{Catalogue Seeding, Subwindow Cropping, and Closure}
 \label{sec:seeding}
 
-To initialize \texttt{asym\_tabu} for a target grid $G_n$ from a nearby catalogue board $B \subseteq G_{n_0}$:
+Given a source board $S_0 \subseteq G_{n_0}$ and target side $n$:
 \begin{itemize}
-  \item \textbf{Lift ($n > n_0$):} Embed $B$ centered in $G_n$ via $(x, y) \mapsto (x + \lfloor (n - n_0)/2 \rfloor, y + \lfloor (n - n_0)/2 \rfloor)$, which preserves $T = 0$, then greedily insert zero-conflict cells before starting Tabu ascent.
-  \item \textbf{Crop ($n < n_0$):} Evaluate all $(n_0 - n + 1)^2$ axis-aligned $n \times n$ subwindows of $B$ (for example, all $9$ subwindows when $n_0 - n = 2$) and select the subwindow of maximum cardinality; every subwindow of a pure crystal is automatically pure.
+  \item \textbf{Padding ($n_0 < n$):} we embed $S_0$ into $G_n$ by shifting coordinates by $(\lfloor(n-n_0)/2\rfloor, \lfloor(n-n_0)/2\rfloor)$ (centred when $n-n_0$ is even).
+  \item \textbf{Subwindow cropping ($n_0 > n$):} we scan all $(n_0 - n + 1)^2$ axis-aligned $n \times n$ windows of $S_0$ (iterating $s_y$ then $s_x$, breaking ties by smallest $(s_y, s_x)$ lexicographically) and retain the window with maximum point count. Every window of a feasible board is feasible.
 \end{itemize}
-After the Tabu search phases complete, we apply \textbf{exact iterative closure} across $n \in [60, 200]$ until a fixed point is reached under both inequalities in~\eqref{eq:mono}: for every $n$, we test lifting $G_n \hookrightarrow G_{n+1}$ and all four 1-step border crops $(dx, dy) \in \{0, 1\}^2$ of $G_n \to G_{n-1}$ (as well as direct $d$-step crops for $d \le 4$ from all available boards).
+After completing the search phases, we check closure of the table over $60 \le n \le 200$ under both inequalities in~\eqref{eq:monotone}.
 
-\subsection{Rotational-Symmetry Orbital Tabu Search (\texttt{sym\_tabu})}
+\subsection{Rotational Symmetry and Exact Orbital Increments}
 \label{sec:sym}
 
-For completeness and comparison, we also implemented a from-scratch symmetric solver (\texttt{sym\_tabu}) over $C_4$-invariant (90$^\circ$ rotational) and $C_2$-invariant (180$^\circ$ rotational) configurations on $G_n$. Under the $90^\circ$ rotation $R(x, y) = (n - 1 - y, x)$, $G_n$ decomposes into $(n^2 - (n \bmod 2))/4$ disjoint 4-element orbits $O(a_0) = \{a_0, a_1, a_2, a_3\}$ (plus the singleton fixed center $c = ((n-1)/2, (n-1)/2)$ when $n$ is odd). Restricting to $C_4$-invariant sets reduces the \emph{number of binary decision variables (dimension)} by a factor of $4$ (from $n^2$ to $\approx n^2/4$, shrinking the search space from $2^{n^2}$ to $\approx 2^{n^2/4}$). Under $C_2$ ($R^2(x, y) = (n-1-x, n-1-y)$), $G_n$ decomposes into $(n^2 - (n \bmod 2))/2$ disjoint 2-element orbits (plus $\{c\}$ for odd $n$).
+For all $n \ge 1$, let $c = \bigl((n-1)/2, (n-1)/2\bigr) \in \mathbb{R}^2$, let $J(x,y) = (-y, x)$ be the $90^\circ$ rotation on $\mathbb{R}^2$, and define the quarter-turn $R : G_n \to G_n$ by $R(p) = c + J(p-c)$, i.e.\ $R(x,y) = (n-1-y, x)$, and the half-turn $R^2(x,y) = (n-1-x, n-1-y)$. The centre $c$ belongs to $G_n$ if and only if $n$ is odd; for $n=1$ there are no noncentral orbits. Let $\epsilon = n \bmod 2$. With the centre excluded, $G_n \setminus \{c\}$ partitions into $M_g = (n^2 - \epsilon)/g$ orbits of size $g \in \{2,4\}$ under $C_g = \langle R^{4/g} \rangle$, giving $2^{M_g}$ centre-free $C_g$-invariant subsets (and $\binom{M_g}{k/g}$ of cardinality $k$ when $g \mid k$, or $0$ otherwise; if $n$ is odd and $c$ is allowed, there are $2^{M_g+1}$ subsets before feasibility checks). Note that if $S$ is $C_2$-invariant with $T(S)=0$ and $c \in S$, then $S = \{c\}$, since any other $p \in S$ forms a collinear triple $\{p, c, R^2 p\}$.
 
-\begin{proposition}[Non-degeneracy and granularity of $C_4$ orbits]
-\label{prop:c4}
-For every non-central $C_4$ orbit $O = \{a_0, a_1, a_2, a_3\} \subseteq G_n$, the four points form a non-degenerate square, so no three points of $O$ are collinear. Moreover, any center-free $C_4$-invariant configuration satisfies $|S| \equiv 0 \pmod{4}$; in particular, center-free $C_4$ configurations cannot attain $2n$ for odd $n$, and $C_4$ granularity alone can induce a gap of up to $3$ points relative to $2n$.
+\begin{proposition}[Orbit feasibility and cardinality parity]
+\label{prop:orbit}
+For any $n \ge 2$ and any noncentral $C_4$-orbit $O = \{a_0, a_1, a_2, a_3\}$ with $a_j = R^j(a_0)$, the four points form a non-degenerate square, so $T(O) = 0$. Consequently, any centre-free $C_4$-invariant subset $S \subseteq G_n$ satisfies $4 \mid |S|$; if $T(S) = 0$, then $|S| \le 4\lfloor n/2 \rfloor$, so divisibility alone lowers the ceiling $2n$ by $0$ for even $n$ and by $2$ for odd $n$.
 \end{proposition}
 \begin{proof}
-Because $a_0 \neq c$, the vector $v = a_0 - c$ is nonzero, and $a_j - c = R^j(v)$ rotates $v$ by $90^\circ$ at each step. Hence the four points are the vertices of a square of side $\sqrt{2}\,\|v\| > 0$, so no three are collinear. Since every non-central orbit has cardinality $4$, any union of non-central orbits has size divisible by $4$, whereas $2n \equiv 2 \pmod{4}$ for odd $n$.
+Since $a_0 \neq c$, the vector $v = a_0 - c$ is nonzero, and $a_j - c = J^j(v)$ for $j \in \{0,1,2,3\}$. Because $J$ is an orthogonal $90^\circ$ rotation, consecutive displacement vectors are perpendicular and $\|a_{j+1}-a_j\| = \sqrt{2}\,\|v\| > 0$. Thus $O$ is the vertex set of a square and contains no collinear triple. Every centre-free $C_4$-invariant set is a disjoint union of $4$-orbits, so $4 \mid |S|$; combined with $|S| \le 2n$, this yields $|S| \le 4\lfloor n/2 \rfloor$.
 \end{proof}
 
-\begin{proposition}[Exact orbital $\Delta T$ insertion and removal formulas]
-\label{prop:orbital_dt}
-Let $S \subseteq G_n$ be a $C_4$- or $C_2$-invariant configuration with per-cell pair counter $\mathrm{col\_cnt}$, and let $O \subseteq G_n$ be a non-central orbit ($O \neq \{c\}$ when $n$ is odd) with representative $a_0$.
-\begin{enumerate}
-  \item \textbf{Insertion ($O \cap S = \emptyset$):} Let $c_s$ be the number of points of $S$ lying on the side line $\overline{a_0 a_1}$ (for $C_4$), and let $c_d$ be the number of points of $S$ lying on the diagonal line $\overline{a_0 a_2}$ (for $C_4$) or $\overline{a_0 a_1}$ (for $C_2$). Then
-  \begin{align}
-    \Delta T_{C_4}^{+}(O) &= T(S \cup O) - T(S) = 4\,\mathrm{col\_cnt}[a_0] + 4c_s + 2c_d, \label{eq:c4_ins}\\
-    \Delta T_{C_2}^{+}(O) &= T(S \cup O) - T(S) = 2\,\mathrm{col\_cnt}[a_0] + c_d. \label{eq:c2_ins}
-  \end{align}
-  \item \textbf{Removal ($O \subseteq S$):} With $\mathrm{col\_cnt}$ evaluated on $S$ and $c_s, c_d$ counted over $S \setminus O$ on the same side/diagonal lines,
-  \begin{align}
-    \Delta T_{C_4}^{-}(O) &= T(S) - T(S \setminus O) = 4\,\mathrm{col\_cnt}[a_0] - 4c_s - 2c_d, \label{eq:c4_rem}\\
-    \Delta T_{C_2}^{-}(O) &= T(S) - T(S \setminus O) = 2\,\mathrm{col\_cnt}[a_0] - c_d. \label{eq:c2_rem}
-  \end{align}
-\end{enumerate}
+\begin{proposition}[Exact orbital triple increments]
+\label{prop:delta}
+Fix $g \in \{2,4\}$, let $S \subseteq G_n$ be $C_g$-invariant, and let $O = \{a_0,\dots,a_{g-1}\}$ be a noncentral $C_g$-orbit ($O \neq \{c\}$ when $n$ is odd) with $a_j = R^{4j/g}(a_0)$. Write $\ell(a,b) = a + \mathbb{R}(b-a)$ for the full line through $a$ and $b$. Set $B = S$ for insertion ($O \cap S = \emptyset$) and $B = S \setminus O$ for removal ($O \subseteq S$). Define
+\[
+  c_s(B,O) = |B \cap \ell(a_0, a_1)| \quad (g=4), \qquad c_d(B,O) = |B \cap \ell(a_0, a_{g/2})|.
+\]
+Then the number of collinear triples added upon inserting $O$ into $B$, $\Delta T^+(B,O) = T(B \cup O) - T(B)$, and the number removed upon deleting $O$ from $B \cup O$, $\Delta T^-(B\cup O,O) = T(B \cup O) - T(B)$, satisfy:
+\begin{align}
+  \Delta T^+(S, O) &= 4\,C_S(a_0) + 4\,c_s(S,O) + 2\,c_d(S,O) \quad (g=4), \label{eq:c4_add}\\
+  \Delta T^+(S, O) &= 2\,C_S(a_0) + c_d(S,O) \quad (g=2), \label{eq:c2_add}\\
+  \Delta T^-(S, O) &= 4\,C_S(a_0) - 4\,c_s(S\setminus O,O) - 2\,c_d(S\setminus O,O) \quad (g=4), \label{eq:c4_rem}\\
+  \Delta T^-(S, O) &= 2\,C_S(a_0) - c_d(S\setminus O,O) \quad (g=2). \label{eq:c2_rem}
+\end{align}
 \end{proposition}
 \begin{proof}
-For insertion, any new collinear triple in $S \cup O$ contains either one point of $O$ and two of $S$, or two points of $O$ and one of $S$ (by Proposition~\ref{prop:c4}, no triple lies wholly in $O$). By rotational invariance, each of the $|O|$ points of $O$ forms $\mathrm{col\_cnt}[a_0]$ triples with two points of $S$. For $C_4$, the $\binom{4}{2} = 6$ pairs in $O$ comprise $4$ side pairs (each rotationally equivalent to $\{a_0, a_1\}$, contributing $c_s$ triples) and $2$ diagonal pairs (each equivalent to $\{a_0, a_2\}$, contributing $c_d$ triples), giving~\eqref{eq:c4_ins}. For $C_2$, the unique pair $\{a_0, a_1\}$ contributes $c_d$ triples, giving~\eqref{eq:c2_ins}. (When $n$ is odd and $c \in S$, the center $c$ lies on the diagonal line and is counted in $c_d$.) For removal, each point $a_j \in O$ has $\mathrm{col\_cnt}[a_j]$ counting triples with two points in $S \setminus O$ once, and triples with one point in $O \setminus \{a_j\}$ and one in $S \setminus O$ twice (once for each of the two points of $O$ in the triple). Subtracting the overcounted $2$-in-$O$ triples once yields~\eqref{eq:c4_rem} and~\eqref{eq:c2_rem}.
+Let $N_i$ ($i \in \{1,2,3\}$) be the number of collinear triples in $B \cup O$ containing exactly $i$ points of $O$. Then $N_3 = 0$ by Proposition~\ref{prop:orbit} for $g=4$ and by cardinality for $g=2$. By $C_g$-symmetry, each $a_j \in O$ lies on $C_B(a_0)$ triples with two points in $B$, so $N_1 = g\,C_B(a_0)$. For $g=4$, the four side lines $\ell(a_j, a_{j+1})$ are distinct and each meets $B$ in $c_s(B,O)$ points, while the two diagonal lines $\ell(a_0,a_2)$ and $\ell(a_1,a_3)$ each meet $B$ in $c_d(B,O)$ points (if $c \in B$, it lies on both diagonals and contributes to both triples $\{a_0,c,a_2\}$ and $\{a_1,c,a_3\}$), so $N_2 = 4c_s(B,O) + 2c_d(B,O)$. For $g=2$, the sole line $\ell(a_0,a_1)$ gives $N_2 = c_d(B,O)$. Therefore
+\[
+  T(B \cup O) - T(B) = N_1 + N_2, \qquad \sum_{a \in O} C_{B \cup O}(a) = N_1 + 2N_2,
+\]
+because each triple contributing to $N_2$ contains two points of $O$ and is thus counted twice in the sum. Substituting $B = S$ gives~\eqref{eq:c4_add}--\eqref{eq:c2_add}. Substituting $B = S \setminus O$ and noting $g\,C_S(a_0) = \sum_{a \in O} C_{B \cup O}(a) = N_1 + 2N_2$ gives $N_1 + N_2 = g\,C_S(a_0) - N_2$, proving~\eqref{eq:c4_rem}--\eqref{eq:c2_rem} for all $T(B) \ge 0$.
 \end{proof}
 
-In Stage~1, \texttt{sym\_tabu} constructs an initial $C_4$ or $C_2$ configuration greedily and iteratively performs orbital insertions and swaps using~\eqref{eq:c4_ins}--\eqref{eq:c2_rem}, with optional lifting $G_n \hookrightarrow G_{n+2}$. Because evaluating $c_s$ and $c_d$ walks $O(n)$ cells per orbit, a full scan of all $O(n^2)$ orbits costs $O(n^3)$ in the worst case.
+In \texttt{sym\_tabu.cpp}, the centre is excluded, \eqref{eq:c4_add}--\eqref{eq:c2_add} are evaluated directly in \texttt{eval\_add\_orbit} (so a complete insertion scan over $O(n^2)$ orbits costs $O(n^3)$ time), and a swap step tests at most $14$ conflicting orbit removals (performing at most one insertion scan per removal), using tabu tenure $t + 12 + (\texttt{rng()} \bmod 20)$. The code removes the points of an orbit sequentially in \texttt{remove\_orbit}, so~\eqref{eq:c4_rem}--\eqref{eq:c2_rem} serve as exact verification identities rather than literal code paths. The map $p \mapsto p + (1,1)$ would preserve rotational symmetry on $G_{n+2}$, but this option is not implemented in the archived symmetric solver.
 
-\section{Experimental Protocol and Results}
+\section{Computational Experiments and Results}
 \label{sec:results}
 
-\subsection{Catalogue Snapshot, Hardware, and Search Protocol}
+\subsection{Catalogue Snapshot, Campaign Phases, and Timing}
 \label{sec:protocol}
 
-We fetched the \texttt{ntil} catalogue snapshot at \texttt{2026-12-22T19:46:12Z} (\texttt{22:46:12 MSK}; \texttt{catalogue.json} SHA-256 \texttt{2784f1fdb98c0ec3...}) covering all 141 grid sizes $n \in [60, 200]$, of which 18 grids ($n \le 74$ and $n \in \{76, 78, 80\}$) already attain $2n$. All experiments ran on an 8-core Intel Xeon host with \texttt{g++ 14.2.0} (\texttt{-O3 -std=c++17}). Solvers were compiled at \texttt{22:49 MSK}, and five search phases ran from \texttt{22:50} to \texttt{23:18 MSK} (28~minutes wall-clock search time; 32~minutes end-to-end from snapshot to final verification at \texttt{23:18:25 MSK}; total CPU time $4068.4\,$s $= 67.8$~CPU-minutes across 3--8 worker threads):
-\begin{itemize}
-  \item \textbf{Phase 1 (50 targets):} High-deficit grids from \texttt{targets\_60\_200.json} run with from-scratch \texttt{sym\_tabu} ($C_4$ and $C_2$) followed by \texttt{asym\_tabu} refinement.
-  \item \textbf{Phase 2A (84 targets):} All derived catalogue targets in $[60, 200]$ (those with lift/crop offset $\neq 0$, plus $n = 100$) seeded from their catalogue source boards via \texttt{asym\_tabu} (10\,s/target).
-  \item \textbf{Phase 2B (39 targets):} Chained neighbor seeding from Phase~2A improvements plus remaining high-deficit grids (25\,s/target).
-  \item \textbf{Phase 2C (15 targets):} Deep 45--90\,s runs on the top candidates.
-  \item \textbf{Phase 2D (9 targets):} Final lift-chain follow-ups ($n \to n+1$) from Phase~2C improvements.
-  \item \textbf{Exact Closure:} Fixed-point iteration of~\eqref{eq:mono} over all $n \in [60, 200]$ combining Prellberg's 30 catalogue \texttt{.rle} boards and our search witnesses (converged in 1 iteration, $< 1$\,s).
-\end{itemize}
-All phase scripts, seeds, target-ranking files, and JSON logs are archived in \texttt{records/solver/}.
+We downloaded the \texttt{ntil} catalogue snapshot~\cite{prellberg_ntil} on 22~December 2026 at \texttt{19:46:12Z} (\texttt{22:46:12~MSK}, source revision \texttt{5537561}, SHA-256 \texttt{2784f1fd\dots b47c}), covering all $141$ sizes $60 \le n \le 200$. Within this range, $18$ sizes ($60 \le n \le 74$ and $n \in \{76,78,80\}$) already achieve $D(n) = 2n$. The reported five-phase search ran from \texttt{22:50} to \texttt{23:18~MSK} ($28$~min; $32$~min~$13$~s from the snapshot to \texttt{23:18:25~MSK}) on an $8$-core Intel Xeon host using \texttt{g++ 14.2.0} (\texttt{-O3 -std=c++17}). Each phase driver ran up to three concurrent jobs (\texttt{max\_workers=3}). The archived per-job wall-clock durations (\texttt{time.time()}) sum to $4{,}068.45$~s across Phases~1--2C ($1{,}206.31 + 856.91 + 982.64 + 1{,}022.59$~s); Phase~2D did not log per-job durations to JSON (its nine time limits sum to $300$~s). Because these are per-job wall-clock sums and Phase~2D timings are unarchived, we do not report a total CPU time. Boundary-crop closure updates ($n \in \{166,174,194\}$) were added and committed at \texttt{23:55:31~MSK}.
 
-\subsection{Main Theorem and Complete Closed Table}
-\label{sec:table}
+Prior to the five-phase campaign (committed at \texttt{22:46:14~MSK}), earlier runs had already produced a $C_4$-invariant configuration of $196$ points and an unrestricted configuration of $197$ points at $n=108$, and a $253$-point configuration at $n=142$. Table~\ref{tab:phases} summarizes the five phases from the archived scripts and JSON logs. Phase~1 improved the snapshot at $n \in \{107, 151, 154\}$; only its file for $151$ entered Table~\ref{tab:records} directly, while its $273$-point witness at $154$ seeded Phase~2C's $274$-point result.
 
-\begin{theorem}
-\label{thm:main}
-For each of the 35 grid sizes $n \in [106, 198]$ listed in Table~\ref{tab:records}, there exists a pure crystal $S_n \subseteq G_n$ ($T(S_n) = 0$) of cardinality $k_{\mathrm{new}}(n)$, establishing $D(n) \ge k_{\mathrm{new}}(n)$. In particular,
-\[
-  D(175) \ge 318, \quad D(142) \ge 256, \quad D(186) \ge 334, \quad D(176) \ge 319, \quad D(178) \ge 320, \quad D(195) \ge 350.
-\]
-\end{theorem}
-
-\begin{remark}[Comparison with the \texttt{ntil} snapshot and provenance breakdown]
-\label{rem:prov}
-Relative to the \texttt{ntil} snapshot of \texttt{2026-12-22T19:46:12Z}, the 35 bounds in Theorem~\ref{thm:main} represent a cumulative gain of $+63$ points across 35 grids (histogram: $+1$ on 19 grids, $+2$ on 9 grids, $+3$ on 4 grids, $+4$ on 2 grids, and $+6$ on 1 grid). To separate genuinely new constructions from monotonic consequences of~\eqref{eq:mono}, Table~\ref{tab:records} classifies every row by provenance:
-\begin{enumerate}
-  \item \textbf{24 non-trivial Tabu search improvements ($+45$ points):} Includes $n = 176$ ($316 \to 319$, $+3$, beating a native catalogue entry) and $n = 186$ ($330 \to 334$, $+4$, $C_2$-symmetric), which was seeded from the centered 2-step crop of Prellberg's \texttt{188.rle} ($k = 332$) and improved $+2$ by \texttt{asym\_tabu} (replacing 20 points and adding 22). Note that $n = 185$ ($k = 330$, $+2$) was found independently in Phase~2A from \texttt{184.rle} and is also implied by a 1-step border crop of our $n = 186$ ($k = 334$) witness.
-  \item \textbf{1 direct catalogue crop ($+2$ points):} $n = 178$ ($318 \to 320$, $C_4$-symmetric) is the exact centered 2-step subwindow $(dx=1, dy=1)$ of Prellberg's \texttt{180.rle} ($k = 324$), requiring $0$ Tabu moves.
-  \item \textbf{7 trivial lifts $D(n+1) \ge D(n)$ ($+11$ points):} $n \in \{134, 151, 162, 170, 177, 182, 183\}$, implied by $n - 1$ (or $181$ for $183$). Notably, $n = 151$ ($+1$) is the sole final entry produced by Phase~1, and it is also implied by $n = 150$.
-  \item \textbf{3 trivial border crops $D(n-1) \ge D(n) - 4$ ($+5$ points):} $n = 166$ ($296 \to 297$, $+1$, from our $n = 167$ witness), $n = 174$ ($312 \to 314$, $+2$, from our $n = 175$ witness, superseding the $k = 313$ lift from $173$), and $n = 194$ ($344 \to 346$, $+2$, from our $n = 195$ witness).
-\end{enumerate}
-Three boundary-crop edge cases were also checked exhaustively: all four 1-step crops of our $n = 142$ ($k = 256$) board yield $252 = k_{\mathrm{cat}}(141)$; all four 1-step crops of our $n = 186$ ($k = 334$) board yield $330$ (matching our $n = 185$ bound); and all four 1-step crops of Prellberg's \texttt{188.rle} ($k = 336$) yield $334 = k_{\mathrm{cat}}(187)$. Hence Table~\ref{tab:records} is closed under~\eqref{eq:mono} over $[60, 200]$.
-\end{remark}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig_density_improvement.pdf}
-  \caption{Lower-bound density $k(n)/n$ across $n \in [60, 200]$: \texttt{ntil} catalogue snapshot (\texttt{2026-12-22T19:46:12Z}, gray) versus our closed lower bound (blue), with the 35 improved grids highlighted in red ($+63$ points total) and the corrected Guy--Kelly--Ellmann heuristic $\pi/\sqrt{3} \approx 1.814$ shown as a dashed line.}
-  \label{fig:density}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig_gains_by_n.pdf}
-  \caption{Point gains $\Delta = k_{\mathrm{new}} - k_{\mathrm{cat}}$ across the 35 improved grid sizes ($n \in [106, 198]$), separated by provenance: 22 non-trivial asymmetric Tabu improvements (blue), 1 native catalogue entry beaten ($n = 176$, red), $C_4$ direct crop ($n = 178$, teal), $C_2$ crop+Tabu ($n = 186$, amber), and 10 trivial lifts and border crops (gray).}
-  \label{fig:gains}
-\end{figure}
-
-\begin{center}
-\small
-\begin{longtable}{r r l r r c l l}
-\caption{Complete closed table of 35 dual-verified lower bounds ($T = 0$) improving the \texttt{ntil} catalogue snapshot (\texttt{2026-12-22T19:46:12Z}) across $n \in [60, 200]$. Cumulative gain: $+63$ points.}
-\label{tab:records}\\
-\toprule
-$n$ & $k_{\mathrm{cat}}$ & Catalogue source & $k_{\mathrm{new}}$ & $\Delta$ & Sym. & Provenance & SHA-256 (prefix) \\
-\midrule
-\endfirsthead
-\multicolumn{8}{c}{\tablename\ \thetable\ -- \emph{continued from previous page}} \\
-\toprule
-$n$ & $k_{\mathrm{cat}}$ & Catalogue source & $k_{\mathrm{new}}$ & $\Delta$ & Sym. & Provenance & SHA-256 (prefix) \\
-\midrule
-\endhead
-\midrule
-\multicolumn{8}{r}{\emph{Continued on next page}} \\
-\endfoot
-\bottomrule
-\endlastfoot
-106 & 192 & \texttt{100.rle} ($+6$) & \textbf{193} & \textbf{+1} & none & Tabu (2B) & \texttt{d025d083341a} \\
-107 & 192 & \texttt{100.rle} ($+7$) & \textbf{195} & \textbf{+3} & none & Tabu (2C) & \texttt{d3c56a48ce5c} \\
-108 & 194 & \texttt{112.rle} ($-4$) & \textbf{197} & \textbf{+3} & none & Tabu (2C) & \texttt{67a1748065ad} \\
-109 & 198 & \texttt{112.rle} ($-3$) & \textbf{199} & \textbf{+1} & none & Tabu (2A) & \texttt{f36b91049038} \\
-133 & 242 & \texttt{131.rle} ($+2$) & \textbf{243} & \textbf{+1} & none & Tabu (2A) & \texttt{0cbf609362dd} \\
-134 & 242 & \texttt{131.rle} ($+3$) & \textbf{243} & \textbf{+1} & none & Lift of 133 (2A) & \texttt{b562e81fa909} \\
-139 & 248 & \texttt{136.rle} ($+3$) & \textbf{249} & \textbf{+1} & none & Tabu (2B) & \texttt{444bf978e57b} \\
-142 & 252 & \texttt{140.rle} ($+2$) & \textbf{256} & \textbf{+4} & none & Tabu (2C) & \texttt{c95a5792ab3b} \\
-143 & 256 & \texttt{144.rle} ($-1$) & \textbf{257} & \textbf{+1} & none & Tabu (2D) & \texttt{72e50f4f1326} \\
-150 & 268 & \texttt{148.rle} ($+2$) & \textbf{269} & \textbf{+1} & none & Tabu (2A) & \texttt{003b51f04a54} \\
-151 & 268 & \texttt{148.rle} ($+3$) & \textbf{269} & \textbf{+1} & none & Lift of 150 (1) & \texttt{195188419b37} \\
-154 & 272 & \texttt{152.rle} ($+2$) & \textbf{274} & \textbf{+2} & none & Tabu (2C) & \texttt{5fae98e5004b} \\
-158 & 280 & \texttt{156.rle} ($+2$) & \textbf{281} & \textbf{+1} & none & Tabu (2B) & \texttt{eca662837a31} \\
-161 & 288 & \texttt{160.rle} ($+1$) & \textbf{289} & \textbf{+1} & none & Tabu (2A) & \texttt{9b9504861488} \\
-162 & 288 & \texttt{160.rle} ($+2$) & \textbf{289} & \textbf{+1} & none & Lift of 161 (2A) & \texttt{b082a6cd00e2} \\
-166 & 296 & \texttt{164.rle} ($+2$) & \textbf{297} & \textbf{+1} & none & Crop of 167 & \texttt{6320d6a6d121} \\
-167 & 300 & \texttt{168.rle} ($-1$) & \textbf{301} & \textbf{+1} & none & Tabu (2A) & \texttt{4ae9d67c3cd9} \\
-169 & 304 & \texttt{168.rle} ($+1$) & \textbf{305} & \textbf{+1} & none & Tabu (2B) & \texttt{688bbb50ba80} \\
-170 & 304 & \texttt{168.rle} ($+2$) & \textbf{305} & \textbf{+1} & none & Lift of 169 (2B) & \texttt{291eff77b70d} \\
-173 & 312 & \texttt{172.rle} ($+1$) & \textbf{313} & \textbf{+1} & none & Tabu (2B) & \texttt{4d26612e1d77} \\
-174 & 312 & \texttt{172.rle} ($+2$) & \textbf{314} & \textbf{+2} & none & Crop of 175 & \texttt{5b261167107f} \\
-175 & 312 & \texttt{172.rle} ($+3$) & \textbf{318} & \textbf{+6} & none & Tabu (2A) & \texttt{9793e27d8f71} \\
-176 & 316 & \texttt{176.rle} (native) & \textbf{319} & \textbf{+3} & none & Tabu (2B) & \texttt{8a2a131aa48c} \\
-177 & 316 & \texttt{176.rle} ($+1$) & \textbf{319} & \textbf{+3} & none & Lift of 176 (2C) & \texttt{3a282064e3f8} \\
-178 & 318 & \texttt{180.rle} ($-2$) & \textbf{320} & \textbf{+2} & $C_4$ & Direct crop (2A) & \texttt{fbfec777a7c4} \\
-181 & 324 & \texttt{180.rle} ($+1$) & \textbf{326} & \textbf{+2} & none & Tabu (2A) & \texttt{8f5694694743} \\
-182 & 324 & \texttt{180.rle} ($+2$) & \textbf{326} & \textbf{+2} & none & Lift of 181 (2B) & \texttt{bf56dfea60c4} \\
-183 & 324 & \texttt{180.rle} ($+3$) & \textbf{326} & \textbf{+2} & none & Lift of 181 (2B) & \texttt{738a8ce46779} \\
-185 & 328 & \texttt{184.rle} ($+1$) & \textbf{330} & \textbf{+2} & none & Tabu (2A) & \texttt{0cc0eaad7c33} \\
-186 & 330 & \texttt{188.rle} ($-2$) & \textbf{334} & \textbf{+4} & $C_2$ & Tabu (2A) & \texttt{9ce3e2c4f45f} \\
-190 & 336 & \texttt{188.rle} ($+2$) & \textbf{337} & \textbf{+1} & none & Tabu (2A) & \texttt{814079ac5f87} \\
-194 & 344 & \texttt{192.rle} ($+2$) & \textbf{346} & \textbf{+2} & none & Crop of 195 & \texttt{f96a310be540} \\
-195 & 348 & \texttt{196.rle} ($-1$) & \textbf{350} & \textbf{+2} & none & Tabu (2A) & \texttt{4b7a3a9295f4} \\
-197 & 352 & \texttt{196.rle} ($+1$) & \textbf{353} & \textbf{+1} & none & Tabu (2A) & \texttt{b575ce9086c9} \\
-198 & 354 & \texttt{200.rle} ($-2$) & \textbf{355} & \textbf{+1} & none & Tabu (2A) & \texttt{b8f18f8b2181} \\
-\end{longtable}
-\end{center}
-
-\paragraph{Additional $C_4$-symmetric witness and near-misses.}
-Alongside Table~\ref{tab:records}, we archive a $C_4$-symmetric witness for $n = 108$ with $k = 196$ ($+2$ over the snapshot bound $194$; \path{records/n108_k196_c4.rle}, SHA-256 \texttt{ec9a96e74339}), superseded in unconstrained size by our asymmetric $k = 197$ witness. During the five search phases, the solver also recorded 52 additional near-miss configurations ($T = 1$ at $k_{\mathrm{new}} + 1$ or $k_{\mathrm{cat}} + 1$: 24 in Phase~2A, 23 in Phase~2B, 5 in Phase~2C); while removing one point from a $T = 1$ configuration at $k+1$ only recovers a pure $k$-point crystal, these near-misses identify promising candidate targets for longer runs.
-
-\subsection{Ablation Study}
-\label{sec:ablation}
-
-To isolate the contribution of each pipeline component, we ran a controlled four-arm ablation on six representative targets ($n \in \{108, 142, 154, 175, 186, 195\}$, spanning both lift and crop regimes) with 5 independent random seeds (\texttt{101..505}) and an 8\,s budget per run, plus exact catalogue-wide closure over $[60, 200]$:
-\begin{enumerate}
-  \item \textbf{Arm 1 (Pure catalogue closure):} Across all $n \in [60, 200]$, exact lift/crop closure of Prellberg's 30 catalogue boards alone yields exactly 2 improvements ($+4$ points): $n = 178$ ($318 \to 320$, $C_4$) and $n = 186$ ($330 \to 332$, $C_4$).
-  \item \textbf{Arm 2 (Best crop/lift + greedy $T = 0$ completion):} Across 5 random cell orders per target, greedy completion adds $0$ points beyond the cropped/lifted seed on all 6 targets (beating $k_{\mathrm{cat}}$ only on $n = 186$, where the crop itself already gives $332 > 330$).
-  \item \textbf{Arm 3 (Catalogue-seeded \texttt{asym\_tabu}, 5 seeds $\times$ 8\,s):} Beats $k_{\mathrm{cat}}$ on $22/30$ runs overall ($4/5$ on $n = 108$, $1/5$ on $142$, $2/5$ on $154$, $5/5$ on $175$, $5/5$ on $186$ with $1/5$ reaching $333$ in 8\,s, and $5/5$ on $195$ reaching $350$ from \texttt{196.rle}).
-  \item \textbf{Arm 4 (Stage 1 symmetric-seeded \texttt{asym\_tabu}, 5 seeds $\times$ 8\,s):} Beats $k_{\mathrm{cat}}$ on \textbf{$0/30$ runs} across all 6 targets (best $k$: $194, 252, 272, 310, 324, 341$).
-\end{enumerate}
-
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Controlled ablation across 6 representative targets (5 seeds $\times$ 8\,s for Arms 3--4). Success is reported as runs beating $k_{\mathrm{cat}}$; max $k$ achieved is shown in parentheses.}
-\label{tab:ablation}
-\begin{tabular}{r r l c c c c}
+\caption{Summary of the five search phases reconstructed from the archived driver scripts and JSON logs.}
+\label{tab:phases}
+\small
+\begin{tabular}{@{}lrrp{10.4cm}@{}}
 \toprule
-$n$ & $k_{\mathrm{cat}}$ & Source board & Arm~1 (Closure) & Arm~2 (Greedy) & Arm~3 (Cat.+Tabu) & Arm~4 (Stage~1+Tabu) \\
+Phase & Jobs & Sizes & Execution summary (budgets, inputs, seeds) \\
 \midrule
-108 & 194 & \texttt{112.rle} ($-4$) & 194 & 0/5 (194) & \textbf{4/5 (196)} & 0/5 (194) \\
-142 & 252 & \texttt{140.rle} ($+2$) & 252 & 0/5 (252) & \textbf{1/5 (253)} & 0/5 (252) \\
-154 & 272 & \texttt{152.rle} ($+2$) & 272 & 0/5 (272) & \textbf{2/5 (274)} & 0/5 (272) \\
-175 & 312 & \texttt{172.rle} ($+3$) & 312 & 0/5 (312) & \textbf{5/5 (316)} & 0/5 (310) \\
-186 & 330 & \texttt{188.rle} ($-2$) & 332 & 5/5 (332) & \textbf{5/5 (333)} & 0/5 (324) \\
-195 & 348 & \texttt{196.rle} ($-1$) & 348 & 0/5 (348) & \textbf{5/5 (350)} & 0/5 (341) \\
+1  & 50 & 50 & Explicit priority list of 50 sizes. From-scratch $C_4$ (10~s), plus $C_2$ (8~s, 41 times) if below $k_{\mathrm{cat}}-2$; asymmetric refinement (10~s) and repair (5~s). Seeds $1000+n,\dots,4000+n$. \\
+2A & 84 & 84 & Sizes $81 \le n \le 200$ with nonzero catalogue offset, plus $n=100$ (excluding $75,77,79$), seeded from 27 distinct catalogue boards; 10~s per job, seeds $5000+n$. \\
+2B & 39 & 39 & Targets with $\text{best\_}T = 1$ and no gain in 2A, plus chained additions ($175 \to 176$, $181 \to 182,183$); 25~s per job, seeds $7777 + 13n$. \\
+2C & 15 & 12 & Time limits 45--90~s; two attempts each for $100,108,142$. Reused earlier witnesses at $108$ ($197 \to 197$) and $142$ ($253 \to 256$), and prior outputs at $107$ ($194$), $154$ ($273$), $177$ ($319$). \\
+2D & 9  & 8  & Targeted transitions $109 \to 108$, $107 \to 108$, $142 \to 143$, $186 \to 187$, $195 \to 196$, $181 \to 184$, $154 \to 155$, $151 \to 152$, $139 \to 140$ (40~s for first three, 30~s for remaining six). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:ablation} confirms that catalogue seeding is essential: the high-density global structure of Prellberg's native boards provides a warm start that incremental asymmetric Tabu search can locally densify, whereas from-scratch symmetric initialization cannot match catalogue density within comparable budgets.
+\subsection{Main Result and Provenance Classification}
+\label{sec:main_result}
 
-\section{Dual Verification and Reproducibility}
-\label{sec:verify}
+\begin{theorem}
+\label{thm:main}
+For each of the $35$ grid sizes $n \in [106, 198]$ listed in Table~\ref{tab:records}, there exists a feasible configuration $S \subseteq G_n$ of cardinality $k_{\mathrm{new}}(n)$ with $T(S) = 0$, establishing $D(n) \ge k_{\mathrm{new}}(n)$. In particular,
+\[
+  D(175) \ge 318, \; D(142) \ge 256, \; D(186) \ge 334, \; D(176) \ge 319, \; D(178) \ge 320, \; D(195) \ge 350.
+\]
+Relative to the \texttt{ntil} snapshot of 22~December 2026 (\texttt{19:46:12Z}), these $35$ lower bounds improve upon $k_{\mathrm{cat}}(n)$ with gains summing to $63$ points.
+\end{theorem}
+\begin{proof}
+For each of the $35$ rows of Table~\ref{tab:records}, decode the corresponding RLE file in the archive at commit \texttt{6d44019} (all $36$ RLE files are byte-identical to commit \texttt{5538003}). Verify that the header specifies an $n \times n$ grid and that the decoded set contains $k_{\mathrm{new}}(n)$ distinct points in $G_n$. Order the points lexicographically; for each pivot point, reduce the displacement vectors to all subsequent points by dividing both coordinates by their greatest common divisor. No reduced direction repeats at any pivot across all $35$ configurations. Any collinear triple would produce two identical reduced directions from its lexicographically first point, a contradiction. The computational checks are detailed in Section~\ref{sec:verification}.
+\end{proof}
 
-Every archived RLE file (all 35 records in Table~\ref{tab:records} plus \path{records/n108_k196_c4.rle}, 36 files total) was verified independently by two distinct programs:
+Note that in a subsequent \texttt{ntil} revision (\texttt{0aa9c0f}, \texttt{20:29:52Z}, incorporating earlier submissions), the entries at $n=107,108,142$ were updated to $193,197,253$; relative to that revision, the same configurations improve $34$ sizes with gains summing to $58$ points.
+
+Let $L(n) = k_{\mathrm{new}}(n)$ for $n$ in Table~\ref{tab:records} and $L(n) = k_{\mathrm{cat}}(n)$ elsewhere in $[60,200]$. Figure~\ref{fig:density} compares the ratios $k_{\mathrm{cat}}(n)/n$ and $L(n)/n$ over $60 \le n \le 200$, and Figure~\ref{fig:gains} displays the gains $\Delta = k_{\mathrm{new}}(n) - k_{\mathrm{cat}}(n)$ across the $35$ affected sizes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_density_improvement.pdf}
+  \caption{Comparison of $k_{\mathrm{cat}}(n)/n$ (\texttt{ntil} snapshot of 22~December 2026) and the updated ratio $L(n)/n$ across $60 \le n \le 200$. Vertical segments mark the $35$ improved sizes (gains summing to $63$). The dash-dotted line indicates the heuristic reference $\pi/\sqrt{3} \approx 1.814$.}
+  \label{fig:density}
+\end{figure}
+
+\paragraph{Mutually exclusive classification of the 35 bounds.}
+To separate numerical consequences of~\eqref{eq:monotone} and deterministic operations from search gains, we classify the $35$ bounds by applying the following criteria in order:
 \begin{enumerate}
-  \item \textbf{Exact arbitrary-precision Python verifier (\path{records/solver/verify_rle.py}):} Checks coordinate bounds, uniqueness, and exact collinearity via $O(k^2)$ reduced-direction hashing in arbitrary-precision Python integers (equivalent to exact $O(k^3)$ cross-product checking), plus RLE serialization round-trip consistency.
-  \item \textbf{Official \texttt{ntil} C++ verifier (\path{ThomasPrellberg/ntil/tools/verify.cpp}):} Compiled with \texttt{g++ -O3 -std=c++17}. Uses exact 64-bit signed integer arithmetic (strictly overflow-free here since $|(x_2 - x_1)(y_3 - y_1)| \le 200^2 = 40\,000$). All 36/36 witnesses exit with status~0 ($T = 0$).
+  \item \emph{Implied by lifting another updated row} ($7$ sizes, sum $+11$): $n \in \{134, 151, 162, 170, 177, 182, 183\}$. For $177$ (from $176$) and $182, 183$ (from $181$), the archived files are exact shifted lifts with offsets $(0,0)$, $(0,0)$, and $(1,1)$. For $134, 151, 162, 170$, the numerical bound matches a lift of $n-1$, but the archived files are distinct point sets obtained by search.
+  \item \emph{Implied by cropping another updated row} ($4$ sizes, sum $+7$): $n \in \{166, 174, 185, 194\}$. For $166$ (from $167$), $174$ (from $175$), and $194$ (from $195$), the archived files are exact $(0,0)$ windows; $n=185$ ($k=330$) was obtained independently in Phase~2A from \texttt{184.rle} and is a distinct point set from all four $185 \times 185$ windows of $S_{186}$.
+  \item \emph{Direct catalogue crop} ($1$ size, $+2$): $n = 178$ ($318 \to 320$, $C_4$-invariant), obtained as the centred $178 \times 178$ window (offset $(1,1)$) of the $180 \times 180$ board by kiro\_conic (rStation), with no tabu moves.
+  \item \emph{Crop plus greedy insertions} ($1$ size, $+2$): $n = 195$ ($348 \to 350$). The upper-left $195 \times 195$ window of \texttt{196.rle} (by kiro\_conic) contains $348$ points; its only two admissible additions, $(17,177)$ and $(177,178)$, are mutually compatible and yield the archived $350$-point configuration with no tabu moves. Together with $195 \to 194$, this gives the deterministic chain $196 \to 195 \to 194$.
+  \item \emph{Earlier witness retained in Phase~2C} ($1$ size, $+3$): $n = 108$ ($194 \to 197$), which predated the five-phase campaign and was retained unchanged in Phase~2C.
+  \item \emph{Remaining search bounds} ($21$ sizes, sum $+38$): $n \in \{106,\allowbreak 107,\allowbreak 109,\allowbreak 133,\allowbreak 139,\allowbreak 142,\allowbreak 143,\allowbreak 150,\allowbreak 154,\allowbreak 158,\allowbreak 161,\allowbreak 167,\allowbreak 169,\allowbreak 173,\allowbreak 175,\allowbreak 176,\allowbreak 181,\allowbreak 186,\allowbreak 190,\allowbreak 197,\allowbreak 198\}$. Notably, at $n = 142$, Phase~2C raised the earlier $253$-point witness to $256$; at $n = 176$, Phase~2B improved a direct catalogue entry ($316 \to 319$) starting from $S_{175}$ ($318$ points); and at $n = 186$, the centred crop of \texttt{188.rle} (by kiro\_conic) gave $332$ points, and Phase~2A produced a $C_2$-invariant $334$-point set omitting $20$ points of the crop and adding $22$ new points.
 \end{enumerate}
-All 36 RLE files, \texttt{records/verified\_records.json} (paths aligned to \texttt{records/}), C++ solver sources (\texttt{asym\_tabu.cpp}, \texttt{sym\_tabu.cpp}), phase scripts, run logs, and the gzipped \texttt{2026-12-22T19:46:12Z} catalogue snapshot are publicly archived at \url{https://github.com/alexzah-droid/no-3-inline-problem/tree/main/records}.
+
+\begin{remark}[Closure over $60 \le n \le 200$]
+\label{rem:closure}
+For $60 \le n < 200$, the $140$ consecutive differences $L(n+1) - L(n)$ take values $0, 1, 2, 3, 4$ with multiplicities $46, 16, 38, 10, 30$, respectively. Thus neither implication in~\eqref{eq:monotone} improves $L$ anywhere on $[60,200]$. Furthermore, all $35$ archived configurations are maximal by inclusion on their grids (no empty cell can be added without creating a collinear triple).
+\end{remark}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_gains_by_n.pdf}
+  \caption{Point gains $\Delta = k_{\mathrm{new}}(n) - k_{\mathrm{cat}}(n)$ across the $35$ updated sizes, grouped into the $21$ remaining search bounds ($+38$), $11$ bounds implied by~\eqref{eq:monotone} ($+18$), and $3$ special derivations ($108, 178, 195$; $+7$). Bars with $\Delta \ge 4$ are labelled.}
+  \label{fig:gains}
+\end{figure}
+
+{\footnotesize
+\setlength{\tabcolsep}{3.3pt}
+\begin{longtable}{@{}rrrrccllll@{}}
+\caption{All $35$ verified lower bounds improving the \texttt{ntil} snapshot of 22~December 2026 (\texttt{19:46:12Z}). Source-board authors in the snapshot: \texttt{100}, \texttt{200} by Xuanyi Liu, Shixu Liu et~al.\ (with Dewei Li, Chongqing); \texttt{112} by Xuanyi Liu, Shixu Liu, Xiaochen Liao, Jingsong Zhou, and Dewei Li; \texttt{131} by JackYBT; \texttt{136}--\texttt{196} (multiples of $4$) by kiro\_conic (rStation). Footnote~$^\dagger$: numerical bound equals a lift/crop of an updated neighbour, but the archived file is a distinct point set.}
+\label{tab:records} \\
+\toprule
+$n$ & $k_{\mathrm{cat}}$ & $k_{\mathrm{new}}$ & $\Delta$ & Sym & Src & Actual input & How file was obtained & Also by~\eqref{eq:monotone} & SHA-256 (12) \\
+\midrule
+\endfirsthead
+\multicolumn{10}{@{}l}{\textit{Table~\ref{tab:records} (continued)}} \\
+\toprule
+$n$ & $k_{\mathrm{cat}}$ & $k_{\mathrm{new}}$ & $\Delta$ & Sym & Src & Actual input & How file was obtained & Also by~\eqref{eq:monotone} & SHA-256 (12) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r@{}}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+106 & 192 & \textbf{193} & $+1$ & ---   & 100 & $100 \to 192$        & Tabu (2B)             & ---               & \texttt{d025d083341a} \\
+107 & 192 & \textbf{195} & $+3$ & ---   & 100 & $\text{2A} \to 194$  & Tabu (2C)             & ---               & \texttt{d3c56a48ce5c} \\
+108 & 194 & \textbf{197} & $+3$ & ---   & 112 & Earlier $\to 197$    & Retained in 2C        & ---               & \texttt{67a1748065ad} \\
+109 & 198 & \textbf{199} & $+1$ & ---   & 112 & $112 \to 198$        & Tabu (2A)             & ---               & \texttt{f36b91049038} \\
+133 & 242 & \textbf{243} & $+1$ & ---   & 131 & $131 \to 242$        & Tabu (2A)             & ---               & \texttt{0cbf609362dd} \\
+134 & 242 & \textbf{243} & $+1$ & ---   & 131 & $131 \to 242$        & Tabu (2A)             & Lift $133^\dagger$ & \texttt{b562e81fa909} \\
+139 & 248 & \textbf{249} & $+1$ & ---   & 136 & $136 \to 248$        & Tabu (2B)             & ---               & \texttt{444bf978e57b} \\
+142 & 252 & \textbf{256} & $+4$ & ---   & 140 & Earlier $\to 253$    & Tabu (2C, $+3$)       & ---               & \texttt{c95a5792ab3b} \\
+143 & 256 & \textbf{257} & $+1$ & ---   & 144 & $142 \to 256$        & Tabu (2D)             & ---               & \texttt{72e50f4f1326} \\
+150 & 268 & \textbf{269} & $+1$ & ---   & 148 & $148 \to 268$        & Tabu (2A)             & ---               & \texttt{003b51f04a54} \\
+151 & 268 & \textbf{269} & $+1$ & ---   & 148 & Phase~1 (scratch)    & Phase~1               & Lift $150^\dagger$ & \texttt{195188419b37} \\
+154 & 272 & \textbf{274} & $+2$ & ---   & 152 & $\text{Ph.\,1} \to 273$ & Tabu (2C)          & ---               & \texttt{5fae98e5004b} \\
+158 & 280 & \textbf{281} & $+1$ & ---   & 156 & $156 \to 280$        & Tabu (2B)             & ---               & \texttt{eca662837a31} \\
+161 & 288 & \textbf{289} & $+1$ & ---   & 160 & $160 \to 288$        & Tabu (2A)             & ---               & \texttt{9b9504861488} \\
+162 & 288 & \textbf{289} & $+1$ & ---   & 160 & $160 \to 288$        & Tabu (2A)             & Lift $161^\dagger$ & \texttt{b082a6cd00e2} \\
+166 & 296 & \textbf{297} & $+1$ & ---   & 164 & Win.\ $167 \to 297$  & Crop closure          & Crop $167$        & \texttt{6320d6a6d121} \\
+167 & 300 & \textbf{301} & $+1$ & ---   & 168 & $168 \to 300$        & Tabu (2A)             & ---               & \texttt{4ae9d67c3cd9} \\
+169 & 304 & \textbf{305} & $+1$ & ---   & 168 & $168 \to 304$        & Tabu (2B)             & ---               & \texttt{688bbb50ba80} \\
+170 & 304 & \textbf{305} & $+1$ & ---   & 168 & $168 \to 304$        & Tabu (2B)             & Lift $169^\dagger$ & \texttt{291eff77b70d} \\
+173 & 312 & \textbf{313} & $+1$ & ---   & 172 & $172 \to 312$        & Tabu (2B)             & ---               & \texttt{4d26612e1d77} \\
+174 & 312 & \textbf{314} & $+2$ & ---   & 172 & Win.\ $175 \to 314$  & Crop closure          & Crop $175$        & \texttt{5b261167107f} \\
+175 & 312 & \textbf{318} & $+6$ & ---   & 172 & $172 \to 312$        & Tabu (2A)             & ---               & \texttt{9793e27d8f71} \\
+176 & 316 & \textbf{319} & $+3$ & ---   & 176 & $175 \to 318$        & Tabu (2B)             & ---               & \texttt{8a2a131aa48c} \\
+177 & 316 & \textbf{319} & $+3$ & ---   & 176 & $176 \to 319$        & Lift in 2C            & Lift $176$        & \texttt{3a282064e3f8} \\
+178 & 318 & \textbf{320} & $+2$ & $C_4$ & 180 & $180 \to 320$ (crop) & Direct crop           & ---               & \texttt{fbfec777a7c4} \\
+181 & 324 & \textbf{326} & $+2$ & ---   & 180 & $180 \to 324$        & Tabu (2A)             & ---               & \texttt{8f5694694743} \\
+182 & 324 & \textbf{326} & $+2$ & ---   & 180 & $181 \to 326$        & Lift in 2B            & Lift $181$        & \texttt{bf56dfea60c4} \\
+183 & 324 & \textbf{326} & $+2$ & ---   & 180 & $181 \to 326$        & Lift in 2B            & Lift $181$        & \texttt{738a8ce46779} \\
+185 & 328 & \textbf{330} & $+2$ & ---   & 184 & $184 \to 328$        & Tabu (2A)             & Crop $186^\dagger$ & \texttt{0cc0eaad7c33} \\
+186 & 330 & \textbf{334} & $+4$ & $C_2$ & 188 & $188 \to 332$ (crop) & Crop $+$ Tabu (2A)    & ---               & \texttt{9ce3e2c4f45f} \\
+190 & 336 & \textbf{337} & $+1$ & ---   & 188 & $188 \to 336$        & Tabu (2A)             & ---               & \texttt{814079ac5f87} \\
+194 & 344 & \textbf{346} & $+2$ & ---   & 192 & Win.\ $195 \to 346$  & Crop closure          & Crop $195$        & \texttt{f96a310be540} \\
+195 & 348 & \textbf{350} & $+2$ & ---   & 196 & $196 \to 348 \to 350$ & Crop $+$ 2 greedy    & ---               & \texttt{4b7a3a9295f4} \\
+197 & 352 & \textbf{353} & $+1$ & ---   & 196 & $196 \to 352$        & Tabu (2A)             & ---               & \texttt{b575ce9086c9} \\
+198 & 354 & \textbf{355} & $+1$ & ---   & 200 & $200 \to 354$        & Tabu (2A)             & ---               & \texttt{b8f18f8b2181} \\
+\end{longtable}
+}
+
+At $n = 108$, the archive also includes an earlier $C_4$-invariant configuration of $196$ points (\texttt{n108\_k196\_c4.rle}, SHA-256 \texttt{ec9a96e74339}), one point below the unrestricted $197$-point configuration. In Phases~2A--2D, $98$ job summaries report a minimum triple count of $1$ at $k_{\mathrm{cat}}(n)+1$ or $L(n)+1$ (counting repeated jobs separately; the solver does not save coordinates for $T=1$ states). Deleting any one of the three points in a unique collinear triple would recover a feasible set of size one lower, so these $T=1$ summaries indicate plausible targets for longer runs.
+
+\subsection{Author-Reported Comparison of Search Variants}
+\label{sec:ablations}
+
+Table~\ref{tab:ablations} reports a comparison across four variants on six selected sizes from Table~\ref{tab:records}: (V1)~best single-step lift/crop from the snapshot, (V2)~greedy insertion of conflict-free cells on top of V1 over five random cell orders, (V3)~catalogue-seeded \texttt{asym\_tabu} ($8$~s per trial, five seeds), and (V4)~from-scratch $C_4/C_2$ initialization followed by $8$~s of \texttt{asym\_tabu} (five seeds). Note that for $n=195$, V2 is corrected to $5/5$ ($350$) as an exact deterministic consequence of the upper-left $195 \times 195$ window of \texttt{196.rle} having two mutually compatible admissible cells $(17,177)$ and $(177,178)$; for the remaining five sizes, no admissible additions exist on any maximal window. The per-seed trajectories of V3 and V4 are author-reported summaries and are not archived in full.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of four variants on six selected sizes (hits exceeding $k_{\mathrm{cat}}$ out of $5$ trials, with best cardinality in parentheses). V1: best snapshot lift/crop; V2: V1 $+$ greedy completion; V3: V1 $+$ \texttt{asym\_tabu} ($8$~s); V4: from-scratch symmetric start $+$ \texttt{asym\_tabu} ($8$~s).}
+\label{tab:ablations}
+\small
+\begin{tabular}{@{}rrcccc@{}}
+\toprule
+$n$ & $k_{\mathrm{cat}}$ & V1 & V2 (greedy) & V3 (cat.\ $+$ tabu) & V4 (sym.\ $+$ tabu) \\
+\midrule
+108 & 194 & 194 & 0/5 (194) & 4/5 (196) & 0/5 (194) \\
+142 & 252 & 252 & 0/5 (252) & 1/5 (253) & 0/5 (252) \\
+154 & 272 & 272 & 0/5 (272) & 2/5 (273) & 0/5 (272) \\
+175 & 312 & 312 & 0/5 (312) & 5/5 (316) & 0/5 (311) \\
+186 & 330 & 332 & 5/5 (332) & 5/5 (333) & 0/5 (328) \\
+195 & 348 & 348 & 5/5 (350) & 5/5 (350) & 0/5 (347) \\
+\midrule
+\textbf{Total} & --- & --- & \textbf{10/30} & \textbf{22/30} & \textbf{0/30} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On these six selected sizes, the catalogue-seeded runs (V3) exceeded $k_{\mathrm{cat}}$ in $22$ of $30$ trials (and exceeded the corrected greedy start V2 in $13$ of $30$ trials, with $1/5$ reaching $333$ at $n=186$). The symmetry-seeded runs (V4) exceeded $k_{\mathrm{cat}}$ in $0$ of $30$ trials and matched it on three sizes ($108, 142, 154$). Because the six sizes were chosen from successful rows and the variants differ simultaneously in starting cardinality and structure, these comparisons do not establish that catalogue seeding is necessary.
+
+\section{Verification and Reproducibility}
+\label{sec:verification}
+
+We checked the decoded coordinates of all $36$ archived RLE files ($35$ bounds in Table~\ref{tab:records} plus \texttt{n108\_k196\_c4.rle}) using two algorithms, and separately verified RLE re-encoding:
+\begin{enumerate}
+  \item \texttt{records/solver/verify\_rle.py}: decodes each RLE file, verifies grid bounds, point distinctness, and exact reduced-direction uniqueness at every pivot ($O(k^2)$ pair operations under expected constant-time dictionary lookup). Both this check and cubic enumeration detect every collinear triple (Proof of Theorem~\ref{thm:main}); all $36$ files pass.
+  \item \texttt{tools/verify.cpp} from \texttt{ThomasPrellberg/ntil} (revision \texttt{5537561}, compiled with \texttt{g++ -O3 -std=c++17}): reads $n$, $k$, and $k$ integer coordinate pairs from standard input (fed via an RLE decoder) and checks direction collisions via modular hashing and exact $64$-bit signed cross-products (for $n \le 200$, geometric products are bounded by $199^2 = 39{,}601$). The verifier exits with status~$0$ and outputs \texttt{OK n k} on all $36$ configurations.
+  \item \texttt{records/verify\_rle.py}: independently enumerates all $\binom{k}{3}$ triples ($154{,}399{,}605$ triples across the $36$ files, finding $0$ collinear triples), checks rotational symmetries, and verifies point-set preservation under RLE re-encoding ($36/36$ by point set; $33/36$ byte-exact, with $n \in \{166,174,194\}$ differing only in RLE formatting).
+\end{enumerate}
+
+The \href{https://github.com/alexzah-droid/no-3-inline-problem/tree/6d44019585279fd9edc60d8c59aa05ef0a07a8dc/records}{versioned archive} (commit \texttt{6d44019}) contains the $36$ RLE files, their SHA-256 manifest (\texttt{verified\_records.json}), both C++ solvers (\texttt{asym\_tabu.cpp}, \texttt{sym\_tabu.cpp}), the phase driver scripts, the phase summaries, and the compressed catalogue metadata (\path{catalogue_2026-12-22T194612Z.json.gz}). Because the historical driver scripts reference local workspace paths and wall-clock time limits (checked every $256$ steps), re-running the verification scripts reproduces all geometric certificates deterministically, whereas exact search trajectories depend on hardware and input paths.
 
 \section*{Acknowledgements}
-The author thanks Thomas Prellberg for maintaining the open \texttt{ntil} catalogue and verification tools, and Achim Flammenkamp for his long-running compilation of no-three-in-line results.
+The author thanks Thomas Prellberg for maintaining the \texttt{ntil} catalogue and providing \texttt{tools/verify.cpp}, and the contributors whose catalogue boards served as starting points---in particular kiro\_conic (rStation), Xuanyi Liu, Shixu Liu, Xiaochen Liao, Jingsong Zhou, Dewei Li, and JackYBT.
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{20}
+\small
 
-\bibitem{bmp2005}
-P.~Brass, W.~Moser, and J.~Pach, \emph{Research Problems in Discrete Geometry}, Springer, New York, 2005.
+\bibitem{brass2005}
+P.~Brass, W.~Moser, and J.~Pach, \emph{Research Problems in Discrete Geometry}, Springer, New York, 2005. \href{https://doi.org/10.1007/0-387-29929-7}{doi:10.1007/0-387-29929-7}.
 
 \bibitem{charton2024}
-F.~Charton, J.~S.~Ellenberg, A.~Z.~Wagner, and G.~Williamson, PatternBoost: Constructions in mathematics with a little help from AI, arXiv:2411.00566, 2024.
+F.~Charton, J.~S.~Ellenberg, A.~Z.~Wagner, and G.~Williamson, \emph{PatternBoost: Constructions in Mathematics with a Little Help from AI}, \href{https://arxiv.org/abs/2411.00566}{arXiv:2411.00566}, 2024.
 
 \bibitem{dudeney1917}
-H.~E.~Dudeney, \emph{Amusements in Mathematics}, Thomas Nelson and Sons, Edinburgh, 1917, Puzzle~317.
+H.~E.~Dudeney, \emph{Amusements in Mathematics}, Thomas Nelson and Sons, Edinburgh, 1917, Puzzle~317 (\emph{A Puzzle with Pawns}), pp.~94, 222.
 
 \bibitem{eppstein2018book}
-D.~Eppstein, \emph{Forbidden Configurations in Discrete Geometry}, Cambridge University Press, Cambridge, 2018.
+D.~Eppstein, \emph{Forbidden Configurations in Discrete Geometry}, Cambridge University Press, 2018. \href{https://doi.org/10.1017/9781108539180}{doi:10.1017/9781108539180}.
 
 \bibitem{eppstein2018blog}
-D.~Eppstein, Gurobi versus the no-three-in-line problem, blog post, November~12, 2018, \url{https://11011110.github.io/blog/2018/11/12/gurobi-vs-no.html}.
+D.~Eppstein, \href{https://11011110.github.io/blog/2018/11/12/gurobi-vs-no.html}{\emph{Gurobi versus the no-three-in-line problem}}, blog post, 12~November 2018.
 
 \bibitem{flammenkamp1992}
-A.~Flammenkamp, Progress in the no-three-in-line problem, \emph{J. Combin. Theory Ser. A} \textbf{60} (1992), 305--311.
+A.~Flammenkamp, Progress in the no-three-in-line problem, \emph{J. Combin. Theory Ser.~A} \textbf{60}(2) (1992), 305--311. \href{https://doi.org/10.1016/0097-3165(92)90012-J}{doi:10.1016/0097-3165(92)90012-J}.
 
 \bibitem{flammenkamp1998}
-A.~Flammenkamp, Progress in the no-three-in-line problem, II, \emph{J. Combin. Theory Ser. A} \textbf{81} (1998), 108--113.
+A.~Flammenkamp, Progress in the no-three-in-line problem, II, \emph{J. Combin. Theory Ser.~A} \textbf{81}(1) (1998), 108--113. \href{https://doi.org/10.1006/jcta.1997.2829}{doi:10.1006/jcta.1997.2829}.
 
 \bibitem{flammenkampweb}
-A.~Flammenkamp, The No-Three-in-Line Problem, online summary, \url{https://wwwhomes.uni-bielefeld.de/achim/no3in/readme.html}.
+A.~Flammenkamp, \href{https://wwwhomes.uni-bielefeld.de/achim/no3in/readme.html}{\emph{The No-Three-in-Line Problem}}, online summary, accessed 22~December 2026.
 
 \bibitem{glover1989}
-F.~Glover, Tabu search---Part~I, \emph{ORSA J. Comput.} \textbf{1}(3) (1989), 190--206.
+F.~Glover, Tabu search---Part~I, \emph{ORSA J. Comput.} \textbf{1}(3) (1989), 190--206. \href{https://doi.org/10.1287/ijoc.1.3.190}{doi:10.1287/ijoc.1.3.190}.
 
 \bibitem{glover1990}
-F.~Glover, Tabu search---Part~II, \emph{ORSA J. Comput.} \textbf{2}(1) (1990), 4--32.
+F.~Glover, Tabu search---Part~II, \emph{ORSA J. Comput.} \textbf{2}(1) (1990), 4--32. \href{https://doi.org/10.1287/ijoc.2.1.4}{doi:10.1287/ijoc.2.1.4}.
 
 \bibitem{guykelly1968}
-R.~K.~Guy and P.~A.~Kelly, The no-three-in-line problem, \emph{Canad. Math. Bull.} \textbf{11}(4) (1968), 527--531.
+R.~K.~Guy and P.~A.~Kelly, The no-three-in-line problem, \emph{Canad. Math. Bull.} \textbf{11}(4) (1968), \mbox{527--531}. \href{https://doi.org/10.4153/CMB-1968-062-3}{doi:10.4153/CMB-1968-062-3}.
 
 \bibitem{hjsw1975}
-R.~R.~Hall, T.~H.~Jackson, A.~Sudbery, and K.~Wild, Some advances in the no-three-in-line problem, \emph{J. Combin. Theory Ser. A} \textbf{18}(3) (1975), 336--341.
+R.~R.~Hall, T.~H.~Jackson, A.~Sudbery, and K.~Wild, Some advances in the no-three-in-line problem, \emph{J. Combin. Theory Ser.~A} \textbf{18}(3) (1975), 336--341. \href{https://doi.org/10.1016/0097-3165(75)90043-6}{doi:10.1016/0097-3165(75)90043-6}.
 
 \bibitem{hop1989}
-H.~Harborth, P.~Oertel, and T.~Prellberg, No-three-in-line for seventeen and nineteen, \emph{Discrete Math.} \textbf{73} (1988/89), 89--90.
+H.~Harborth, P.~Oertel, and T.~Prellberg, No-three-in-line for seventeen and nineteen, \emph{Discrete Math.} \textbf{73} (1989), 89--90. \href{https://doi.org/10.1016/0012-365X(88)90135-5}{doi:10.1016/0012-365X(88)90135-5}.
 
-\bibitem{kns2025}
-B.~Kov\'acs, Z.~L.~Nagy, and D.~R.~Szab\'o, Settling the no-$(k+1)$-in-line problem when $k$ is not small, arXiv:2502.00176, 2025.
+\bibitem{kovacs2025}
+B.~Kov\'acs, Z.~L.~Nagy, and D.~R.~Szab\'o, \emph{Settling the no-$(k+1)$-in-line problem when $k$ is not small}, \href{https://arxiv.org/abs/2502.00176}{arXiv:2502.00176v2}, 2025 (revised 19~November 2026).
 
 \bibitem{pegg2005}
-E.~Pegg~Jr., Math Games: Chessboard tasks (reporting Gabor Ellmann's 2004 correction), April~11, 2005, \url{https://www.mathpuzzle.com/MAA/36-Chessboard%20Tasks/mathgames_04_11_05.html}.
+E.~Pegg~Jr., \href{https://www.mathpuzzle.com/MAA/36-Chessboard%20Tasks/mathgames_04_11_05.html}{\emph{Math Games: Chessboard Tasks}}, 11~April 2005.
 
 \bibitem{prellberg2026csp}
-T.~Prellberg, Constraint satisfaction programming for the no-three-in-line problem, \emph{J. Combin. Theory Ser. A}, arXiv:2602.07751, 2026.
+T.~Prellberg, Constraint satisfaction programming for the no-three-in-line problem, \emph{J. Combin. Theory Ser.~A} \textbf{225} (2027), 106244; preprint \href{https://arxiv.org/abs/2602.07751}{arXiv:2602.07751}, 2026. \href{https://doi.org/10.1016/j.jcta.2026.106244}{doi:10.1016/j.jcta.2026.106244}.
 
 \bibitem{prellberg_ntil}
-T.~Prellberg, \texttt{ntil}: No-Three-In-Line Problem Catalogue and Verification Tools, \url{https://thomasprellberg.github.io/ntil/} (snapshot \texttt{2026-12-22T19:46:12Z}).
+T.~Prellberg (maintainer), \href{https://github.com/ThomasPrellberg/ntil/tree/5537561d6a5e891808a0e0b4fa58a826c81aff73}{\emph{No three in line $\cdot$ Configuration catalogue}}, snapshot \texttt{2026-12-22T19:46:12Z}, source revision \texttt{5537561}.
 
 \bibitem{ramanathan2025}
-P.~Ramanathan, T.~Prellberg, M.~Lewis, C.~Beck, P.~D.~Joshi, R.~A.~Dandekar, R.~Dandekar, and S.~Panat, Three methods, one problem: Classical and AI approaches to no-three-in-line, arXiv:2512.11469, 2025.
+P.~Ramanathan, T.~Prellberg, M.~Lewis, P.~D.~Joshi, R.~A.~Dandekar, R.~Dandekar, and S.~Panat, \emph{Three methods, one problem: Classical and AI approaches to no-three-in-line}, \href{https://arxiv.org/abs/2512.11469}{arXiv:2512.11469}, 2025.
 
 \bibitem{roth1951}
-K.~F.~Roth, On a problem of Heilbronn, \emph{J. London Math. Soc.} \textbf{26} (1951), 198--204.
+K.~F.~Roth, On a problem of Heilbronn, \emph{J. London Math. Soc.} \textbf{26}(3) (1951), 198--204. \href{https://doi.org/10.1112/jlms/s1-26.3.198}{doi:10.1112/jlms/s1-26.3.198}.
 
 \bibitem{voutier2026}
-P.~M.~Voutier, On the Guy--Kelly conjecture for the no-three-in-line problem, arXiv:2603.00215, 2026.
+P.~M.~Voutier, \emph{On the Guy-Kelly Conjecture for the No-Three-In-Line Problem}, \href{https://arxiv.org/abs/2603.00215}{arXiv:2603.00215v2}, 2026.
 
 \end{thebibliography}
 

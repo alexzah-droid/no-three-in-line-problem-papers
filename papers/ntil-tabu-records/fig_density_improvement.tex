@@ -15,18 +15,19 @@
   width=14.4cm,
   height=6.2cm,
   xlabel={Grid size $n$},
-  ylabel={Lower-bound density $k(n)/n$},
+  ylabel={Ratio $k(n)/n$},
   xmin=58, xmax=202,
   ymin=1.735, ymax=2.015,
   xtick={60,80,100,120,140,160,180,200},
   ytick={1.75,1.80,1.85,1.90,1.95,2.00},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
   grid=both,
   major grid style={gray!22},
   tick label style={font=\small},
   label style={font=\small\bfseries},
   legend style={at={(0.98,0.97)},anchor=north east,font=\footnotesize,fill=white,fill opacity=0.92,draw=gray!40,cells={anchor=west}},
 ]
-\addplot[catgray, thick] coordinates {
+\addplot[catgray, densely dashed, thick] coordinates {
   (60,2.00000) (61,2.00000) (62,2.00000) (63,2.00000) (64,2.00000) (65,2.00000) (66,2.00000) (67,2.00000)
   (68,2.00000) (69,2.00000) (70,2.00000) (71,2.00000) (72,2.00000) (73,2.00000) (74,2.00000) (75,1.97333)
   (76,2.00000) (77,1.97403) (78,2.00000) (79,1.97468) (80,2.00000) (81,1.97531) (82,1.95122) (83,1.92771)
@@ -48,7 +49,7 @@
 };
 \addlegendentry{\texttt{ntil} snapshot (2026-12-22)}
 
-\addplot[newblue, thick] coordinates {
+\addplot[newblue, solid, thick] coordinates {
   (60,2.00000) (61,2.00000) (62,2.00000) (63,2.00000) (64,2.00000) (65,2.00000) (66,2.00000) (67,2.00000)
   (68,2.00000) (69,2.00000) (70,2.00000) (71,2.00000) (72,2.00000) (73,2.00000) (74,2.00000) (75,1.97333)
   (76,2.00000) (77,1.97403) (78,2.00000) (79,1.97468) (80,2.00000) (81,1.97531) (82,1.95122) (83,1.92771)
@@ -68,23 +69,60 @@
   (188,1.78723) (189,1.77778) (190,1.77368) (191,1.78010) (192,1.79167) (193,1.78238) (194,1.78351) (195,1.79487)
   (196,1.79592) (197,1.79188) (198,1.79293) (199,1.79899) (200,1.81000)
 };
-\addlegendentry{Updated closed bound}
+\addlegendentry{Updated bound $L(n)/n$}
 
-\addplot[only marks, mark=*, mark size=1.8pt, recired] coordinates {
-  (106,1.82075) (107,1.82243) (108,1.82407) (109,1.82569) (133,1.82707) (134,1.81343) (139,1.79137) (142,1.80282)
-  (143,1.79720) (150,1.79333) (151,1.78146) (154,1.77922) (158,1.77848) (161,1.79503) (162,1.78395) (166,1.78916)
-  (167,1.80240) (169,1.80473) (170,1.79412) (173,1.80925) (174,1.80460) (175,1.81714) (176,1.81250) (177,1.80226)
-  (178,1.79775) (181,1.80110) (182,1.79121) (183,1.78142) (185,1.78378) (186,1.79570) (190,1.77368) (194,1.78351)
-  (195,1.79487) (197,1.79188) (198,1.79293)
+\draw[recired!75, line width=0.65pt] (axis cs:106,1.81132) -- (axis cs:106,1.82075);
+\draw[recired!75, line width=0.65pt] (axis cs:107,1.79439) -- (axis cs:107,1.82243);
+\draw[recired!75, line width=0.65pt] (axis cs:108,1.79630) -- (axis cs:108,1.82407);
+\draw[recired!75, line width=0.65pt] (axis cs:109,1.81651) -- (axis cs:109,1.82569);
+\draw[recired!75, line width=0.65pt] (axis cs:133,1.81955) -- (axis cs:133,1.82707);
+\draw[recired!75, line width=0.65pt] (axis cs:134,1.80597) -- (axis cs:134,1.81343);
+\draw[recired!75, line width=0.65pt] (axis cs:139,1.78417) -- (axis cs:139,1.79137);
+\draw[recired!75, line width=0.65pt] (axis cs:142,1.77465) -- (axis cs:142,1.80282);
+\draw[recired!75, line width=0.65pt] (axis cs:143,1.79021) -- (axis cs:143,1.79720);
+\draw[recired!75, line width=0.65pt] (axis cs:150,1.78667) -- (axis cs:150,1.79333);
+\draw[recired!75, line width=0.65pt] (axis cs:151,1.77483) -- (axis cs:151,1.78146);
+\draw[recired!75, line width=0.65pt] (axis cs:154,1.76623) -- (axis cs:154,1.77922);
+\draw[recired!75, line width=0.65pt] (axis cs:158,1.77215) -- (axis cs:158,1.77848);
+\draw[recired!75, line width=0.65pt] (axis cs:161,1.78882) -- (axis cs:161,1.79503);
+\draw[recired!75, line width=0.65pt] (axis cs:162,1.77778) -- (axis cs:162,1.78395);
+\draw[recired!75, line width=0.65pt] (axis cs:166,1.78313) -- (axis cs:166,1.78916);
+\draw[recired!75, line width=0.65pt] (axis cs:167,1.79641) -- (axis cs:167,1.80240);
+\draw[recired!75, line width=0.65pt] (axis cs:169,1.79882) -- (axis cs:169,1.80473);
+\draw[recired!75, line width=0.65pt] (axis cs:170,1.78824) -- (axis cs:170,1.79412);
+\draw[recired!75, line width=0.65pt] (axis cs:173,1.80347) -- (axis cs:173,1.80925);
+\draw[recired!75, line width=0.65pt] (axis cs:174,1.79310) -- (axis cs:174,1.80460);
+\draw[recired!75, line width=0.65pt] (axis cs:175,1.78286) -- (axis cs:175,1.81714);
+\draw[recired!75, line width=0.65pt] (axis cs:176,1.79545) -- (axis cs:176,1.81250);
+\draw[recired!75, line width=0.65pt] (axis cs:177,1.78531) -- (axis cs:177,1.80226);
+\draw[recired!75, line width=0.65pt] (axis cs:178,1.78652) -- (axis cs:178,1.79775);
+\draw[recired!75, line width=0.65pt] (axis cs:181,1.79006) -- (axis cs:181,1.80110);
+\draw[recired!75, line width=0.65pt] (axis cs:182,1.78022) -- (axis cs:182,1.79121);
+\draw[recired!75, line width=0.65pt] (axis cs:183,1.77049) -- (axis cs:183,1.78142);
+\draw[recired!75, line width=0.65pt] (axis cs:185,1.77297) -- (axis cs:185,1.78378);
+\draw[recired!75, line width=0.65pt] (axis cs:186,1.77419) -- (axis cs:186,1.79570);
+\draw[recired!75, line width=0.65pt] (axis cs:190,1.76842) -- (axis cs:190,1.77368);
+\draw[recired!75, line width=0.65pt] (axis cs:194,1.77320) -- (axis cs:194,1.78351);
+\draw[recired!75, line width=0.65pt] (axis cs:195,1.78462) -- (axis cs:195,1.79487);
+\draw[recired!75, line width=0.65pt] (axis cs:197,1.78680) -- (axis cs:197,1.79188);
+\draw[recired!75, line width=0.65pt] (axis cs:198,1.78788) -- (axis cs:198,1.79293);
+
+\addplot[only marks, mark=*, mark size=1.15pt, recired] coordinates {
+  (106,1.82075) (107,1.82243) (108,1.82407) (109,1.82569) (133,1.82707) (134,1.81343) (139,1.79137) (142,1.80282) (143,1.79720) (150,1.79333) (151,1.78146) (154,1.77922) (158,1.77848) (161,1.79503) (162,1.78395) (166,1.78916) (167,1.80240) (169,1.80473) (170,1.79412) (173,1.80925) (174,1.80460) (175,1.81714) (176,1.81250) (177,1.80226) (178,1.79775) (181,1.80110) (182,1.79121) (183,1.78142) (185,1.78378) (186,1.79570) (190,1.77368) (194,1.78351) (195,1.79487) (197,1.79188) (198,1.79293)
 };
-\addlegendentry{35 improved grids ($+63$ pts)}
+\addlegendentry{35 improved bounds (sum of gains $63$)}
 
-\addplot[gkamber, dashed, thick, domain=58:202] {1.8138};
-\node[font=\scriptsize, gkamber, anchor=south west] at (axis cs:60,1.816) {$\pi/\sqrt{3}\approx 1.814$};
+\addplot[gkamber, dashdotted, thick, domain=58:202] {1.8138};
+\node[font=\scriptsize, gkamber, anchor=south west] at (axis cs:60,1.816) {Heuristic $\pi/\sqrt{3}\approx 1.814$};
 
-\node[font=\scriptsize\bfseries, recired, anchor=south] at (axis cs:175,1.824) {$n{=}175$ ($+6$)};
-\node[font=\scriptsize\bfseries, recired, anchor=north] at (axis cs:185,1.766) {$n{=}186$ ($+4$, $C_2$)};
-\node[font=\scriptsize\bfseries, recired, anchor=south] at (axis cs:142,1.825) {$n{=}142$ ($+4$)};
+\draw[recired!85!black, thin] (axis cs:142,1.80282) -- (axis cs:142,1.842);
+\node[font=\scriptsize\bfseries, recired, anchor=south, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:142,1.842) {$n{=}142$ ($+4$)};
+
+\draw[recired!85!black, thin] (axis cs:175,1.81714) -- (axis cs:175,1.847);
+\node[font=\scriptsize\bfseries, recired, anchor=south, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:175,1.847) {$n{=}175$ ($+6$)};
+
+\draw[recired!85!black, thin] (axis cs:186,1.79570) -- (axis cs:186,1.763);
+\node[font=\scriptsize\bfseries, recired, anchor=north, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:186,1.763) {$n{=}186$ ($+4$, $C_2$)};
 
 \end{axis}
 \end{tikzpicture}
