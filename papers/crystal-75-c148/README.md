@@ -4,7 +4,7 @@
 
 **Author:** Александр Захаров (Alexander Zakharov)
 
-This folder contains the Russian manuscript (LaTeX source and compiled PDF), the coordinate dataset, and an independent exact-integer verifier for **C148** — an irreducible pure crystal of **148 points** ($m = 2n - 2$, $T = 0$) with no three points collinear on the $75 	imes 75$ integer grid $\{0, \dots, 74\}^2$ (discovered December 2026).
+This folder contains the Russian manuscript (LaTeX source and compiled PDF), the coordinate dataset, and an independent exact-integer verifier for **C148** — an irreducible pure crystal of **148 points** ($m = 2n - 2$, $T = 0$) with no three points collinear on the $75 \times 75$ integer grid $\{0, \dots, 74\}^2$ (discovered December 2026).
 
 ## Manuscript
 
@@ -17,9 +17,9 @@ A configuration $S \subseteq \{0, \dots, 74\}^2$ is a **pure crystal** when it c
 
 1. **GCD reduced-direction check:** For every anchor point $p_i \in S$, each difference vector $(\Delta x, \Delta y) = p_j - p_i$ is divided by $g = \gcd(|\Delta x|, |\Delta y|)$ to obtain a coprime direction vector $(u_x, u_y)$ with $\gcd(|u_x|, |u_y|) = 1$ (sign-normalized). Zero repeated reduced directions across all $10{,}878$ pairs certifies that no line through $p_i$ contains a third point of $S$.
 2. **Exhaustive triple check:** Direct verification of the integer cross-product condition $(x_2 - x_1)(y_3 - y_1) 
-eq (y_2 - y_1)(x_3 - x_1)$ across all $inom{148}{3} = 529{,}396$ triples.
+eq (y_2 - y_1)(x_3 - x_1)$ across all $\binom{148}{3} = 529{,}396$ triples.
 
-In addition, every one of the 75 rows and 75 columns is non-empty (73 of degree 2 and 2 of degree 1: rows $\{36, 41\}$ and columns $\{37, 42\}$), and $\{36, 41\} 	imes \{37, 42\} \cap C_{148} = arnothing$, so removing any single row and column leaves at most 146 points (strict non-embeddability in $74 	imes 74$).
+In addition, every one of the 75 rows and 75 columns is non-empty (73 of degree 2 and 2 of degree 1: rows $\{36, 41\}$ and columns $\{37, 42\}$), and $\{36, 41\} \times \{37, 42\} \cap C_{148} = arnothing$, so removing any single row and column leaves at most 146 points (strict non-embeddability in $74 \times 74$).
 
 ## Files
 
