@@ -11,7 +11,7 @@
 \usepackage{geometry}
 \usepackage{microtype}
 \usepackage{xcolor}
-\usepackage{xurl}
+\usepackage[hyphens]{url}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdfauthor={Alexander Zakharov},pdftitle={A Found Configuration of 148 Points with No Three on a Line on a 75×75 Grid}]{hyperref}
 
 \geometry{margin=2.2cm}
@@ -110,8 +110,8 @@ Grid size $n$ & $75$ \\
 Number of points $m = |S|$ & $148 = 2n - 2$ \\
 Collinearity defect $T(S)$ & $0$ (verified via $\gcd$ and exhaustive check of $529{,}396$ triples) \\
 Bounding box & $x \in [0, 74]$, $y \in [0, 74]$ (full $75 \times 75$ span) \\
-Row degree distribution & $73$ rows of degree $2$; $2$ rows ($x \in \{36, 41\}$) of degree $1$; $0$ empty \\
-Column degree distribution & $73$ columns of degree $2$; $2$ columns ($y \in \{37, 42\}$) of degree $1$; $0$ empty \\
+Row degree distribution & $73$ of degree $2$; $2$ ($x \in \{36, 41\}$) of degree $1$; $0$ empty \\
+Column degree distribution & $73$ of degree $2$; $2$ ($y \in \{37, 42\}$) of degree $1$; $0$ empty \\
 Cells $\{36, 41\} \times \{37, 42\} \cap S$ & $\varnothing$ (deleting any $1$ row and $1$ column leaves $\le 146$ points) \\
 Symmetry group $\operatorname{Aut}_{D_4}(S)$ & $\{\mathrm{id}\}$, order $1$ (complete asymmetry) \\
 Centrally symmetric pairs ($C_2$) & exactly $2$ points satisfy $(74 - x, 74 - y) \in S$ \\
@@ -174,7 +174,8 @@ In this note, we introduced a compact working glossary for the problem and prese
 H.~E.~Dudeney, \emph{Amusements in Mathematics}, Thomas Nelson and Sons, London, 1917, Problem~317 (A Puzzle with Pawns).
 
 \bibitem{FlammenkampReadme}
-A.~Flammenkamp, \emph{Progress in the No-Three-in-Line-Problem}, \url{https://wwwhomes.uni-bielefeld.de/~achim/no3in/readme.html} (accessed December 2026).
+A.~Flammenkamp, \emph{Progress in the No-Three-in-Line-Problem} (accessed December 2026),\\
+\url{https://wwwhomes.uni-bielefeld.de/~achim/no3in/readme.html}.
 
 \bibitem{FlammenkampTable}
 A.~Flammenkamp, \emph{Table of known no-three-in-line solutions} (updated December 14, 2026),\\
@@ -197,7 +198,7 @@ R.~K.~Guy and P.~A.~Kelly, \emph{The no-three-in-line problem}, Canadian Mathema
 OEIS Foundation Inc., \emph{Sequence A000769: Number of inequivalent solutions to the no-3-in-line problem on an $n \times n$ grid}, \url{https://oeis.org/A000769}.
 
 \bibitem{PaperRepo}
-A.~Zakharov, \emph{No-three-in-line preprints repository: \texttt{papers/crystal-75-c148/}} (tag \texttt{v2}, verified snapshot commit \texttt{c8f198f}),\\
+A.~Zakharov, \emph{No-three-in-line preprints repository: \texttt{papers/crystal-75-c148/}} (tag \texttt{v3}, verified snapshot commit \texttt{c8f198f}),\\
 \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v3/papers/crystal-75-c148}.
 
 \end{thebibliography}
