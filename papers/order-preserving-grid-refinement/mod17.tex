@@ -21,7 +21,11 @@
 \makeatother
 \pagestyle{note}
 \newcommand{\sect}[1]{\refstepcounter{section}\pdfbookmark[1]{#1}{sectiontext\thesection}%
- \par\noindent{\color{ink}\sffamily\bfseries\Large\thesection\quad #1}\par\nobreak\medskip}
+ \par\addvspace{14pt}\penalty-200\noindent{\color{ink}\sffamily\bfseries\Large\thesection\quad #1}\par\nobreak\medskip}
+\newcommand{\appsect}[1]{\refstepcounter{section}\pdfbookmark[1]{Appendix \thesection. #1}{sectiontext\thesection}%
+ \par\addvspace{14pt}\penalty-200\noindent{\color{ink}\sffamily\bfseries\Large Appendix \thesection.\quad #1}\par\nobreak\medskip}
+\newcommand{\tabcap}[2]{\refstepcounter{table}\label{#1}\noindent{\small\textbf{Table \thetable.} #2}\par\smallskip\nobreak}
+\newcommand{\figcap}[2]{\refstepcounter{figure}\label{#1}{\small\textbf{Figure \thefigure.} #2}}
 \newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1}\enspace}
 \newcommand{\repo}{https://github.com/alexzah-droid/no-three-in-line-problem-papers}
 \newcommand{\upstream}{https://github.com/dualverse-ai/no-three-in-line}
@@ -50,7 +54,7 @@
 \noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT v5.1\enspace / \enspace 21 DECEMBER 2026}
 \par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
 \par\vspace{10pt}
-{\raggedright\color{ink}\fontsize{20}{25}\selectfont\bfseries
+{\raggedright\color{ink}\fontsize{16.5}{21.5}\selectfont\bfseries
 \noindent Order-Preserving Local Grid Refinement for Two-Pass\\
 Lower Bounds in the No-Three-in-Line Problem\par}
 \vspace{4pt}
@@ -59,37 +63,42 @@ Lower Bounds in the No-Three-in-Line Problem\par}
 \noindent{\large Alexander Zakharov}\quad{\small\itshape Independent researcher}
 \par\bigskip
 \noindent\textbf{Abstract.}
-Changing the second-pass density late in a sweep preserves the blocking
-costs of earlier receivers. We give an integer grid refinement that
-preserves the sweep order, including ties. For the mod-17 (\(p=17\)) construction
-of radon\_spectrist this lets us reuse a coarse certificate and check
-a seven-cell correction at twice the resolution, starting from 198
-receiver triangles. Under the ordered-sweep criterion and four
-normalized angular bounds of at most one, we obtain
+Let \(D(n)\) denote the maximum number of points in an \(n\times n\) grid
+with no three collinear. Changing the second-pass density late in a sweep
+preserves the blocking costs of earlier receivers. We give an integer grid
+refinement that preserves the sweep order, including ties. For the mod-17
+construction of radon\_spectrist, this lets us reuse a coarse certificate
+and check a seven-cell correction at twice the resolution, starting from
+198 receiver triangles (after symmetry reduction). Under the ordered-sweep criterion
+and four normalized angular bounds of at most one, we obtain
 \(\liminf D(n)/n>1.568334666\) with angular slack above
-\(1.39\cdot10^{-9}\). The sharper bounds give \(1.568334667657704\)
-as a strict lower bound. Separately, we solve a linear extremal problem.
-Fixing the inner \(92\times92\) square of Y77 up to scale, we find
-that the largest mass allowed by the line tests is
-\(361423861/230299656\), even with arbitrary densities outside.
-We also solve the axis problem for arbitrary rectangular interiors.
+\(1.39\cdot10^{-9}\). Under the same ordered-sweep criterion and the
+stronger uniform estimates in Section~\ref{sec:angles}, we obtain the
+stricter lower bound \(1.568334667657704\). Separately, we solve a linear
+extremal problem: fixing the inner \(92\times92\) square of the modified
+\(96\times96\) table up to scale, under the non-strict line constraints
+alone the maximum mass is \(361423861/230299656\), even with arbitrary
+densities outside. We also solve the axis problem for arbitrary
+rectangular interiors.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
 \(C=\liminf_{n\to\infty}D(n)/n\). The $8\times 8$ chessboard version appears in
-Dudeney~\cite{dudeney}; for general $n$, Guy and Kelly~\cite{gk} conjectured
-\(C=\pi/\sqrt{3}\approx1.8138\), and Hall, Jackson, Sudbery and
+Dudeney~\cite{dudeney}. For general $n$, Guy and Kelly~\cite{gk} proposed
+a heuristic for the asymptotic growth of \(D(n)\); following a correction
+due to G\'abor Ellmann (see Voutier~\cite{voutier}), the heuristic predicts
+\(D(n)\sim(\pi/\sqrt{3})n\approx1.8138\,n\). Hall, Jackson, Sudbery and
 Wild~\cite{hjsw} proved the long-standing lower bound \(C\ge 3/2\).
-Our starting point is the mod-17 (\(p=17\)) M85 table
+Our starting point is the mod-17 M85 table
 of radon\_spectrist~\cite{dual}. Prellberg's late correction~\cite{tail}
 suggests separating the cost of checking an improvement from that of
 checking the entire table.
 
 \begin{theorem}[Conditional lower bound]\label{thm:main}
 Assume the ordered-sweep criterion of Prellberg~\cite[Theorem 2]{pre}.
-If the four normalized costs in Section~\ref{sec:angles} are at most
+If the four normalized costs in Table~\ref{tab:hyp} (Section~\ref{sec:angles}) are at most
 one on their respective regions, then \(C>1.568334666\).
-With the sharper upper bounds in that section we obtain
+With the sharper upper bounds in Table~\ref{tab:hyp} we obtain
 \[
   C\ \ge\ \frac{144537722971334025348082073}{92160000000000000000000000}
      \ >\ 1.568334667657704 .
@@ -97,12 +106,15 @@ With the sharper upper bounds in that section we obtain
 \end{theorem}
 
 \noindent The computation uses the two-pass reduction of~\cite{dual}.
-Sections~1--2 give the fixed-grid argument used here. The principal
-computational assumption concerns coverage and upper rounding over
-whole triangles of receivers. Agreement of replays checks reproducibility.
-A common error in the angular verifier could survive all of them.
+Sections~\ref{sec:passes}--\ref{sec:reduce} give the fixed-grid argument
+used here. The principal computational assumption concerns coverage and
+upper rounding over whole triangles of receivers. Matching replays
+demonstrate reproducibility but cannot exclude a shared error in the
+angular verifier.
 
-\begin{center}\small
+\begin{center}
+\tabcap{tab:compare}{Comparison of three mod-17 tables on \(96^2\) and \(192^2\) grids.}
+\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrr@{}}
 \toprule
 Construction & Grid & Unscaled mass & Conditional strict lower bound\\
@@ -120,7 +132,6 @@ the first is exactly \(s\cdot53887/3686400000\), about
 \(24047/53887\) of this difference (about \(44.62\%\)).
 This comparison concerns the specified tables only.
 
-\newpage
 \sect{Two passes and their blocking costs}\label{sec:passes}
 \noindent Place a site \(v=(x,y)\) at
 \(p_v=((x+1/2)/n,(y+1/2)/n)\). Visit the sites satisfying
@@ -318,8 +329,9 @@ cells are disjoint from the strict prefix in~\eqref{eq:B}.
 cells of M85. Here the exact change of clock lets us carry a certificate
 across a change of mesh and then apply the same locality argument again.
 One must still check every receiver triangle with maximum time above
-\(c\), including those outside the edited cells. Its maximum occurs at
-a vertex. Full line loads have no time cutoff and must be checked globally.
+\(c\), including those outside the edited cells. On each such triangle,
+the clock attains its maximum at a vertex. Full line loads have no time
+cutoff and must be checked globally.
 
 \lead{Composing the two steps.}
 After refinement, an old time cutoff \(c\) becomes \(rc-b/10^6\).
@@ -335,15 +347,18 @@ arrays before applying \(s\). The unscaled mass is \(M/(10^5K^2)\).
 Neither the residue partition nor the first density changes in our search.
 
 \lead{The coarse correction.}
-Y77 adds to \(Y\) on 44 cells and subtracts on 33. Their 43 transpose
-orbits are listed in Section~\ref{sec:data}. Every changed cell has
-minimum time at least \(1.980001\). The total height rises by
+We call the \(96\times96\) table obtained by editing 77 cells of M85 Y77:
+it adds to \(Y\) on 44 cells and subtracts on 33. Their 43 transpose
+orbits are listed in Table~\ref{tab:y77} (Section~\ref{sec:data}). Every
+changed cell has minimum time at least \(1.980001\). The total height rises by
 \(35\,651\), from \(1\,445\,334\,499\) to \(1\,445\,370\,150\).
 
 \lead{The fine correction.}
-After exact doubling we use a cutoff \(c'=2.131900\), equivalent to
+Doubling the resolution to \(192\times192\) and editing seven more cells
+gives Y7. After exact doubling we use a cutoff \(c'=2.131900\), equivalent to
 \(T=2.065950\). The minimum of \(T'\) on the seven edited closed cells
-is \(2.131975\). The table gives increments in integer units.
+is \(2.131975\). Figure~\ref{fig:edits} displays the signed edit windows
+and Table~\ref{tab:y7} gives the fine-grid increments in integer units.
 Each off-diagonal entry also applies at its transpose.
 \begin{center}
 \setlength{\unitlength}{1pt}
@@ -464,11 +479,12 @@ Each off-diagonal entry also applies at its transpose.
 \sqedit{316.25}{113.25}{teal}{+}%
 \end{picture}
 \par\smallskip
-{\small\textbf{Figure 1.} Signed changes in two windows, with \(i\) increasing
+\figcap{fig:edits}{Signed changes in two windows, with \(i\) increasing
 to the right and \(j\) upwards.\\
 \textcolor{teal}{\textbf{+} Increase}\qquad
 \textcolor{rust}{\textbf{--} Decrease}\qquad Blank cells are unchanged.}
 \par\medskip
+\tabcap{tab:y7}{Fine-grid Y7 increments and transpose-orbit multiplicities.}
 \small
 \begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
@@ -525,7 +541,9 @@ density in each such strip times this length. The arrays are symmetric,
 but the special-direction test need not be invariant under transposition.
 We count directions only up to simultaneous sign reversal.
 
-\begin{center}\small
+\begin{center}
+\tabcap{tab:lines}{Unscaled line-load maxima and tail bounds for Y7.}
+\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
 \toprule
 Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
@@ -536,18 +554,19 @@ Field & \(h_0\) & Tested & Maximum for \(h<h_0\) & Bound for \(h\ge h_0\)\\
 \bottomrule
 \end{tabular*}
 \end{center}
-\noindent These are unscaled values for Y7. The largest is \(2499/1250\).
+\noindent These are unscaled values for Y7 (Table~\ref{tab:lines}). The largest is \(2499/1250\).
 The same maximum holds for M85 and Y77.
 
-\newpage
 \lead{Sharpness for a fixed interior.}
 How much mass could we add by changing only the two outer strips?
 We allow arbitrarily fine changes and impose only the line tests.
 
 \begin{proposition}[Sharp outer-strip bound]\label{prop:strip}
+Use the line loads defined in Section~\ref{sec:passes} at \(s=1\),
+replacing the strict margin by the non-strict bound \(2\).
 Let \(U,V\) be nonnegative Borel integrable functions on \(\sq\) with
-all applicable line loads defined on every line and at most \(2\) as in Section~\ref{sec:passes}
-with \(s=1\). Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
+all applicable line loads defined on every line and at most \(2\).
+Require \((U,V)=\alpha(X,Y)_{\Yc}\) pointwise on
 \([0,92/96)^2\) for one \(\alpha\ge0\). Then
 \[
  \max\m=\frac{361423861}{230299656}<1.569363442732,
@@ -577,13 +596,15 @@ Each outer row now has load \(2\). Each inner row gains
 \(8(A-r_i)/B\le 2(A-r_i)/A\) since \(B\ge4A\).
 Symmetry gives the column tests. The corner is empty.
 
-For completeness the remaining tests are given below. For each field
+For completeness the remaining tests are given in Table~\ref{tab:strip-lines}. For each field
 sum the strip maxima and divide by \(96h_0\) for the last column.
 For the preceding column enumerate coprime pairs with \(a>0\),
 \(b\ne0\), \(h<h_0\), filter by the residue rule and maximize over
 integer knots as above. The script \texttt{code/paper\_checks/check\_optimum.py}
 implements these finite sums.
-\begin{center}\small
+\begin{center}
+\tabcap{tab:strip-lines}{Non-axis line tests for the extremizer of Proposition~\ref{prop:strip}.}
+\small
 \begin{tabular}{lrrll}
 \toprule
 Field & \(h_0\) & Pairs & Peak below \(h_0\) & Tail bound\\
@@ -607,7 +628,9 @@ lie inside the fixed square. The proposition gives no upper bound on \(C\).
 \(\gamma=303964/10^6\). The following are the sharper computational
 hypotheses of Theorem~\ref{thm:main}. Each inequality must hold for
 \emph{every} receiver in its indicated region, before scaling.
-\begin{center}\small
+\begin{center}
+\tabcap{tab:hyp}{Uniform angular hypotheses before scaling.}
+\small
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}
 \toprule
 Table & Cost & Receivers & Upper bound\\
@@ -622,7 +645,7 @@ Y7 & \(\widehat K_\B\) & \(T'>2.131900\) & \(1-10^{-9}\)\\
 \[
  q_*=\frac{4423679998341573347235636}{4423680000000000000000000}.
 \]
-\noindent The last two entries round the recorded upper bounds upwards.
+\noindent The last two entries of Table~\ref{tab:hyp} round the recorded upper bounds upwards.
 The M85 certificate and verifier M83 are due to~\cite{dual}. The
 two restricted runs use the late test of~\cite{tail} and the changes
 described in~\cite{repo}. The following explains the role of the
@@ -644,10 +667,13 @@ convex interpolation in position and slope. For a negative coefficient
 \(c\), either \(0\) or \(ch\) bounds \(c[h]_+\) from above. One choice
 must work across the product of triangle and slope interval. Partly
 visible cells also require clipping by the clock half-plane. Details
-of these bounds, including the first slope interval, appear in Section~\ref{app} and~\cite{audit}.
+of these bounds, including the first slope interval, appear in Appendix~\ref{app} and~\cite{audit}.
 
 \lead{Why the interpolation matters.}
-For a bin \(Nm=j+t\), \(j\ge1,\ 0\le t\le1\), an interpolated
+Divide the slope interval \([0,1]\) into \(N\) equal bins. In bin \(j\)
+(\(0\le j<N\)), write \(Nm=j+t\) with \(0\le t\le1\). (The bin \(j=0\)
+is handled separately without division by slope; see \emph{The bin at zero}
+in Appendix~\ref{app}.) For \(j\ge1\), an interpolated
 numerator after division has the form
 \[
  h(t)=\frac{(1-t)ja+t(j+1)b}{j+t}
@@ -666,16 +692,18 @@ before taking the maximum. Checking three bare point values would
 leave the interior uncontrolled.
 
 \newpage
-\sect{Closing the certificate}\label{sec:close}
+\sect{Deriving the conditional bounds}\label{sec:close}
 \noindent Transposition preserves \(X,Y,T\) and permutes chord angles
 by a measure-preserving reflection. Thus both costs are symmetric.
 M83 covers \(x\le y\) using all four angular charts.
 Each cell side is split into \(D\) parts, initially \(8\) for M85 and
 \(4\) for the local runs. The latter test only pass \(\B\), keeping
 root triangles whose maximum time strictly exceeds the cutoff. Counting
-on the full square gives \(3\,614\) and \(396\), twice the root counts below.
+on the full square gives \(3\,614\) and \(396\), twice the root counts in Table~\ref{tab:runs}.
 
-\begin{center}\small
+\begin{center}
+\tabcap{tab:runs}{Summary of angular verifier runs on \(x\le y\).}
+\small
 \begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
 Run & Roots & Nodes visited & Leaves & Last \(D\) & Unresolved\\
@@ -690,7 +718,9 @@ Y7 & 198&8\,662&6\,546&256&0\\
 passes go to all four children. With \(R\) roots, \(V\) visits and
 \(L\) leaves, \(V=R+4(V-L)\) checks the counts. Coverage also requires
 that the children partition the parent and each accepted bound hold
-throughout~its~triangle.
+throughout~its~triangle. We prove the sharper bound first;
+Corollary~\ref{cor:stable} proves the first assertion of
+Theorem~\ref{thm:main} using a different scale.
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}, sharper bounds]
 Lemma~\ref{lem:local} transfers the M85 pass-\(\A\) bound everywhere
@@ -699,7 +729,7 @@ The first local computation covers the remaining receivers of Y77.
 Proposition~\ref{prop:clock} preserves both estimates under doubling.
 Applying Lemma~\ref{lem:local} again and then the second local computation
 covers all of Y7. The largest of the four bounds in
-Section~\ref{sec:angles}~is~\(q_*\).
+Table~\ref{tab:hyp}~is~\(q_*\).
 
 Take \(s=1.00000073888263036\) exactly, as in~\cite{tail}. Define
 \[
@@ -722,9 +752,9 @@ criterion now give a legal set of size at least
 Taking the lower limit gives the rational number in the theorem.
 \end{proof}
 
-\begin{corollary}[Stability without fine tuning]
+\begin{corollary}[Stability without fine tuning]\label{cor:stable}
 For the first assertion of Theorem~\ref{thm:main}, retain the criterion and replace all four right-hand
-sides of Section~\ref{sec:angles} by \(1\), on the same regions.
+sides of Table~\ref{tab:hyp} by \(1\), on the same regions.
 Then \(C>1.568334666\), and even the unscaled table gives \(C>1.5683335\).
 \end{corollary}
 \begin{proof}
@@ -740,12 +770,14 @@ At \(s=1\) the slack exceeds \(1.47\cdot10^{-6}\) and \(C>1.5683335\).
 
 \newpage
 \sect{Exact inputs and reproduction}\label{sec:data}
-\noindent The table gives the entire Y77 correction to M85. Each
+\noindent Table~\ref{tab:y77} gives the entire Y77 correction to M85. Each
 triple \((i,j,h)\) adds \(10^{-5}h\) to \(Y_{ij}\), and also to
 \(Y_{ji}\) when \(i<j\). Read each column from top to bottom.
 After this step apply Proposition~\ref{prop:clock} and the five
-entries of Section~\ref{sec:patch}.
-\begin{center}\small
+entries of Table~\ref{tab:y7}.
+\begin{center}
+\tabcap{tab:y77}{Complete Y77 correction to M85 in integer units of \(10^{-5}\).}
+\small
 \begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}rrr@{\qquad}rrr@{\qquad}rrr@{\qquad}rrr@{}}
 \toprule
 \(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)&\(i\)&\(j\)&\(h\)\\
@@ -767,10 +799,13 @@ entries of Section~\ref{sec:patch}.
 
 \lead{Reproduction.}
 For the v5.1 checks use release \texttt{opgr-v5.1} of~\cite{repo} with Python 3.9+
-and curl. The first command checks the pinned inputs, regenerates
-both tables, verifies line loads and checks log arithmetic. Replace
-\texttt{WORK} by the path it prints. The next two commands check the table arithmetic,
-the extremizer of Proposition~\ref{prop:strip} and the stability bounds.
+and curl. Run the following commands from
+\texttt{papers/order-preserving-grid-refinement/}. The first command
+checks the pinned inputs, regenerates both tables, verifies line loads
+and checks log arithmetic. Replace \texttt{WORK} with the directory
+reported by the first command. The next two Python invocations check the
+table arithmetic, the extremizer of Proposition~\ref{prop:strip} and the
+stability bounds.
 \begin{quote}\small\ttfamily
 \verb|python3 -B code/verify.py quick|\\
 \verb|python3 -B code/paper_checks/check.py WORK|\\
@@ -785,7 +820,6 @@ integers. To recompute the angular bounds from the roots, run
 \noindent The quick check omits this traversal. No random seed is used.
 The full replay and diagnostic runs are documented in~\cite{audit}.
 
-\newpage
 \lead{Extent of the checks.}
 The Linux replay~\cite{audit} from the roots matches all 24 level
 summaries apart from timing. A diagnostic run used wider accumulators.
@@ -796,20 +830,30 @@ including their rounding, as hypotheses.
 \lead{Additional checks.}
 The strict sample mode reproduces the four individual peak ratios.
 Its three generated C++ sources match the hashes of the earlier
-wide run. Section~\ref{ind} gives separate bounds on four boxes,
-using a different algorithm. For Theorem~\ref{axis}, run
-\texttt{code/paper\_checks/check\_axis.py} and \texttt{code/paper\_checks/check\_axis\_lp.py}
-with Python. The latter checks 23 rational examples, minimizing corner
+wide run. Appendix~\ref{ind} gives separate bounds on four boxes,
+using a different algorithm. For Theorem~\ref{axis}, run \texttt{python3 -B} on
+\texttt{code/paper\_checks/check\_axis.py} and
+\texttt{code/paper\_checks/check\_axis\_lp.py}.
+The latter checks 23 rational examples, minimizing corner
 mass among maximizers at fixed scale after checking the free optimum.
-Check the manuscript with its own copy of \texttt{code/paper\_checks/check\_source.py}.
+Check the manuscript with its own copy of
+\texttt{python3 -B code/paper\_checks/check\_source.py}.
+
+\lead{Summary and appendices.}
+The lower bounds in Theorem~\ref{thm:main} remain conditional on the
+uniform angular estimates in Table~\ref{tab:hyp}.
+Appendices~\ref{app}--\ref{map} describe the local certificate and trace
+it through the M83 implementation. Appendix~\ref{ind} provides
+independent checks on four receiver squares. Appendix~\ref{general}
+gives the separate axis-only optimum for arbitrary rectangular interiors,
+generalizing the axis bound of Proposition~\ref{prop:strip}.
 
 \lead{Acknowledgements.}
-We build on the work of others. The mod-17 sweep, the M85 table and the
-interval verifier M83 are due to radon\_spectrist~\cite{dual}, whose proof
-credits the time function (the clock) to Alswek123.
-We thank T. Prellberg for the ordered-sweep criterion~\cite{pre}, for his
-certificate tooling and for the late update~\cite{tail}, which this note
-reuses as the starting point.
+Our starting table is M85~\cite{dual}. The mod-17 sweep, the M85 table
+and the interval verifier M83 are due to radon\_spectrist~\cite{dual},
+whose proof credits the time function (the clock) to Alswek123.
+We thank Thomas Prellberg for the ordered-sweep criterion~\cite{pre},
+the certificate tools and the late-update method~\cite{tail}.
 
 \begingroup\small
 \begin{thebibliography}{9}
@@ -819,16 +863,22 @@ reuses as the starting point.
 Thomas Nelson and Sons, London, 1917.
 \bibitem{gk} R. K. Guy and P. A. Kelly.
 \emph{The no-three-in-line problem}.
-Canadian Mathematical Bulletin \textbf{11} (1968), 527--531.
+Canadian Mathematical Bulletin \textbf{11} (1968), 527--531,
+\href{https://doi.org/10.4153/CMB-1968-062-3}{doi:10.4153/CMB-1968-062-3}.
+\bibitem{voutier} P. M. Voutier.
+\emph{On the Guy--Kelly Conjecture for the No-Three-In-Line Problem}.
+\href{https://arxiv.org/abs/2603.00215v2}{arXiv:2603.00215v2}, 9 March 2026.
 \bibitem{hjsw} R. R. Hall, T. H. Jackson, A. Sudbery and K. Wild.
 \emph{Some advances in the no-three-in-line problem}.
-Journal of Combinatorial Theory, Series A \textbf{18} (1975), 336--341.
+Journal of Combinatorial Theory, Series A \textbf{18} (1975), 336--341.\\
+\href{https://doi.org/10.1016/0097-3165(75)90043-6}{doi:10.1016/0097-3165(75)90043-6}.
 \bibitem{pre} T. Prellberg.
 \emph{A discrete wavefront construction for the no-three-in-line problem}.
 \href{https://arxiv.org/abs/2612.12629v1}{arXiv:2612.12629v1}, 7 December 2026.
 \bibitem{dual} radon\_spectrist (DualverseAI).
-\emph{Asymmetric Prime-Sublattice Pre-Seeding for the No-Three-in-Line Problem}.
-\href{\upstream/tree/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883}{Proof, M85 table and M83 verifier}, revision \texttt{a200c69}.
+\emph{Asymmetric Prime-Sublattice Pre-Seeding for the No-Three-in-Line Problem: A Zero-Float Certified Lower Bound of \(1.5682883n\)}.
+\href{\upstream/blob/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883/PROOF.md}{PROOF.md} and
+\href{\upstream/tree/a200c690514e8dbcd07d8a47d8d9a77e4a69cdce/lower-bound-1.5682883}{M85 table and M83 verifier}, revision \texttt{a200c69}.
 \bibitem{tail} T. Prellberg.
 \emph{Optimising the end of the mod-17 sweep}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
@@ -843,7 +893,8 @@ release tag \texttt{opgr-v5.1}.
 \end{thebibliography}
 \endgroup
 \newpage
-\sect{Appendix. A sufficient certificate on one triangle}\label{app}
+\appendix
+\appsect{A sufficient certificate on one triangle}\label{app}
 \noindent This appendix derives a local test and the rule for composing
 tests. Verifying these rules and the resulting bounds on the actual
 traces would suffice to establish the four estimates of
@@ -900,7 +951,6 @@ For each negative term use a single affine-in-each-variable upper
 bound throughout the product. Choosing the smaller bound separately
 at each of the six nodes could underestimate the interior.
 
-\newpage
 \lead{Partly visible cells.}
 Parametrize a source point by \(p+(u,mu)\). The three edge inequalities
 and the clock inequality have the form
@@ -958,8 +1008,8 @@ therefore uses wider sums and checks the signed range at each node.
 Nonnegative increments then control intermediate sums as well.
 This last check depends on the replay.
 \newpage
-\sect{From the local test to M83}\label{map}
-\noindent We now trace Section~\ref{app} through the functions
+\appsect{From the local test to M83}\label{map}
+\noindent We now trace Appendix~\ref{app} through the functions
 in the pinned \texttt{m83\_verify\_int128.cpp} of~\cite{dual}.
 We consider only the three root runs with the schedules of~\cite{repo},
 no sampling or restart. The argument assumes exact integer operations
@@ -969,7 +1019,7 @@ its outputs, without assuming that arbitrary executions satisfy them.
 \lead{Coordinates and selection.}
 Line 119 rejects equal ticks at all three vertices of either cell
 triangle. Thus each affine piece has nonzero gradient and each level
-set has area zero. In lines 122--188 and 451--535, \(D,N\) denote \texttt{d}, \texttt{n} and \(R=8\).
+set has area zero. In lines 122--188 and 451--535, \(D\) (cell-side subdivision count \texttt{d}), \(N\) (number of slope bins \texttt{n}) and \(R=8\) (internal rounding scale) denote the discretization parameters.
 In \texttt{get}, let \(l,r\) be the two local numerators modulo \(D\),
 allowing \(D\) on the far boundary. The three coefficients
 \(D-\max(l,r),\min(l,r),|l-r|\) sum to \(D\). The third vertex is
@@ -989,7 +1039,7 @@ For the first bin, the receiver ordinate lies between
 \(y_l/D\) and \((y_l+1)/D\). Expanding by \(K/N\) gives the inclusive
 row indices from the ceiling of the lower endpoint minus one to the
 floor of the upper endpoint, clipped to the grid. For the other bins
-the rectangle test of Section~\ref{app} is unchanged by simultaneous
+the rectangle test of Appendix~\ref{app} is unchanged by simultaneous
 negation of both difference intervals. A positive lower cutoff is
 rounded down, an upper cutoff includes its integer part. Truncation
 of a negative quotient toward zero cannot discard a positive feasible
@@ -997,7 +1047,7 @@ bin. A zero coefficient is tested by its sign condition directly.
 
 \lead{Whole cells (lines 144--148, 211--261).}
 Each call to \texttt{add\_corners} supplies the four signs of
-Section~\ref{app}. At a vertex the hinge argument, multiplied by
+Appendix~\ref{app}. At a vertex the hinge argument, multiplied by
 \(DN\), is \(az+b\), with \(a=Dx-p_x^*\), \(b=N(p_y^*-Dy)\)
 and starred coordinates stored in grid numerators. For a positive
 weight the integer indices satisfying \(az+b>0\) form an interval.
@@ -1011,13 +1061,12 @@ on bins \(l-1,r-1\). The subtraction at \(l\) and addition at \(r\)
 restore exactly the choice for the bin on the left. The first bin
 already has its own bound.
 
-\newpage
 \lead{Cut cells (lines 270--422).}
 In \texttt{cut}, consecutive vertices give outward normals
 \((\Delta y,-\Delta x)\), reversed under reflection. The horizontal
 and vertical edges give the two clock derivatives by signed differences.
 Moving the receiver to the right side yields precisely the fourth
-inequality of Section~\ref{app}. In \texttt{choose}, both endpoint
+inequality of Appendix~\ref{app}. In \texttt{choose}, both endpoint
 denominators must have the same strict sign. Cross multiplication
 at the midpoint compares a constant numerator against affine
 denominators. With fixed signs, each comparison including tie priority
@@ -1061,7 +1110,6 @@ also force the common cap. For the other bins either the sum of three
 nonnegative contributions is at most three caps or all three are
 replaced by one cap each.
 
-\newpage
 \lead{Scores and comparisons (lines 43--55, 520--550).}
 The outer loop in \texttt{eval} transposes twice, using both
 reflections each time. The three arrays store the chart sums for
@@ -1075,7 +1123,7 @@ The first coefficient is \(17(17+1)/18=17\). The other two are
   \frac{17^2}{18\cdot16^2}.
 \]
 The two numerators are combined at the same vertex before maximizing.
-The comparison \texttt{less\_ratio} compares integer parts, terminating
+The function \texttt{less\_ratio} compares integer parts, terminating
 on unequal parts or a zero remainder. Taking reciprocals of the positive
 remainders reverses the order and reduces denominators, proving
 termination and correctness.
@@ -1100,20 +1148,21 @@ against the archived wide replay.
 \lead{Tree reduction (lines 890--981).}
 With \(M=KD\), the root loops give two orientations when \(x<y\)
 and just the upper half when \(x=y\), hence \(M^2\) roots before
-time filtering. The generated verifiers keep only pass \(\B\) and
-require a vertex strictly above the integer cutoff times \(D\).
+time filtering. The generated verifiers (see \texttt{code/lib/make\_verifier.py},
+lines 11--17, in~\cite{repo}) keep only pass \(\B\) and require a vertex
+strictly above the integer cutoff times \(D\).
 In \texttt{causal}, the test is \(r<1\) for the base and
 \(10^9r<999999999\) for the patches. Only a passing bit is cleared.
 For orientation \(u\) the two diagonal children keep \(u\), and the
 offset \((1-u,u)\) receives both orientations. These four half-squares
 have disjoint interiors and fill the parent. The instrumented run checks
 this partition and the remaining mask in the serial reduction.
-The commands \texttt{code/verify.py strict} and \texttt{code/verify.py strict-sample} in the pinned kit exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
+The commands \texttt{python3 -B code/verify.py strict} and \texttt{python3 -B code/verify.py strict-sample} in the pinned kit exercise the full and sampled paths respectively. The coverage argument requires completion from the roots, the stated
 input hashes and the validity of the local bounds at every accepted
 node. A successful test of four individual addresses alone cannot
 establish those conditions.
 \newpage
-\sect{An independent bound by column jumps}\label{ind}
+\appsect{An independent bound by column jumps}\label{ind}
 \noindent We give a second test on selected receiver squares. It uses
 neither M83 clipping nor its envelopes. Both densities and the clock
 are invariant under transposition. Thus swapping receiver coordinates
@@ -1146,7 +1195,9 @@ size times the maximum allowed height. Divide by \(10^5K\), square
 and sum over the four charts with bin width \(1/N\). This gives
 uniform upper bounds before the positive combinations in Section~\ref{sec:passes}.
 
-\begin{center}\small
+\begin{center}
+\tabcap{tab:ind}{Independent normalized upper bounds on four receiver squares.}
+\small
 \begin{tabular}{llrrrll}
 \toprule
 Field & Pass & \(x\) & \(y\) & \(D\) & \(N\) & Upper bound\\
@@ -1166,7 +1217,7 @@ optional compiled inner loop. These four tests cover only the stated
 squares. A bound above one would be inconclusive because the source
 enlargement can overestimate even at high angular resolution.
 \newpage
-\sect{Arbitrary rectangular interiors}\label{general}
+\appsect{Arbitrary rectangular interiors}\label{general}
 \noindent The axis argument in Proposition~\ref{prop:strip} has a second
 regime in which leaving the outer corner empty loses mass.
 Let \(I=[0,a)\), \(J=[0,b)\), \(0<a,b<1\). Prescribe nonnegative
