@@ -55,7 +55,7 @@ We call a pure crystal $S \subseteq G_n$ \emph{irreducible} if it is not contain
 The \emph{no-three-in-line problem}, posed by Henry Dudeney in 1917~\cite{Dudeney1917}, asks for the maximum number $D(n)$ of points that can be placed on the integer grid $\{0, 1, \dots, n-1\}^2$ so that no three lie on a single Euclidean line. By the pigeonhole principle, each of the $n$ horizontal rows can contain at most two points, immediately giving the trivial upper bound $D(n) \le 2n$. Heuristic arguments of Guy and Kelly~\cite{GuyKelly1968} suggest that attaining $2n$ points is probably impossible for sufficiently large $n$, yet for specific finite values of $n$ the boundary between solvable and unsolvable cases remains an active subject of computational and theoretical study.
 
 \paragraph{Status as of December 22, 2026.}
-According to the classical results~\cite{Flammenkamp1992,Flammenkamp1998}, OEIS sequence~A000769~\cite{OEIS_A000769}, and Achim Flammenkamp's current tables and public archive~\cite{FlammenkampReadme,FlammenkampTable,FlammenkampArchive} (table updated December 14, 2026; the locally verified archive snapshot \texttt{all\_known\_solutions} contains $431{,}028$ solutions, with its SHA-256 given in Section~\ref{sec:verify}), full $2n$-point no-three-in-line configurations are known for \emph{every} $n \in \{2, 3, \dots, 74\}$, as well as for the even sizes $n \in \{76, 78, 80\}$:
+According to the classical results~\cite{Flammenkamp1992,Flammenkamp1998}, OEIS sequence A000769~\cite{OEIS_A000769}, and Achim Flammenkamp's current tables and public archive~\cite{FlammenkampReadme,FlammenkampTable,FlammenkampArchive} (table updated December 14, 2026; the locally verified archive snapshot \texttt{all\_known\_solutions} contains $431{,}028$ solutions, with its SHA-256 given in Section~\ref{sec:verify}), full $2n$-point no-three-in-line configurations are known for \emph{every} $n \in \{2, 3, \dots, 74\}$, as well as for the even sizes $n \in \{76, 78, 80\}$:
 \begin{itemize}
     \item for $n = 74$, the archive records $2$ inequivalent solutions ($m = 148$, $T = 0$), both having $4$-fold rotational symmetry ($C_4$);
     \item for $n = 76$, there are $2$ recorded solutions ($m = 152$, $T = 0$), for $n = 78$ there is $1$ solution ($m = 156$, $T = 0$), and for $n = 80$ there is $1$ solution ($m = 160$, $T = 0$);
@@ -151,10 +151,11 @@ As shown in Table~\ref{tab:overlaps}, even under arbitrary symmetries from $D_4$
 
 \section{Verification and Reproducibility}\label{sec:verify}
 
-So that any reader can independently confirm every claim of Theorem~\ref{thm:main} in a fraction of a second, we provide the canonical checksums and verification protocol:
+To enable any reader to independently confirm every claim of Theorem~\ref{thm:main} in a fraction of a second, we provide the canonical checksums and verification protocol:
 \begin{itemize}
     \item \textbf{Public repository (data \texttt{data/c148\_coords.txt} and script \texttt{code/verify.py}):}\\
-    \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}
+    \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}\\
+    (verified snapshot commit: \texttt{ae3bcb8b0ee55dd85b0926b9af5dcd17522c4482})
     \item \textbf{Canonical format of $C_{148}$:} compact JSON array of $148$ lexicographically sorted pairs \texttt{[[0,24],[0,50],...,[74,38]]} without whitespace (UTF-8 encoding).
     \item \textbf{SHA-256 of the canonical list $C_{148}$:}\\
     \texttt{29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d}
@@ -196,7 +197,7 @@ R.~K.~Guy and P.~A.~Kelly, \emph{The no-three-in-line problem}, Canadian Mathema
 OEIS Foundation Inc., \emph{Sequence A000769: Number of inequivalent solutions to the no-3-in-line problem on an $n \times n$ grid}, \url{https://oeis.org/A000769}.
 
 \bibitem{PaperRepo}
-A.~Zakharov, \emph{No-three-in-line preprints repository: \texttt{papers/crystal-75-c148/}} (tag \texttt{v2}),\\
+A.~Zakharov, \emph{No-three-in-line preprints repository: \texttt{papers/crystal-75-c148/}} (tag \texttt{v2}, verified snapshot commit \texttt{ae3bcb8}),\\
 \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v2/papers/crystal-75-c148}.
 
 \end{thebibliography}
