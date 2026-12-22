@@ -1,13 +1,16 @@
-# Локальное измельчение двухпроходного mod-17 прохода для задачи no-three-in-line (R002 v5.1)
+# Порядкосохраняющее локальное измельчение сетки для двухпроходных нижних оценок в задаче no-three-in-line
+
+*Order-Preserving Local Grid Refinement for Two-Pass Lower Bounds in the No-Three-in-Line Problem — приложение к конструкции mod-17 ($p = 17$)*
 
 - **Автор:** Александр Захаров (Alex Zah)
 - **Версия:** Preprint v5.1 (21 декабря 2026)
+- **Параметр конструкции:** mod-17 ($p = 17$)
 - **Статус:** ready for submission to Thomas Prellberg (готов к отправке Томасу Преллбергу)
-- **Полный репозиторий верификации:** [alexzah-droid/no-three-in-line-mod17](https://github.com/alexzah-droid/no-three-in-line-mod17) (коммит `5d982bb`)
+- **Папка в репозитории:** [papers/order-preserving-grid-refinement](https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/main/papers/order-preserving-grid-refinement)
 
 ## Аннотация и обзор
 
-Изменение плотности второго прохода на поздней стадии сохраняет стоимости блокировки для более ранних приёмников. В статье приведено целочисленное измельчение сетки, сохраняющее порядок прохода, включая равенства времён. Для mod-17 конструкции `radon_spectrist` это позволяет переиспользовать грубый сертификат и проверить семиклеточную поправку (`Y7`) на вдвое более мелкой сетке, начиная со 198 приёмных треугольников.
+Изменение плотности второго прохода на поздней стадии сохраняет стоимости блокировки для более ранних приёмников. В статье приведено целочисленное измельчение сетки, сохраняющее порядок прохода, включая равенства времён. Для mod-17 ($p = 17$) конструкции `radon_spectrist` это позволяет переиспользовать грубый сертификат и проверить семиклеточную поправку (`Y7`) на вдвое более мелкой сетке, начиная со 198 приёмных треугольников.
 
 При условии критерия упорядоченного прохода Преллберга и четырёх нормированных угловых оценок не выше 1 получена условная нижняя оценка
 $$\liminf_{n\to\infty} \frac{D(n)}{n} > 1.568334666$$
@@ -15,8 +18,9 @@ $$\liminf_{n\to\infty} \frac{D(n)}{n} > 1.568334666$$
 
 ## Состав файлов
 
-- `mod17.tex` — автономный исходник LaTeX (Preprint v5.1, 18 страниц)
-- `mod17.pdf` — скомпилированный PDF (18 страниц, собран через Tectonic)
+- `mod17.tex` — автономный исходник LaTeX (Preprint v5.1)
+- `mod17.pdf` — скомпилированный PDF (собран через Tectonic)
+- `docs/` — заметки по верификации из библиографии (`AUDIT.md`, `GEOMETRY.md`)
 - `data/` — патчи таблиц (`y7.json`, `y77.json`) и манифесты контрольных сумм (`SHA256SUMS`, `UPSTREAM.sha256`, `GENERATED.sha256`)
 - `code/` — точка входа верификатора (`verify.py`), вспомогательные модули (`lib/`) и независимые скрипты проверки утверждений статьи (`paper_checks/`: `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `independent.py`, `strip_kernel.cpp` и др.)
 - `README.md` — английская версия описания
@@ -31,12 +35,4 @@ tectonic mod17.tex
 
 ## Верификация
 
-Для полного сквозного прогона в режиме `strict` с проверкой всех контрольных сумм `SHA256SUMS` используйте репозиторий верификации:
-
-```bash
-git clone https://github.com/alexzah-droid/no-three-in-line-mod17.git
-cd no-three-in-line-mod17
-python3 verify.py strict
-```
-
-Отдельные алгебраические и LP-проверки из статьи сохранены в `code/paper_checks/` (например, `check_optimum.py`, `check_axis.py`, `check_boxes.py`, `test_independent.py`).
+Независимые алгебраические и LP-проверки из статьи сохранены в `code/paper_checks/` (например, `check_optimum.py`, `check_axis.py`, `check_axis_lp.py`, `check_boxes.py`, `test_independent.py`), а полный драйвер верификации и модули — в `code/verify.py` и `code/lib/` вместе с манифестами в `data/`.

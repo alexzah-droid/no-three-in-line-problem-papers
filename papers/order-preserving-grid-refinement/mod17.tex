@@ -10,12 +10,12 @@
 \definecolor{ash}{HTML}{526671}
 \definecolor{paper}{HTML}{EDF3F5}
 \hypersetup{colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,
-  pdftitle={Local refinement of a two-pass mod-17 sweep for the no-three-in-line problem},
+  pdftitle={Order-Preserving Local Grid Refinement for Two-Pass Lower Bounds in the No-Three-in-Line Problem},
   pdfauthor={Alexander Zakharov},pdfsubject={Combinatorics, conditional lower bound}}
 \urlstyle{same}
 \makeatletter
 \def\ps@note{\def\@oddhead{\small\sffamily\color{ash}Alexander Zakharov\hfil
-  Local refinement of a mod-17 sweep}\let\@evenhead\@oddhead
+  Order-Preserving Local Grid Refinement (mod-17)}\let\@evenhead\@oddhead
   \def\@oddfoot{\small\sffamily\color{ash}Preprint v5.1\enspace / \enspace 21 December 2026\hfil\thepage}
   \let\@evenfoot\@oddfoot}
 \makeatother
@@ -50,16 +50,18 @@
 \noindent{\small\sffamily\color{teal}\bfseries COMBINATORICS\hfill PREPRINT v5.1\enspace / \enspace 21 DECEMBER 2026}
 \par\vspace{2pt}\noindent{\color{teal}\rule{\linewidth}{0.8pt}}
 \par\vspace{10pt}
-{\raggedright\color{ink}\fontsize{22}{26}\selectfont\bfseries
-\noindent Local refinement of a two-pass mod-17\\
-sweep for the no-three-in-line problem\par}
+{\raggedright\color{ink}\fontsize{20}{25}\selectfont\bfseries
+\noindent Order-Preserving Local Grid Refinement for Two-Pass\\
+Lower Bounds in the No-Three-in-Line Problem\par}
+\vspace{4pt}
+{\raggedright\color{ash}\large\sffamily Application to the mod-17 (\(p=17\)) wavefront construction\par}
 \vspace{9pt}
 \noindent{\large Alexander Zakharov}\quad{\small\itshape Independent researcher}
 \par\bigskip
 \noindent\textbf{Abstract.}
 Changing the second-pass density late in a sweep preserves the blocking
 costs of earlier receivers. We give an integer grid refinement that
-preserves the sweep order, including ties. For the mod-17 construction
+preserves the sweep order, including ties. For the mod-17 (\(p=17\)) construction
 of radon\_spectrist this lets us reuse a coarse certificate and check
 a seven-cell correction at twice the resolution, starting from 198
 receiver triangles. Under the ordered-sweep criterion and four
@@ -74,7 +76,11 @@ We also solve the axis problem for arbitrary rectangular interiors.
 \par\bigskip
 \noindent Let \(D(n)\) be the largest size of a subset of
 \(\grid=\{0,\ldots,n-1\}^2\) with no three collinear points, and let
-\(C=\liminf_{n\to\infty}D(n)/n\). Our starting point is the M85 table
+\(C=\liminf_{n\to\infty}D(n)/n\). The problem originates with
+Dudeney~\cite{dudeney}; Guy and Kelly~\cite{gk} conjectured
+\(C=\pi/\sqrt{3}\approx1.8138\), and Hall, Jackson, Sudbery and
+Wild~\cite{hjsw} proved the long-standing lower bound \(C\ge 3/2\).
+Our starting point is the mod-17 (\(p=17\)) M85 table
 of radon\_spectrist~\cite{dual}. Prellberg's late correction~\cite{tail}
 suggests separating the cost of checking an improvement from that of
 checking the entire table.
@@ -701,7 +707,7 @@ Take \(s=1.00000073888263036\) exactly, as in~\cite{tail}. Define
  \qquad \pi_- =16 A_{22}(1/5)-4 A_9(1/239).
 \]
 Machin's identity gives \(\pi_-<\pi\), since the alternating series
-is truncated below at 22 terms and above at nine. Rational arithmetic yields
+is truncated below at 22 terms and above at 9. Rational arithmetic yields
 \[
  s\frac{2499}{1250}<2,\qquad
  1-\frac{3s^2 q_*}{\gamma\pi_-^2}>56\cdot10^{-19}.
@@ -811,6 +817,15 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \begingroup\small
 \begin{thebibliography}{9}
 \setlength{\itemsep}{2pt}
+\bibitem{dudeney} H. E. Dudeney.
+\emph{Amusements in Mathematics}, Problem 317 (A Puzzle with Pawns).
+Thomas Nelson and Sons, London, 1917.
+\bibitem{gk} R. K. Guy and P. A. Kelly.
+\emph{The no-three-in-line problem}.
+Canadian Mathematical Bulletin \textbf{11} (1968), 527--531.
+\bibitem{hjsw} R. R. Hall, T. H. Jackson, A. Sudbery and K. Wild.
+\emph{Some advances in the no-three-in-line problem}.
+Journal of Combinatorial Theory, Series A \textbf{18} (1975), 336--341.
 \bibitem{pre} T. Prellberg.
 \emph{A discrete wavefront construction for the no-three-in-line problem}.
 \href{https://arxiv.org/abs/2612.12629v1}{arXiv:2612.12629v1}, 7 December 2026.
@@ -822,12 +837,12 @@ axis bound and extremizer in Proposition~\ref{prop:strip}.
 \href{https://github.com/ThomasPrellberg/no-three-in-line-wavefront-certificate/tree/c6e3a84531843ae1889be87dad06ce40acc25dfb/prime-tail}{Prime-tail certificate}, revision \texttt{c6e3a84}.
 \bibitem{repo} A. Zakharov.
 \emph{Mod-17 witnesses Y77 and Y7}.
-\href{\repo/tree/main/papers/r002-v5.1}{Public v5.1 preprint package} (\href{\repo/tree/main/papers/r002-v5.1/data}{data}, \href{\repo/tree/main/papers/r002-v5.1/code}{code}).
+\href{\repo/tree/main/papers/order-preserving-grid-refinement}{Public v5.1 preprint package} (\href{\repo/tree/main/papers/order-preserving-grid-refinement/data}{data}, \href{\repo/tree/main/papers/order-preserving-grid-refinement/code}{code}).
 Accompanying v5.1 kit: \texttt{ecdac51}.
 \bibitem{audit} A. Zakharov.
 \emph{Mod-17 verification notes}.
-\href{\repo/blob/main/papers/r002-v5.1/docs/AUDIT.md}{Replays and diagnostics} and
-\href{\repo/blob/main/papers/r002-v5.1/docs/GEOMETRY.md}{geometry of the envelopes}.
+\href{\repo/blob/main/papers/order-preserving-grid-refinement/docs/AUDIT.md}{Replays and diagnostics} and
+\href{\repo/blob/main/papers/order-preserving-grid-refinement/docs/GEOMETRY.md}{geometry of the envelopes}.
 \end{thebibliography}
 \endgroup
 \newpage
