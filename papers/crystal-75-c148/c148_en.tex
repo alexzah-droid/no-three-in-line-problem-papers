@@ -20,7 +20,7 @@
 
 \newtheorem{definition}{Definition}
 \newtheorem{theorem}{Theorem}
-\newcommand{\paperrepo}{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v5/papers/crystal-75-c148}
+\newcommand{\paperrepo}{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v6/papers/crystal-75-c148}
 
 \title{\textbf{148 Points on a $75 \times 75$ Grid\\with No Three Collinear}}
 \author{Alexander Zakharov}
@@ -128,7 +128,7 @@ For any pair of configurations $(A, B)$ with $A \subset G_{75}$ and $B \subset G
     \item $\operatorname{ov}_{\mathrm{corner}}(A, B) = \max_{g \in D_4,\; \delta \in \{0,1\}^2} |A \cap (g(B) + \delta)|$ --- the maximum over all $8$ symmetries in $D_4$ and all $4$ corner embeddings $74 \times 74 \hookrightarrow 75 \times 75$;
     \item $\operatorname{ov}_{\mathrm{shift}}(A, B) = \max_{g \in D_4,\; v \in \mathbb{Z}^2} |A \cap (g(B) + v)|$ --- the maximum over all symmetries in $D_4$ and arbitrary integer translations.
 \end{enumerate}
-For each $g \in D_4$, $\operatorname{ov}_{\mathrm{shift}}(A, B)$ is obtained exactly by tallying the difference vectors $a - g(b)$ over all $148^2 = 21{,}904$ pairs $(a, b) \in A \times B$, which exhausts all integer translations $v \in \mathbb{Z}^2$ with nonempty intersection. Note that the release verifier \texttt{code/verify.py} certifies Theorem~\ref{thm:main} and the coordinate file, and does not itself reproduce Table~\ref{tab:overlaps}.
+For each fixed $g \in D_4$, tally the differences $a - g(b)$ over $A \times B$ ($21{,}904$ pairs in each comparison in Table~\ref{tab:overlaps}). The multiplicity of $v$ equals $|A \cap (g(B) + v)|$. Taking the largest multiplicity over all $v \in \mathbb{Z}^2$ and all eight choices of $g \in D_4$ gives $\operatorname{ov}_{\mathrm{shift}}(A, B)$. Note that the release verifier \texttt{code/verify.py} certifies Theorem~\ref{thm:main} and the coordinate file, and does not itself reproduce Table~\ref{tab:overlaps}.
 
 The exact results are summarized in Table~\ref{tab:overlaps} (each corner entry $\delta{:}k$ is maximized over $g \in D_4$).
 
@@ -154,8 +154,8 @@ As shown in Table~\ref{tab:overlaps}, even under arbitrary symmetries from $D_4$
 
 To enable any reader to independently confirm every claim of Theorem~\ref{thm:main}, we provide the canonical checksums and verification protocol:
 \begin{itemize}
-    \item \textbf{Public repository (data \texttt{data/c148\_coords.txt} and script \texttt{code/verify.py}, release \texttt{v5}):}\\
-    \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v5/papers/crystal-75-c148}
+    \item \textbf{Public repository (data \texttt{data/c148\_coords.txt} and script \texttt{code/verify.py}, release \texttt{v6}):}\\
+    \url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v6/papers/crystal-75-c148}
     \item \textbf{Canonical format of $C_{148}$:} compact JSON array of $148$ lexicographically sorted pairs \texttt{[[0,24],[0,50],...,[74,38]]} without whitespace (UTF-8 encoding).
     \item \textbf{SHA-256 of the canonical list $C_{148}$:}\\
     \texttt{29028d00e3218bb150a45d206bac13a4ee1efdddc9387a826ee4e8fa25e2604d}
@@ -198,8 +198,8 @@ R.~K.~Guy and P.~A.~Kelly, \emph{The no-three-in-line problem}, Canadian Mathema
 OEIS Foundation Inc., \emph{Sequence A000769: Number of inequivalent ways of placing $2n$ points on an $n \times n$ grid so that no three are in line}, \url{https://oeis.org/A000769}.
 
 \bibitem{PaperRepo}
-A.~Zakharov, \emph{No-three-in-line preprints repository}, \texttt{papers/crystal-75-c148/}, release \texttt{v5},\\
-\url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v5/papers/crystal-75-c148}.
+A.~Zakharov, \emph{No-three-in-line preprints repository}, \texttt{papers/crystal-75-c148/}, release \texttt{v6},\\
+\url{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/v6/papers/crystal-75-c148}.
 
 \end{thebibliography}
 
