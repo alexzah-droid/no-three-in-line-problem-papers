@@ -1,6 +1,6 @@
 # Irreducible Pure Crystal C148 on the 75×75 Grid
 
-**Author:** Alexander Zakharov (Alex Zah)
+**Author:** Александр Захаров (Alexander Zakharov)
 
 This folder contains the coordinate dataset and independent exact-integer verifier for **C148** — an irreducible pure crystal of **148 points** (\(m = 2n - 2\), \(T = 0\)) with no three points collinear on the \(75 \times 75\) integer grid \(\{0, \dots, 74\}^2\) (discovered December 2026).
 
