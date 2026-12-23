@@ -1,40 +1,44 @@
-# New lower bounds for the no-three-in-line problem on $n \times n$ grids ($81 \le n \le 200$)
+# Improved Lower Bounds for 35 Instances of the No-Three-in-Line Problem
 
-**Author:** Aleksandr Zakharov
+Aleksandr Zakharov · 23 December 2026 · English computational note
 
-## Manuscripts
+[Read the paper](ntil_tabu_en.pdf) · [LaTeX source](ntil_tabu_en.tex) · [Reproduction guide](REPRODUCE.md) · [Submission metadata](arxiv/metadata.txt)
 
-- **English (primary, arXiv / `pdflatex`-ready):** [`ntil_tabu_en.pdf`](ntil_tabu_en.pdf) · [`ntil_tabu_en.tex`](ntil_tabu_en.tex) (10 pages)
-- **Russian (ancillary):** [`ntil_tabu_ru.pdf`](ntil_tabu_ru.pdf) · [`ntil_tabu_ru.tex`](ntil_tabu_ru.tex) (11 pages)
+The largest improvement is a set of [318 points on the 175 by 175 grid](data/records/n175_k318_asym.rle). The initial catalogue bound was 312. A direct crop of the board of side 176 followed by two insertions yields 314. The new configuration gives a lower bound of 318. The row upper bound is 350.
 
-## Summary
+## What changed in the catalogue?
 
-- **35 improved lower bounds** on $D(n)$ over $106 \le n \le 198$ relative to the [`ntil` catalogue](https://github.com/ThomasPrellberg/ntil/tree/5537561d6a5e891808a0e0b4fa58a826c81aff73) snapshot of `2026-12-22T19:46:12Z` (source revision `5537561`), with gains summing to **63 points** (largest gain: $D(175) \ge 318$, $+6$).
-- **Mutually exclusive bound classification:** 7 implied lifts ($+11$), 4 implied crops ($+7$), 1 direct catalogue crop ($n=178$, $C_4$, $+2$), 1 crop plus two greedy insertions ($n=195$, $+2$), 1 earlier witness retained in Phase 2C ($n=108$, $+3$), and 21 remaining search bounds ($+38$).
+| Comparison for grid sides 60 through 200 | Improved sizes | Total gain |
+|---|---:|---:|
+| [Initial snapshot](https://github.com/ThomasPrellberg/ntil/tree/5537561d6a5e891808a0e0b4fa58a826c81aff73) | 35 | 63 |
+| [Immediately before the merge](https://github.com/ThomasPrellberg/ntil/tree/0aa9c0f4aa77feec603d71913caca59687b10322) | 34 | 58 |
+| [After the merge](https://github.com/ThomasPrellberg/ntil/tree/3834f5d2da1010ee143f48594851db405c1d09c5) | 0 | 0 |
 
-## Reproducibility
+[Pull request 34](https://github.com/ThomasPrellberg/ntil/pull/34) added 24 explicit configurations and improved ten further bounds by implication. All claims refer to these revisions. The note establishes no new exact maximum.
 
-The [witness archive at `a0d5d12`](https://github.com/alexzah-droid/no-3-inline-problem/tree/a0d5d12ffa97b2242887e771e5fbb1e44e1977a8/records) contains 36 final RLE witnesses, their SHA-256 manifest, the C++ solvers, phase scripts, job summaries and catalogue metadata. The extra witness is the earlier $C_4$ configuration at $n=108$, $k=196$. Three programs checked all 36 witnesses using two algorithms. Both direction tests and exhaustive enumeration found $T=0$. Re-encoding preserved all 36 point sets and 33 byte sequences.
+## Check the results offline
 
-The [supplementary Phase 2C inputs](https://github.com/alexzah-droid/no-3-inline-problem/tree/a0d5d12ffa97b2242887e771e5fbb1e44e1977a8/records/solver/inputs) at $(n,k)=(107,194)$ and $(154,273)$ are separate from the 36 final witnesses. The earlier $(142,253)$ input is in [`052bb33`](https://github.com/alexzah-droid/no-3-inline-problem/blob/052bb33937f3e4773de5161c07588fd9753f7be1/records/n142_k253_asym.rle). See [`REPRODUCE.md`](https://github.com/alexzah-droid/no-3-inline-problem/blob/a0d5d12ffa97b2242887e771e5fbb1e44e1977a8/records/solver/REPRODUCE.md) for hashes, commands and phase inputs. The individual author-reported V3/V4 trials in Table 3 are unavailable for independent verification.
+Run from this directory using Python 3.9 or later. No third-party Python packages are needed.
 
-## Building the papers
+~~~sh
+python3 -I -B code/directions.py
+python3 -I -B code/check.py
+python3 -I -B code/triples.py
+~~~
 
-Run these commands in this directory. The supplied figure PDFs are sufficient to build the manuscripts. The Russian sources use PT Serif, PT Sans and DejaVu Sans Mono by filename.
+- [Witnesses](data/records/) include 35 main point sets and the earlier 196-point example for side 108. [Provenance](data/provenance.json) records the source stage and full hashes.
+- [Catalogue columns](data/catalogue.csv), [seed boards](data/seeds/), [credits](data/credits.json) and [historical job summaries](data/phase_summary.csv) document the comparisons.
+- [Replay parameters](data/jobs.json) and [solver sources](code/) reconstruct 31 archived outputs from supplied inputs. Three further outputs are direct crops. The main example at 108 predates the campaign.
+- [Verification output](verification/) includes the 154,399,605-triple check, the independent catalogue verifier output and the deterministic replay hashes. See [REPRODUCE.md](REPRODUCE.md) for all commands.
+- [MANIFEST.sha256](MANIFEST.sha256) covers the files in this directory except itself, including the unchanged earlier Russian material.
 
-```bash
-for pass in 1 2 3; do pdflatex -halt-on-error ntil_tabu_en.tex; done
-tectonic ntil_tabu_ru.tex
-```
+## Source bundle
 
-To regenerate all four figure PDFs and their PNG previews before building the papers, run
+~~~sh
+OUT=$(mktemp -d)
+python3 -I -B code/package_arxiv.py "$OUT/ntil_tabu_arxiv.tar.gz"
+~~~
 
-```bash
-for figure in fig_density_improvement fig_gains_by_n; do
-    pdflatex -halt-on-error "$figure.tex"
-    tectonic "${figure}_ru.tex"
-    for name in "$figure" "${figure}_ru"; do
-        pdftoppm -r 220 -singlefile -png "$name.pdf" "$name"
-    done
-done
-```
+The bundle contains the English manuscript with embedded references and two PDF figures. The script creates a local archive only. Enter the [metadata](arxiv/metadata.txt) separately.
+
+The [Russian PDF](ntil_tabu_ru.pdf) and [Russian source](ntil_tabu_ru.tex) belong to the previous draft. Their figures are unchanged. They are excluded from the English bundle.

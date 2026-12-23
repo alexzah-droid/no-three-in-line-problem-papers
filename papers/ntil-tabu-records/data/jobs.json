@@ -1,0 +1,252 @@
+[
+  {
+    "n": 106,
+    "k": 193,
+    "phase": "2B",
+    "seed": 9155,
+    "input": "data/seeds/100.rle",
+    "step": 2897
+  },
+  {
+    "n": 107,
+    "k": 195,
+    "phase": "2C",
+    "seed": 10701,
+    "input": "data/seeds/prior107.rle",
+    "step": 68809
+  },
+  {
+    "n": 109,
+    "k": 199,
+    "phase": "2A",
+    "seed": 5109,
+    "input": "data/seeds/112.rle",
+    "step": 12851
+  },
+  {
+    "n": 133,
+    "k": 243,
+    "phase": "2A",
+    "seed": 5133,
+    "input": "data/seeds/131.rle",
+    "step": 2236
+  },
+  {
+    "n": 134,
+    "k": 243,
+    "phase": "2A",
+    "seed": 5134,
+    "input": "data/seeds/131.rle",
+    "step": 181
+  },
+  {
+    "n": 139,
+    "k": 249,
+    "phase": "2B",
+    "seed": 9584,
+    "input": "data/seeds/136.rle",
+    "step": 5909
+  },
+  {
+    "n": 142,
+    "k": 256,
+    "phase": "2C",
+    "seed": 14202,
+    "input": "data/seeds/prior142.rle",
+    "step": 90584
+  },
+  {
+    "n": 143,
+    "k": 257,
+    "phase": "2D",
+    "seed": 24301,
+    "input": "data/records/n142_k256_asym.rle",
+    "step": 23978
+  },
+  {
+    "n": 150,
+    "k": 269,
+    "phase": "2A",
+    "seed": 5150,
+    "input": "data/seeds/148.rle",
+    "step": 5557
+  },
+  {
+    "n": 151,
+    "k": 269,
+    "phase": "1",
+    "seed": 3151,
+    "input": "generated",
+    "step": 2245,
+    "rotation_seed": 2151,
+    "rotation_step": 3029
+  },
+  {
+    "n": 154,
+    "k": 274,
+    "phase": "2C",
+    "seed": 15401,
+    "input": "data/seeds/prior154.rle",
+    "step": 5010
+  },
+  {
+    "n": 158,
+    "k": 281,
+    "phase": "2B",
+    "seed": 9831,
+    "input": "data/seeds/156.rle",
+    "step": 3795
+  },
+  {
+    "n": 161,
+    "k": 289,
+    "phase": "2A",
+    "seed": 5161,
+    "input": "data/seeds/160.rle",
+    "step": 1976
+  },
+  {
+    "n": 162,
+    "k": 289,
+    "phase": "2A",
+    "seed": 5162,
+    "input": "data/seeds/160.rle",
+    "step": 112
+  },
+  {
+    "n": 167,
+    "k": 301,
+    "phase": "2A",
+    "seed": 5167,
+    "input": "data/seeds/168.rle",
+    "step": 6108
+  },
+  {
+    "n": 169,
+    "k": 305,
+    "phase": "2B",
+    "seed": 9974,
+    "input": "data/seeds/168.rle",
+    "step": 17545
+  },
+  {
+    "n": 170,
+    "k": 305,
+    "phase": "2B",
+    "seed": 9987,
+    "input": "data/seeds/168.rle",
+    "step": 8055
+  },
+  {
+    "n": 173,
+    "k": 313,
+    "phase": "2B",
+    "seed": 10026,
+    "input": "data/seeds/172.rle",
+    "step": 14965
+  },
+  {
+    "n": 175,
+    "k": 318,
+    "phase": "2A",
+    "seed": 5175,
+    "input": "data/seeds/172.rle",
+    "step": 4140
+  },
+  {
+    "n": 176,
+    "k": 319,
+    "phase": "2B",
+    "seed": 10065,
+    "input": "data/records/n175_k318_asym.rle",
+    "step": 35
+  },
+  {
+    "n": 177,
+    "k": 319,
+    "phase": "2C",
+    "seed": 17701,
+    "input": "data/records/n176_k319_asym.rle",
+    "step": 0
+  },
+  {
+    "n": 178,
+    "k": 320,
+    "phase": "2A",
+    "seed": 5178,
+    "input": "data/seeds/180.rle",
+    "step": 0
+  },
+  {
+    "n": 181,
+    "k": 326,
+    "phase": "2A",
+    "seed": 5181,
+    "input": "data/seeds/180.rle",
+    "step": 550
+  },
+  {
+    "n": 182,
+    "k": 326,
+    "phase": "2B",
+    "seed": 10143,
+    "input": "data/records/n181_k326_asym.rle",
+    "step": 0
+  },
+  {
+    "n": 183,
+    "k": 326,
+    "phase": "2B",
+    "seed": 10156,
+    "input": "data/records/n181_k326_asym.rle",
+    "step": 0
+  },
+  {
+    "n": 185,
+    "k": 330,
+    "phase": "2A",
+    "seed": 5185,
+    "input": "data/seeds/184.rle",
+    "step": 1347
+  },
+  {
+    "n": 186,
+    "k": 334,
+    "phase": "2A",
+    "seed": 5186,
+    "input": "data/seeds/188.rle",
+    "step": 1766
+  },
+  {
+    "n": 190,
+    "k": 337,
+    "phase": "2A",
+    "seed": 5190,
+    "input": "data/seeds/188.rle",
+    "step": 841
+  },
+  {
+    "n": 195,
+    "k": 350,
+    "phase": "2A",
+    "seed": 5195,
+    "input": "data/seeds/196.rle",
+    "step": 2
+  },
+  {
+    "n": 197,
+    "k": 353,
+    "phase": "2A",
+    "seed": 5197,
+    "input": "data/seeds/196.rle",
+    "step": 1668
+  },
+  {
+    "n": 198,
+    "k": 355,
+    "phase": "2A",
+    "seed": 5198,
+    "input": "data/seeds/200.rle",
+    "step": 2693
+  }
+]
