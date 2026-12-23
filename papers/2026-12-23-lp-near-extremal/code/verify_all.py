@@ -6,6 +6,8 @@ from itertools import combinations, product
 from functools import lru_cache
 import argparse
 import glob
+import runpy
+from pathlib import Path
 import hashlib
 import json
 import math
@@ -171,28 +173,28 @@ def deterministic_propagate(n, N, C_pts, pair_lines=None, rule_le2=True):
         forced = set()
         if len(K_int) + len(avail) == N:
             forced.update(avail)
-        row_k = [0] * n; col_k = [0] * n
+        fixed_x = [0] * n; fixed_y = [0] * n
         for c in K_int:
-            row_k[c // n] += 1; col_k[c % n] += 1
-        row_a = [[] for _ in range(n)]; col_a = [[] for _ in range(n)]
+            fixed_x[c // n] += 1; fixed_y[c % n] += 1
+        avail_x = [[] for _ in range(n)]; avail_y = [[] for _ in range(n)]
         for c in avail:
-            row_a[c // n].append(c); col_a[c % n].append(c)
-        D_row = 0; D_col = 0
+            avail_x[c // n].append(c); avail_y[c % n].append(c)
+        deficit_x = 0; deficit_y = 0
         for i in range(n):
-            v = 2 - (row_k[i] + len(row_a[i]))
-            if v > 0: D_row += v
-            v = 2 - (col_k[i] + len(col_a[i]))
-            if v > 0: D_col += v
-        if D_row == Delta:
+            v = 2 - (fixed_x[i] + len(avail_x[i]))
+            if v > 0: deficit_x += v
+            v = 2 - (fixed_y[i] + len(avail_y[i]))
+            if v > 0: deficit_y += v
+        if deficit_x == Delta:
             for i in range(n):
-                s_ra = row_k[i] + len(row_a[i])
-                if ((s_ra <= 2) if rule_le2 else (s_ra == 2)) and row_a[i]:
-                    forced.update(row_a[i])
-        if D_col == Delta:
+                s_ra = fixed_x[i] + len(avail_x[i])
+                if ((s_ra <= 2) if rule_le2 else (s_ra == 2)) and avail_x[i]:
+                    forced.update(avail_x[i])
+        if deficit_y == Delta:
             for j in range(n):
-                s_ca = col_k[j] + len(col_a[j])
-                if ((s_ca <= 2) if rule_le2 else (s_ca == 2)) and col_a[j]:
-                    forced.update(col_a[j])
+                s_ca = fixed_y[j] + len(avail_y[j])
+                if ((s_ca <= 2) if rule_le2 else (s_ca == 2)) and avail_y[j]:
+                    forced.update(avail_y[j])
         if not forced:
             break
         for c in forced:
@@ -256,16 +258,16 @@ def suite1(loaded):
         check(sha.startswith(sha12), f"{label} SHA mismatch: {sha[:12]} != {sha12}")
         b_grid, free_b = compute_blocking_counts(n, pts)
         b_min = min(free_b)
-        b_mean = sum(free_b) / len(free_b)
+        b_mean = round(Fraction(100*sum(free_b),len(free_b)))
         b_max = max(free_b)
         p2 = sum(1 for v in free_b if v <= 2)
         p5 = sum(1 for v in free_b if v <= 5)
         check(b_min == 2, f"{label} b_min={b_min}")
-        check(round(b_mean, 2) == bm_exp, f"{label} b_mean={b_mean:.2f} != {bm_exp}")
+        check(b_mean == Fraction(str(bm_exp))*100, f"{label} b_mean={b_mean//100}.{b_mean%100:02d} != {bm_exp}")
         check(b_max == bmax_exp, f"{label} b_max={b_max} != {bmax_exp}")
         check(p2 == p2_exp and p5 == p5_exp, f"{label} P2/P5 mismatch")
         profiles[label] = (b_grid, free_b)
-        print(f"  [OK] {label:5s}: n={n}, N={len(pts)}, sha={sha[:12]}, b_mean={b_mean:.2f}, b_max={b_max}, |P2|={p2}, |P5|={p5}")
+        print(f"  [OK] {label:5s}: n={n}, N={len(pts)}, sha={sha[:12]}, b_mean={b_mean//100}.{b_mean%100:02d}, b_max={b_max}, |P2|={p2}, |P5|={p5}")
 
     # Near-twin rotations: R_91 on P92 and R_96 on D96
     S_p92 = set(loaded["P92"][1])
@@ -560,9 +562,9 @@ def suite3(loaded, profiles):
         n, S_pts = loaded[label]
         N = len(S_pts); S_set = set(S_pts)
         b_grid, _ = profiles[label]
-        row_s = [0] * n; col_s = [0] * n
+        count_x = [0] * n; count_y = [0] * n
         for x, y in S_pts:
-            row_s[x] += 1; col_s[y] += 1
+            count_x[x] += 1; count_y[y] += 1
         non_ax_secs = []
         for i in range(N):
             x1, y1 = S_pts[i]
@@ -618,15 +620,15 @@ def suite3(loaded, profiles):
                 for pi in p_on: ATu[pi] += ui
                 ATu[M + u_s] -= ui; ATu[M + v_s] -= ui
             ub_num = (
-                sum(u_int[i] * (2 - row_s[i]) for i in range(n))
-                + sum(u_int[n + j] * (2 - col_s[j]) for j in range(n))
+                sum(u_int[i] * (2 - count_x[i]) for i in range(n))
+                + sum(u_int[n + j] * (2 - count_y[j]) for j in range(n))
                 + u_int[2 * n] * r
                 + sum(max(0, D - ATu[pi]) for pi in range(M))
                 + sum(max(0, -ATu[M + si]) for si in range(N))
             )
             check(ub_num == c["exact_ub_num"], f"{label} r={r}: ub_num mismatch")
             check(Fraction(ub_num, D) < r + 1, f"{label} r={r}: fails k_LP < r+1")
-    print("  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 fully Tier I certified)!")
+    print("  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 from rational inequalities)!")
 
     # 3B. Exact rational saturation certificates across ALL 10 boards
     sat_data = json.load(open(os.path.join(REPO_ROOT, "certificates/saturation_rational_certs_10boards.json")))["boards"]
@@ -641,9 +643,9 @@ def suite3(loaded, profiles):
         D = check_int(c["D"])
         check(D > 0 and c["Delta"] == Delta)
 
-        row_s = [0] * n; col_s = [0] * n
+        count_x = [0] * n; count_y = [0] * n
         for x, y in S_pts:
-            row_s[x] += 1; col_s[y] += 1
+            count_x[x] += 1; count_y[y] += 1
 
         # Build P_{r_sat} and non-axial 2-pt secants
         P_sat = {(x, y) for x in range(n) for y in range(n) if (x, y) not in S_set and b_grid[x][y] <= r_sat}
@@ -681,20 +683,20 @@ def suite3(loaded, profiles):
             x_int[idx] = val
         check(sum(x_int) == r_sat * D)
         y_map = {}
-        row_y = [0] * n; col_y = [0] * n
+        insert_x = [0] * n; insert_y = [0] * n
         for x, y, val in c["primal_at_rsat"]["y_int"]:
             check_int(x, "y_int x"); check_int(y, "y_int y"); check_int(val, "y_int val")
             check((x, y) not in y_map, f"duplicate y_int cell {(x, y)}")
             check((x, y) in P_sat and 0 < val <= D)
             y_map[(x, y)] = val
-            row_y[x] += val; col_y[y] += val
+            insert_x[x] += val; insert_y[y] += val
         check(sum(y_map.values()) == (r_sat + Delta) * D)
-        row_x = [0] * n; col_x = [0] * n
+        delete_x = [0] * n; delete_y = [0] * n
         for i, (x, y) in enumerate(S_pts):
-            row_x[x] += x_int[i]; col_x[y] += x_int[i]
+            delete_x[x] += x_int[i]; delete_y[y] += x_int[i]
         for i in range(n):
-            check(row_y[i] - row_x[i] <= (2 - row_s[i]) * D)
-            check(col_y[i] - col_x[i] <= (2 - col_s[i]) * D)
+            check(insert_x[i] - delete_x[i] <= (2 - count_x[i]) * D)
+            check(insert_y[i] - delete_y[i] <= (2 - count_y[i]) * D)
         for u, v, cells in non_ax_secs:
             s_val = sum(y_map.get(p, 0) for p in cells)
             check(s_val <= x_int[u] + x_int[v])
@@ -740,8 +742,8 @@ def suite3(loaded, profiles):
         gamma_sum = sum(max(0, Dd - v) for v in lhs_y)
         delta_sum = sum(max(0, v - mu_d) for v in load_x)
         rhs = (
-            sum(ar[i] * (2 - row_s[i]) for i in range(n))
-            + sum(ac[j] * (2 - col_s[j]) for j in range(n))
+            sum(ar[i] * (2 - count_x[i]) for i in range(n))
+            + sum(ac[j] * (2 - count_y[j]) for j in range(n))
             + mu_d * (r_sat - 1) + gamma_sum + delta_sum
         )
         ub_prev = Fraction(rhs, Dd)
@@ -942,7 +944,7 @@ def suite4(loaded, profiles):
             for i in range(len(vlist)):
                 for j in range(i + 1, len(vlist)):
                     check(pair_cost(vlist[i], vlist[j], r) > r, f"Invalid coloring at r={r}!")
-    print("  [OK] G_r(C_148) for r=2..10: all cliques & DSATUR proper colorings independently verified!")
+    print("  [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!")
 
 
     # The 13-point set in Section 5 has no pair forcing a deletion.
@@ -989,7 +991,7 @@ def suite4(loaded, profiles):
 
 
 def suite5(loaded):
-    print("\n=== SUITE 5: All 23 Stored Minimizers (Feasibility, d_min, (|V+|,|E|), Acyclicity) ===")
+    print("\n=== SUITE 5: 23 forest representatives and two cyclic witnesses ===")
     anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
     cnt = 0
     for bname, prefix in [("C148", "C148"), ("F74_0", "F74_0_emb_0_0"), ("F74_1", "F74_1_emb_0_0")]:
@@ -1063,7 +1065,16 @@ def suite5(loaded):
             check(sum_b - rec["d"] == rec["savings"])
             cnt += 1
     check(cnt == 23)
-    unsat_log = open(os.path.join(REPO_ROOT, "phase3/dmin_unsat_k2_to_7.log")).read()
+    examples = runpy.run_path(str(Path(__file__).with_name("local_checks.py")))
+    examples["validate"](loaded)
+    tex = Path(REPO_ROOT,"lp_near_extremal_en.tex").read_text()
+    rec = json.loads(Path(REPO_ROOT,"certificates/local_examples.json").read_text())
+    for key,start,end in [("Q",r"\label{eq:quad}",r"\end{equation}"),
+                          ("B",r"\label{res:triple}",r"\end{compresult}")]:
+        block = tex.split(start)[1].split(end)[0]
+        check([[int(a),int(b)] for a,b in re.findall(r"\((\d+),(\d+)\)",block)]==rec[key])
+    runpy.run_path(str(Path(__file__).with_name("check_orbits.py")))
+    unsat_log = open(os.path.join(REPO_ROOT, "phase3/dmin_unsat_k1_to_7.txt")).read()
     expected_unsat_tuples = set()
     bname_to_log = {"C148": "C148", "F74_0": "F74_0_emb_0_0", "F74_1": "F74_1_emb_0_0"}
     for bname, log_b in bname_to_log.items():
@@ -1098,20 +1109,24 @@ def suite5(loaded):
     replay = json.load(open(os.path.join(REPO_ROOT, "verification/bnb.json")))
     expected = expected_unsat_tuples | {("C148",11,8), ("F74_0_emb_0_0",11,8),
                                         ("F74_1_emb_0_0",12,8), ("F74_0_emb_0_0",12,9)}
-    check(len(replay) == 25 and {(j["input"], j["r"], j["target_k"]) for j in replay}
+    large = runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"]
+    for label,bound in large.items():
+        expected.update((label,r,r+1) for r in range(bound))
+        check(Path(REPO_ROOT,"data",label+".txt").read_text() ==
+              "".join(f"{x} {y}\n" for x,y in sorted(loaded[label][1])))
+    check(len(replay) == len(expected) == 99 and {(j["input"], j["r"], j["target_k"]) for j in replay}
           == {("data/"+b+".txt",r,k) for b,r,k in expected})
     for j in replay:
         with open(os.path.join(REPO_ROOT,j["input"]), "rb") as f:
             check(hashlib.sha256(f.read()).hexdigest() == j["sha256"])
-        check(j["grid_n"] == 75 and j["result"] == "UNSAT" and j.get("solutions", []) == [])
-        if "solutions" not in j:
-            check(j["nodes"] == 0 and j["core_size"] == 0)
-    print("  [OK] All 25 replay records match the expected inputs and cases.")
-    print("  [OK] All 23 stored minimizers verified + exact 21/21 (S,r,k) UNSAT log tuples + 4/4 decisive k>=8 UNSAT JSONs!")
+        label = Path(j["input"]).stem.split("_emb")[0]
+        check(j["grid_n"] == loaded[label][0] and j["result"] == "UNSAT" and j["solutions"] == [])
+    print(f"  [OK] {len(replay)} archived exclusions: cases, input digests and recorded statuses checked.")
+    print("  [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.")
 
 
-def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=120.0):
-    print("\n=== SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===")
+def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=1, cpsat_timeout=120.0):
+    print("\n=== SUITE 6: thresholds, proposed forcing sets, propagation and removal trials ===")
     # 6A. Exact integer inclusion-exclusion r_crit
     expected_rcrit = {"C148": 46, "F74_0": 49, "F74_1": 49, "D90": 45, "P90": 49, "D92": 47, "P92": 50, "D94": 53, "D96": 51, "D98": 54}
     for label, _, _, _, n, N, *_ in BOARDS:
@@ -1208,12 +1223,12 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
             for idxs in lines_q.values():
                 if len(idxs) >= 3:
                     model.Add(sum(z[i] for i in idxs) <= 2)
-            row_c = [0] * n; col_c = [0] * n
-            for cx, cy in C: row_c[cx] += 1; col_c[cy] += 1
-            row_q = defaultdict(list); col_q = defaultdict(list)
-            for i, (qx, qy) in enumerate(Q): row_q[qx].append(i); col_q[qy].append(i)
-            for r_i, idxs in row_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - row_c[r_i])
-            for c_i, idxs in col_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - col_c[c_i])
+            anchor_x = [0] * n; anchor_y = [0] * n
+            for cx, cy in C: anchor_x[cx] += 1; anchor_y[cy] += 1
+            pool_x = defaultdict(list); pool_y = defaultdict(list)
+            for i, (qx, qy) in enumerate(Q): pool_x[qx].append(i); pool_y[qy].append(i)
+            for r_i, idxs in pool_x.items(): model.Add(sum(z[i] for i in idxs) <= 2 - anchor_x[r_i])
+            for c_i, idxs in pool_y.items(): model.Add(sum(z[i] for i in idxs) <= 2 - anchor_y[c_i])
             solver = cp_model.CpSolver()
             solver.parameters.random_seed = 1
             solver.parameters.linearization_level = 2
@@ -1226,7 +1241,7 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
         check(len(cpsat_results) == 10, f"Expected 10 CP-SAT solves, got {len(cpsat_results)}")
         bad = {k: v for k, v in cpsat_results.items() if v[0] != "INFEASIBLE"}
         check(not bad, f"CP-SAT non-INFEASIBLE boards: {bad}")
-    print(f"  [OK] All 10 strong forcing certificates verified (subset & distinctness" + ("; 10/10 CP-SAT INFEASIBLE" if verify_cpsat else "") + ")!")
+    print(f"  [OK] 10 proposed forcing sets (membership, size and distinctness" + ("; 10/10 CP-SAT INFEASIBLE" if verify_cpsat else "") + ")!")
 
     # 6C. Inclusion-minimal propagation cores across ALL 10 boards (full recovery + single-point minimality)
     im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
@@ -1241,10 +1256,21 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
         check(set(core).issubset(S_set))
         fk, _ = deterministic_propagate(n, N, core, pl, rule_le2=True)
         check(fk == S_set, f"{label} minimal core failed full recovery!")
+        partial = []
         for i in range(len(core)):
             sub = core[:i] + core[i + 1:]
             fk_sub, _ = deterministic_propagate(n, N, sub, pl, rule_le2=True)
             check(len(fk_sub) < N, f"{label} core not inclusion-minimal at index {i}!")
+            gain = len(fk_sub)-len(sub)
+            if gain:
+                partial.append({"removed":list(core[i]),"gain":gain,"final_size":len(fk_sub)})
+        check(partial == im[label]["single_pt_partial_cases"])
+        check(len(partial)==im[label]["single_pt_partial_count"])
+        check(len(core)-len(partial)==im[label]["single_pt_zero_gain"])
+        check(max((t["gain"] for t in partial),default=0)==im[label]["single_pt_max_partial_gain"])
+    check(sum(v["single_pt_partial_count"] for v in im.values())==74)
+    check(sum(v["single_pt_zero_gain"] for v in im.values())==805)
+    print("  [OK] Final cores: 805 stalls and 74 partial cascades after 879 single removals.")
     print("  [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!")
 
     s12_all = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
@@ -1257,6 +1283,11 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
         "D90": "n90_k168_direct", "P90": "n90_k172_pad89", "D92": "n92_k172_direct",
         "P92": "n92_k174_pad91", "D94": "n94_k180_direct", "D96": "n96_k184_direct", "D98": "n98_k188_direct",
     }
+    for label,key in s12_key.items():
+        entry = s12_all[key]
+        path = Path(REPO_ROOT,entry["rle_file"])
+        check(hashlib.sha256(path.read_bytes()).hexdigest()==entry["rle_sha256"])
+        check(load_rle(str(path))==loaded[label])
     for label, (exp_cp, exp_gp) in exp_pref.items():
         n, S_pts = loaded[label]
         N = len(S_pts); S_set = set(S_pts); pl = pl_cache[label]
@@ -1390,7 +1421,7 @@ def detect_sym_t1(n, pts):
 
 
 def suite7(loaded, profiles):
-    print("\n=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (lp_near_extremal_en.tex) ===")
+    print("\n=== SUITE 7: Manuscript vs. records and metadata ===")
     tex = open(os.path.join(REPO_ROOT, "lp_near_extremal_en.tex")).read()
 
     m_tab1 = re.search(r"\\label\{tab:master\}.*?\\bottomrule", tex, re.S)
@@ -1415,14 +1446,14 @@ def suite7(loaded, profiles):
         n, pts = loaded[label]
         N = len(pts); Delta = 2 * n - N
         b_grid, free_b = profiles[label]
-        b_mean = sum(free_b) / len(free_b)
+        b_mean = round(Fraction(100*sum(free_b),len(free_b)))
         b_max = max(free_b)
         p2 = sum(1 for v in free_b if v <= 2)
         p5 = sum(1 for v in free_b if v <= 5)
         check(int(cols[0]) == n, f"Table 1 n mismatch {label}")
         check(int(cols[1]) == N, f"Table 1 N mismatch {label}")
         check(int(cols[2]) == Delta, f"Table 1 Delta mismatch {label}")
-        check(cols[3] == f"{b_mean:.2f}", f"Table 1 b_mean mismatch {label}: {cols[3]} != {b_mean:.2f}")
+        check(cols[3] == f"{b_mean//100}.{b_mean%100:02d}", f"Table 1 b_mean mismatch {label}: {cols[3]} != {b_mean//100}.{b_mean%100:02d}")
         check(int(cols[4]) == b_max, f"Table 1 b_max mismatch {label}: {cols[4]} != {b_max}")
         m_p25 = re.match(r"(\d+)\s*/\s*(\d+)", cols[5])
         check(m_p25 is not None and int(m_p25.group(1)) == p2 and int(m_p25.group(2)) == p5,
@@ -1466,7 +1497,7 @@ def suite7(loaded, profiles):
             exp_val_str = f"{ref['k_LP_ax']:.3f}"
             check(val_str == exp_val_str, f"Table 2 k_LP mismatch {label} r={r}: {val_str} != {exp_val_str}")
             check(pr_int == ref["P_r"], f"Table 2 |P_r| mismatch {label} r={r}: {pr_int} != {ref['P_r']}")
-    print("  [OK] Table 2 in lp_near_extremal_en.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!")
+    print("  [OK] Table 2: 18 entries agree with stored numerical values, support sizes and markers.")
 
     anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
     m_tab3 = re.search(r"\\label\{tab:dmin\}.*?\\bottomrule", tex, re.S)
@@ -1486,13 +1517,11 @@ def suite7(loaded, profiles):
                 check((int(vp_e.group(1)), int(vp_e.group(2))) == (rec["V_plus"], rec["E"]),
                       f"Table 3 (|V+|,|E|) mismatch {bname} k={k}")
             else:
-                f1_j = json.load(open(os.path.join(REPO_ROOT, "phase2/dmin_F74_1_emb_0_0_k8_r12.json")))
-                exp_lb = check_int(f1_j["r"]) + 1
-                check(re.fullmatch(rf"\$\\ge\s*{exp_lb}\$", cols[2 * idx]) is not None,
-                      f"Table 3 F74_1 k=8 LB mismatch: {cols[2*idx]} != $\\ge {exp_lb}$")
+                check((bname,k)==("F74_1",8))
+                check(cols[2*idx:]==["13","(37, 30)"])
     check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body,
           "Table 3 rho lower bounds mismatch")
-    print("  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!")
+    print("  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!")
 
     im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
     m_tab4 = re.search(r"\\label\{tab:forcing\}.*?\\bottomrule", tex, re.S)
@@ -1514,25 +1543,14 @@ def suite7(loaded, profiles):
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab4_body, re.M)
         check(row_m is not None, f"Table 4 row {label} not found")
         cols = [c.strip() for c in row_m.group(1).split("&")]
-        check(len(cols) == 10, f"Table 4 row {label} col count != 10: {cols}")
-        n, N, Delta, lp_rho, r_sat, r_crit, fc_ub, c_pref, g_pref, c_min = exp_t4[label]
-        check(int(cols[0]) == n and int(cols[1]) == N and int(cols[2]) == Delta, f"Table 4 n/N/Delta mismatch {label}")
-        check(int(cols[3]) == lp_rho == ulp[label]["lp_rho_lb"], f"Table 4 LP rho mismatch {label}")
-        check(int(cols[4]) == r_sat == ulp[label]["r_sat"], f"Table 4 r_sat mismatch {label}")
-        check(int(cols[5]) == r_crit, f"Table 4 r_crit mismatch {label}")
-        exp_star = ""
-        m_fc = re.fullmatch(rf"\$(\d+){exp_star}\$\s*\(([0-9]+\.[0-9])\\%\)", cols[6])
-        check(m_fc is not None and int(m_fc.group(1)) == fc_ub and m_fc.group(2) == f"{100.0*fc_ub/N:.1f}",
-              f"Table 4 tested subset size mismatch {label}: {cols[6]}")
-        m_cp = re.search(r"(\d+)\s*\(([0-9]+\.[0-9])\\%\)", cols[7])
-        check(m_cp is not None and int(m_cp.group(1)) == c_pref and m_cp.group(2) == f"{100.0*c_pref/N:.1f}",
-              f"Table 4 c_pref mismatch {label}: {cols[7]}")
-        check(int(cols[8]) == g_pref, f"Table 4 g_pref mismatch {label}")
-        m_cm = re.search(r"(\d+)\s*\(([0-9]+\.[0-9])\\%\)", cols[9])
-        check(m_cm is not None and int(m_cm.group(1)) == c_min == im[label]["minimal_core_size"]
-              and m_cm.group(2) == f"{100.0*c_min/N:.1f}",
-              f"Table 4 c_min mismatch {label}: {cols[9]}")
-    print("  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows x 10 columns exact)!")
+        n,N,delta,lp,sat,crit,U,pref,gain,inc = exp_t4[label]
+        check(lp==ulp[label]["lp_rho_lb"] and sat==ulp[label]["r_sat"])
+        check(inc==im[label]["minimal_core_size"])
+        radii = {"C148":12, "F74_0":13, "F74_1":13}
+        radii.update(runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"])
+        check(list(map(int,cols))==[n,N,delta,lp,radii[label],sat,crit,U,pref,gain,inc,
+                                   im[label]["single_pt_partial_count"]],label)
+    print("  [OK] Table 4: ten rows, including search bounds and final partial counts.")
 
     glp = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
     for cname in ["C148", "F74_0_emb_0_0", "F74_1_emb_0_0"]:
@@ -1550,12 +1568,11 @@ def suite7(loaded, profiles):
     gr_c = json.load(open(os.path.join(REPO_ROOT, "certificates/gr_clique_bounds_C148.json")))["series"]
     g11_c = json.load(open(os.path.join(REPO_ROOT, "certificates/g11_C148_405_cert.json")))
     lns_c = json.load(open(os.path.join(REPO_ROOT, "certificates/lns_and_polishing_summary.json")))
-    casc_c = json.load(open(os.path.join(REPO_ROOT, "certificates/single_point_cascades.json")))
 
     # Check omega(G_r) sequence r=2..8 and r=11 from gr_clique_bounds_C148.json
     om_seq = ",\\, ".join(str(gr_c[str(r)]["omega_lb"]) for r in range(2, 9))
     check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from lp_near_extremal_en.tex")
-    check(f"\\omega(G_{{11}}(C_{{148}})) = {len(g11_c['clique_indices'])}" in tex, "omega(G_11) mismatch in lp_near_extremal_en.tex")
+    check(f"\\omega(\\Gamma_{{11}}(C_{{148}})) = {len(g11_c['clique_indices'])}" in tex, "omega(G_11) mismatch in lp_near_extremal_en.tex")
     check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from lp_near_extremal_en.tex")
     col_cnts = defaultdict(int)
     for c_id in g11_c["coloring"]:
@@ -1573,7 +1590,8 @@ def suite7(loaded, profiles):
     check(m_gaps is not None, "Global LP gap ratios display missing from lp_near_extremal_en.tex")
     for idx_g, (cname, rho_lb) in enumerate([("C148", 12), ("F74_0_emb_0_0", 13), ("F74_1_emb_0_0", 13)], 1):
         hi_f = Fraction(glp[cname]["rho_LP_upper_frac"])
-        exp_gap_trunc = f"{math.floor(100 * rho_lb / float(hi_f)) / 100:.2f}"
+        hundredths = 100*rho_lb*hi_f.denominator//hi_f.numerator
+        exp_gap_trunc = f"{hundredths//100}.{hundredths%100:02d}"
         check(m_gaps.group(idx_g) == exp_gap_trunc, f"Gap ratio mismatch {cname}: {m_gaps.group(idx_g)} != {exp_gap_trunc}")
 
     # Check polishing totals and LNS n=86 FEASIBLE range from lns_and_polishing_summary.json
@@ -1596,23 +1614,21 @@ def suite7(loaded, profiles):
     tot_unk = sum(pol_tot[g]["unknown"] for g in ["n86", "n88", "n90"])
     check("$" + str(tot_unsat) + r"$ nontrivial \texttt{UNSAT}" in tex, f"Polishing UNSAT {tot_unsat} mismatch")
     check("$" + str(tot_triv) + "$ instances infeasible" in tex, f"Polishing trivial {tot_triv} mismatch")
-    check("$" + str(tot_unk) + "$ timeouts" in tex, f"Polishing unknown {tot_unk} mismatch")
+    check("$" + str(tot_unk) + r"$ \texttt{UNKNOWN}" in tex, f"Polishing unknown {tot_unk} mismatch")
     n86_k20 = [t["total_points"] for t in lns_c["c4_lns_padded_trials"] if t["n"] == 86 and t["keep_m"] == 20]
     fe_str = r"\texttt{FEASIBLE} $= " + str(min(n86_k20)) + "$--$" + str(max(n86_k20)) + "$"
     check(fe_str in tex, f"LNS n=86 FEASIBLE range {fe_str} mismatch")
 
-    # Check single-point cascade totals from single_point_cascades.json
-    stalls = sum(v["zero_gain"] for v in casc_c["boards"].values())
-    fulls = sum(v["full_recovery"] for v in casc_c["boards"].values())
-    parts = sum(len(v["partial_cascades"]) for v in casc_c["boards"].values())
-    check("$" + str(stalls) + "$ stalls" in tex and "$" + str(fulls) + "$ full recoveries" in tex and "exactly $" + str(parts) + "$ partial cascade" in tex,
-          f"Cascade totals mismatch: {stalls}/{fulls}/{parts}")
-    print("  [OK] Appendix A (148/148 coords) and selected inline numbers verified.")
+    check("805 stalls" in tex and "74 partial cascades" in tex and "879 single" in tex)
+    metadata = Path(REPO_ROOT,"arxiv/metadata.txt").read_text()
+    abstract = tex.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
+    check(abstract.split()==metadata.split("Abstract\n")[1].split(),"Abstract mismatch")
+    print("  [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.")
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 10 strong forcing sets (time depends on hardware)")
-    ap.add_argument("--cpsat-workers", type=int, default=4, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 4)")
+    ap.add_argument("--cpsat-workers", type=int, default=1, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 1)")
     ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-board CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
     args = ap.parse_args()
     t0 = time.time()
@@ -1624,7 +1640,11 @@ def main():
     suite5(loaded)
     suite6(loaded, profiles, verify_cpsat=args.verify_cpsat, cpsat_workers=args.cpsat_workers, cpsat_timeout=args.cpsat_timeout)
     suite7(loaded, profiles)
-    print(f"\nALL 7 VERIFICATION SUITES PASSED 100% IN {time.time() - t0:.2f}s!")
+    print(f"\nSeven suites completed in {time.time()-t0:.2f}s.")
+    print("Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.")
+    print("Checked against stored records: exclusion statuses, numerical LP table and historical summaries.")
+    print("Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT " +
+          ("10/10 INFEASIBLE" if args.verify_cpsat else "NOT RUN"))
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@
 
 === SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===
   [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!
-  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 fully Tier I certified)!
+  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 from rational inequalities)!
   [OK] C148 : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=7.799353 < 8)
   [OK] F74_0: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.236942 < 7)
   [OK] F74_1: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.088865 < 7)
@@ -37,26 +37,36 @@
   [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|=1,002,915 exact, clique==P_5 (405), proper 405-coloring across all 662,600 same-color pairs!
   [OK] r=5: no clique meets all 8 colors, omega=7
   [OK] r=8: no clique meets all 77 colors, omega=76
-  [OK] G_r(C_148) for r=2..10: all cliques & DSATUR proper colorings independently verified!
+  [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!
   [OK] All 286 triples in B are separately insertable within nine deletions.
   [OK] G4: 26 minimizers at cost six, six with a triangle.
 
-=== SUITE 5: All 23 Stored Minimizers (Feasibility, d_min, (|V+|,|E|), Acyclicity) ===
-  [OK] All 25 replay records match the expected inputs and cases.
-  [OK] All 23 stored minimizers verified + exact 21/21 (S,r,k) UNSAT log tuples + 4/4 decisive k>=8 UNSAT JSONs!
+=== SUITE 5: 23 forest representatives and two cyclic witnesses ===
+  C148: k=7, d=11, forced=0, edges=23, cover=11, cycle length=5
+  F74_1: k=8, d=13, forced=2, edges=30, cover=11, cycle length=4
+  B: passing counts [286, 577, 60, 0, 0], joint cost 30
+  Q: passing counts [286, 715, 935, 217, 2], joint cost 23
+T: all 4960 triples cost at most 11
+54 retained sets and candidate counts, 28 valid incumbents. No optimality replay.
+  [OK] 99 archived exclusions: cases, input digests and recorded statuses checked.
+  [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.
 
-=== SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===
+=== SUITE 6: thresholds, proposed forcing sets, propagation and removal trials ===
   [OK] All 10 exact integer inclusion-exclusion r_crit values verified!
-  [OK] All 10 strong forcing certificates verified (subset & distinctness)!
+  [OK] 10 proposed forcing sets (membership, size and distinctness)!
+  [OK] Final cores: 805 stalls and 74 partial cascades after 879 single removals.
   [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!
   [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!
   [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!
 
-=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (lp_near_extremal_en.tex) ===
+=== SUITE 7: Manuscript vs. records and metadata ===
   [OK] Table 1 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
-  [OK] Table 2 in lp_near_extremal_en.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!
-  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!
-  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows x 10 columns exact)!
-  [OK] Appendix A (148/148 coords) and selected inline numbers verified.
+  [OK] Table 2: 18 entries agree with stored numerical values, support sizes and markers.
+  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!
+  [OK] Table 4: ten rows, including search bounds and final partial counts.
+  [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.
 
-ALL 7 VERIFICATION SUITES PASSED 100% IN 151.21s!
+Seven suites completed in 279.57s.
+Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.
+Checked against stored records: exclusion statuses, numerical LP table and historical summaries.
+Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT NOT RUN

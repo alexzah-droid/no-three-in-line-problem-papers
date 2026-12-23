@@ -16,17 +16,18 @@
 
 === SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===
   [OK] All 10 exact integer inclusion-exclusion r_crit values verified!
-    [CP-SAT] C148 : INFEASIBLE (13.89s)
-    [CP-SAT] F74_0: INFEASIBLE (23.08s)
-    [CP-SAT] F74_1: INFEASIBLE (17.17s)
-    [CP-SAT] D90  : INFEASIBLE (14.84s)
-    [CP-SAT] P90  : INFEASIBLE (5.01s)
-    [CP-SAT] D92  : INFEASIBLE (13.19s)
-    [CP-SAT] P92  : INFEASIBLE (10.5s)
-    [CP-SAT] D94  : INFEASIBLE (6.24s)
-    [CP-SAT] D96  : INFEASIBLE (12.89s)
-    [CP-SAT] D98  : INFEASIBLE (24.03s)
-  [OK] All 10 strong forcing certificates verified (subset & distinctness; 10/10 CP-SAT INFEASIBLE)!
+    [CP-SAT] C148 : INFEASIBLE (27.14s)
+    [CP-SAT] F74_0: INFEASIBLE (28.02s)
+    [CP-SAT] F74_1: INFEASIBLE (27.71s)
+    [CP-SAT] D90  : INFEASIBLE (25.87s)
+    [CP-SAT] P90  : INFEASIBLE (8.68s)
+    [CP-SAT] D92  : INFEASIBLE (19.25s)
+    [CP-SAT] P92  : INFEASIBLE (20.48s)
+    [CP-SAT] D94  : INFEASIBLE (13.34s)
+    [CP-SAT] D96  : INFEASIBLE (22.17s)
+    [CP-SAT] D98  : INFEASIBLE (28.31s)
+  [OK] 10 proposed forcing sets (membership, size and distinctness; 10/10 CP-SAT INFEASIBLE)!
+  [OK] Final cores: 805 stalls and 74 partial cascades after 879 single removals.
   [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!
   [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!
   [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!

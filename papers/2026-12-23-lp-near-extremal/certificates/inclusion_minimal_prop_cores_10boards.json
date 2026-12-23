@@ -1,10 +1,10 @@
 {
   "description": "Inclusion-minimal deterministic propagation cores (Definition 7.1) across all 10 benchmark boards, obtained deterministically by starting from the shortest greedy prefix C_pref and deleting points in ascending lexicographic (x, y) order whenever Phi(C \\ {p}) == S.",
   "procedure": {
-    "generator": "paper/generate_aux_certificates.py",
+    "reconstruction": "code/verify_all.py, suite6",
     "starting_set": "C_pref (shortest recovering prefix of exact integer-scaled greedy dropping order with lexicographic (x,y) tie-break)",
     "deletion_order": "ascending lexicographic (x, y) coordinate order",
-    "closure": "Definition 7.1 exact propagation closure Phi(C) (Rule (i) collinearity exclusion, Rule (ii) row/column deficit saturation D_row==Delta or D_col==Delta, total-count rule)"
+    "closure": "Exclude collinear cells, then apply (i) total count and (ii) row/column deficit saturation with at most two sites, until fixed."
   },
   "boards": {
     "C148": {
