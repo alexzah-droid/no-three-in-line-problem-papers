@@ -1,0 +1,18 @@
+{
+  "r": 12,
+  "target_k": 9,
+  "result": "UNSAT",
+  "Pr_size": 5122,
+  "compat_edges": 1986547,
+  "total_pairs": 13114881,
+  "core_size": 4841,
+  "max_fwd_deg": 956,
+  "nodes": 33340069,
+  "prune_collinear": 4276552,
+  "prune_F": 0,
+  "prune_mvc": 1830041265,
+  "prune_cand_size": 33340066,
+  "prune_color": 11,
+  "elapsed_sec": 497.455,
+  "solutions": []
+}

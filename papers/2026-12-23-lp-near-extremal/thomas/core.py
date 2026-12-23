@@ -1,11 +1,11 @@
-"""Reconstruct T148 thresholds and propagation cores. All coordinates start at 0."""
+"""Reconstruct T148 propagation cores and optionally check two forcing sets."""
 import argparse
 import hashlib
 import json
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations, product
-from math import comb, gcd, lcm
+from math import comb, gcd, isfinite, lcm
 from pathlib import Path
 
 
@@ -14,7 +14,9 @@ def check(ok, msg):
         raise ValueError(msg)
 
 
+HERE = Path(__file__).resolve().parent
 n, N = 75, 148
+REMOVED = {(55, 46), (74, 43)}
 grid = set(product(range(n), repeat=2))
 digest = '09ecc04d526c9fb3c6d6d0cf48f15de28dccdff6a54d08f9031c8cee965827b5'
 
@@ -77,12 +79,16 @@ def replay(pts, source):
         for p in line:
             pairs[p].append((a, b))
 
-    def close(seed):
+    def candidates(seed):
+        available = grid-seed
+        for p, q in combinations(seed, 2):
+            available.difference_update(lines[p][q])
+        return available
+
+    def close(seed, added=None):
         # The two rules use the same available cells in each round.
         known = set(seed)
-        available = grid-known
-        for p, q in combinations(known, 2):
-            available.difference_update(lines[p][q])
+        available = candidates(known)
         rounds = []
         while len(known) < N:
             forced = set(available) if len(known)+len(available) == N else set()
@@ -93,6 +99,8 @@ def replay(pts, source):
             if not forced:
                 break
             check(forced <= old, "incorrect forcing")
+            if added is not None:
+                added.update(forced)
             rounds.append(len(forced))
             available.difference_update(forced)
             for p in forced:
@@ -131,13 +139,26 @@ def replay(pts, source):
     j = source['start']
     check(type(j) is int and 0 <= j < N, "cyclic start")
     cyclic = certify(prune(pts[j:]+pts[:j]))
-    best = [tuple(p) for p in source['best']['points']]
-    check(len(best) == len(set(best)) and set(best) <= old, "bad seed")
+    raw = source['best']['points']
+    best = set(map(tuple, raw))
+    check(len(raw) == len(best) == 62 and REMOVED <= best < old, "bad seed")
+    # The 60-point set is specified by two deletions from the 62-point
+    # propagation core. Its uniqueness needs a separate solver replay.
+    small = best-REMOVED
+    added = set()
+    size, rounds = close(small, added)
+    pool = candidates(small)
+    check(size == 62 and rounds == [2] and added == {(24, 69), (50, 5)}, "short closure")
+    check(len(candidates(best)) == 801 and len(pool) == 875 and len(pool-old) == 787,
+          "completion pool")
+    forcing = dict(size=len(small), removed=[list(p) for p in sorted(REMOVED)],
+                   candidates=len(pool), outside=len(pool-old), closure_size=size,
+                   additions=[list(p) for p in sorted(added)], expected_status="INFEASIBLE")
     return dict(sha256=digest, **threshold(pairs), c_pref=hi, g_pref=before-lo,
-                prefix=prefix, start=j, cyclic=cyclic, best=certify(set(best)))
+                prefix=prefix, start=j, cyclic=cyclic, best=certify(best), forcing=forcing)
 
 
-def cp_sat(pts, seed):
+def cp_sat(pts, seed, workers=1, timeout=120.0):
     from ortools.sat.python import cp_model
     # Alternative-completion model. Rebuild the eligible cells by checking
     # directions to all seed points, independently of the secant routine.
@@ -149,6 +170,7 @@ def cp_sat(pts, seed):
         return x//g, y//g
 
     old, core = set(pts), set(map(tuple, seed))
+    check(len(core) == len(seed) and core < old, "invalid fixed subset")
     candidates = sorted(p for p in grid-core
                         if len({direction(p, q) for q in core}) == len(core))
     model = cp_model.CpModel()
@@ -180,24 +202,31 @@ def cp_sat(pts, seed):
             if len(ray) >= 2:
                 model.add(sum(ray) + z[p] <= 2)
     solver = cp_model.CpSolver()
-    solver.parameters.num_search_workers = 1
+    solver.parameters.num_search_workers = workers
     solver.parameters.random_seed = 1
     solver.parameters.linearization_level = 2
-    solver.parameters.max_time_in_seconds = 120
+    solver.parameters.max_time_in_seconds = timeout
     status = solver.solve(model)
     print("CP-SAT", len(core), len(candidates), solver.status_name(status))
     check(status == cp_model.INFEASIBLE, "uniqueness not confirmed")
+    return len(candidates)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', type=Path, default=Path('T148.txt'))
+    parser.add_argument('--input', type=Path, default=HERE/'T148.txt')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--check', type=Path)
     modes.add_argument('--search-log', type=Path)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--cp-sat', action='store_true')
+    parser.add_argument('--cp-sat', '--verify-cpsat', action='store_true',
+                        help='replay the 62- and 60-point alternative-completion tests')
+    parser.add_argument('--cpsat-workers', type=int, default=1)
+    parser.add_argument('--cpsat-timeout', type=float, default=120.0,
+                        help='time limit in seconds for each solve')
     args = parser.parse_args()
+    if args.cpsat_workers < 1 or not (isfinite(args.cpsat_timeout) and args.cpsat_timeout > 0):
+        parser.error('expected a positive worker count and positive finite timeout')
     pts = [tuple(map(int, row.split())) for row in args.input.read_text().splitlines()]
     payload = json.dumps(pts, separators=(',', ':')).encode()
     check(hashlib.sha256(payload).hexdigest() == digest, "wrong T148 coordinates")
@@ -208,23 +237,30 @@ def main():
         check(best[0] == 'best' and len(best) == int(best[2])+3, "bad search log")
         source = dict(start=int(cyclic[1]), best=dict(points=[pts[int(i)] for i in best[3:]]))
     else:
-        source = json.loads((args.check or Path('core.json')).read_text())
+        source = json.loads((args.check or HERE/'core.json').read_text())
     result = replay(pts, source)
     if args.search_log:
         check(result['cyclic']['points'] == [list(pts[int(i)]) for i in cyclic[3:]],
               "cyclic search mismatch")
     else:
         check(result == source, "certificate mismatch")
-    if args.output:
-        with args.output.open('x') as out:
-            json.dump(result, out, sort_keys=True, separators=(',', ':'))
-            out.write('\n')
     print("rcrit, c_pref, g_pref", result['rcrit'], result['c_pref'], result['g_pref'])
     for name in ('prefix', 'cyclic', 'best'):
         row = result[name]
         print(name, row['size'], row['partial'], row['max_gain'], row['round_sizes'])
+    small = result['forcing']
+    print('T148 seed', small['size'], 'closure', small['closure_size'], 'added', small['additions'])
     if args.cp_sat:
-        cp_sat(pts, result['best']['points'])
+        best = set(map(tuple, result['best']['points']))
+        for seed, count in [(best, 801), (best-REMOVED, small['candidates'])]:
+            checked = cp_sat(pts, sorted(seed), args.cpsat_workers, args.cpsat_timeout)
+            check(checked == count, "candidate count mismatch")
+    else:
+        print('T148 uniqueness solver not run. The 60-point bound requires --cp-sat.')
+    if args.output:
+        with args.output.open('x') as out:
+            json.dump(result, out, sort_keys=True, separators=(',', ':'))
+            out.write('\n')
 
 
 if __name__ == '__main__':

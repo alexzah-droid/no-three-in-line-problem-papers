@@ -1,4 +1,4 @@
-"""Recompute all exclusion tests from the paper. No saved status drives the search."""
+"""Replay the ten-board exclusions. For the other nine tests see thomas/replay.py."""
 import argparse
 import concurrent.futures
 import hashlib
@@ -12,7 +12,7 @@ import runpy
 ROOT = Path(__file__).resolve().parents[1]
 # Successive entries are the budgets for k=1,2,... in the deletion-cost table,
 # followed by the additional exclusions needed for the radius bounds.
-BUDGETS = {"C148": [1,3,4,6,7,8,10,11],
+BUDGETS = {"C148": [1,3,4,6,7,8,10,11,12],
            "F74_0_emb_0_0": [1,3,5,6,8,9,10,11,12],
            "F74_1_emb_0_0": [1,3,5,6,8,9,11,12]}
 

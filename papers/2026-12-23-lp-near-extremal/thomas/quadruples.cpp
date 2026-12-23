@@ -11,7 +11,7 @@
 #include <vector>
 using namespace std;
 using Quad=array<int,4>;
-constexpr int G=5625, cap=13;
+constexpr int G=5625, cap=14;
 constexpr unsigned bits=24;
 uint64_t table[1u<<bits], counts[cap+1];
 int order_by_rank[G], rank_of[G], freq[G];
@@ -55,7 +55,11 @@ void extend_family(const vector<int>& options) {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
+    // Default input contains rotation representatives for T148.
+    // C148 is asymmetric. Its input already lists each feasible four-set.
+    if(argc>2 || (argc==2 && string(argv[1])!="--asymmetric"))return 2;
+    int rotations = argc==1 ? 4 : 1;
     string row;
     vector<Quad> quads;
     while (getline(cin,row) && row!="done") {
@@ -64,7 +68,7 @@ int main() {
         Quad q; int more;
         for (int& v:q) if (!(stream>>v) || v<0 || v>=G) return 2;
         if (stream>>more) continue;
-        for (int r=0;r<4;++r) {
+        for (int r=0;r<rotations;++r) {
             sort(q.begin(),q.end());
             assert(adjacent_find(q.begin(),q.end())==q.end());
             quads.push_back(q);
@@ -95,7 +99,8 @@ int main() {
         extend_family(options);
     }
     assert(counts[4]==quads.size());
-    for (int k=4;k<=cap;++k) cout<<k<<" "<<counts[k]<<"\n";
+    assert(!counts[cap]);
+    for (int k=4;k<=(rotations==4?13:cap);++k) cout<<k<<" "<<counts[k]<<"\n";
     cout<<"example";
     for (int p:witness) cout<<" "<<order_by_rank[p];
     cout<<endl;

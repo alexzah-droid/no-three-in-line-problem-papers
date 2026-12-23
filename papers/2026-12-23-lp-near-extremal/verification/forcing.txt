@@ -11,21 +11,21 @@
   [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
   [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
   [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
-  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact symmetry groups verified for the original ten boards (Table 1)!
   [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
 
 === SUITE 6: thresholds, proposed forcing sets, propagation and removal trials ===
   [OK] All 10 exact integer inclusion-exclusion r_crit values verified!
-    [CP-SAT] C148 : INFEASIBLE (11.47s)
-    [CP-SAT] F74_0: INFEASIBLE (13.59s)
-    [CP-SAT] F74_1: INFEASIBLE (12.76s)
-    [CP-SAT] D90  : INFEASIBLE (17.5s)
-    [CP-SAT] P90  : INFEASIBLE (4.49s)
-    [CP-SAT] D92  : INFEASIBLE (13.71s)
-    [CP-SAT] P92  : INFEASIBLE (9.38s)
-    [CP-SAT] D94  : INFEASIBLE (6.23s)
-    [CP-SAT] D96  : INFEASIBLE (13.93s)
-    [CP-SAT] D98  : INFEASIBLE (21.29s)
+    [CP-SAT] C148 : INFEASIBLE (9.45s)
+    [CP-SAT] F74_0: INFEASIBLE (12.13s)
+    [CP-SAT] F74_1: INFEASIBLE (10.47s)
+    [CP-SAT] D90  : INFEASIBLE (11.39s)
+    [CP-SAT] P90  : INFEASIBLE (4.26s)
+    [CP-SAT] D92  : INFEASIBLE (10.4s)
+    [CP-SAT] P92  : INFEASIBLE (9.31s)
+    [CP-SAT] D94  : INFEASIBLE (5.4s)
+    [CP-SAT] D96  : INFEASIBLE (8.99s)
+    [CP-SAT] D98  : INFEASIBLE (14.93s)
   [OK] 10 proposed forcing sets (membership, size and distinctness; 10/10 CP-SAT INFEASIBLE)!
   [OK] Final cores: 805 stalls and 74 partial cascades after 879 single removals.
   [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!
@@ -38,3 +38,11 @@
   D96: start 153, core 96, partial cascades 7
   [OK] Six cyclic orders, cores and all single deletions verified.
   [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!
+rcrit, c_pref, g_pref 46 109 0
+prefix 67 13 6 [5, 1, 2, 2, 2, 3, 4, 3, 3, 9, 18, 27, 2]
+cyclic 65 22 16 [2, 3, 2, 4, 4, 4, 2, 4, 2, 3, 5, 1, 11, 14, 22]
+best 62 15 11 [2, 2, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 1, 5, 4, 3, 3, 6, 3, 8, 19, 10]
+T148 seed 60 closure 62 added [[24, 69], [50, 5]]
+CP-SAT 62 801 INFEASIBLE
+CP-SAT 60 875 INFEASIBLE
+CP-SAT: 12/12 INFEASIBLE on 11 boards, including the 62- and 60-point T148 sets.

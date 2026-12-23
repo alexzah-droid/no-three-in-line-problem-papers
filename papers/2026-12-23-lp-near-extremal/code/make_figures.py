@@ -84,7 +84,7 @@ min_anat["T148"] = t_local["12"]["best"]
 incl_min["boards"]["T148"] = {
     "c_pref": t_core["c_pref"], "minimal_core_size": len(t_core["prefix"]["points"]),
 }
-forcing_ub["T148"] = len(t_core["best"]["points"])
+forcing_ub["T148"] = t_core["forcing"]["size"]
 
 
 def save(fig,stem):
@@ -108,7 +108,8 @@ markers = "os^D"
 # Stop at first saturation. Separate the seven larger boards vertically.
 fig,(a,b)=plt.subplots(1,2,figsize=(6.1,2.77),gridspec_kw={"width_ratios":[1,1.08]})
 fig.subplots_adjust(left=.085,right=.97,bottom=.18,top=.88,wspace=.37)
-for key,title,ink,dx,m in zip(keys,names,colors,[-.30,-.10,.10,.30],markers):
+a.grid(axis="x", color="#dde3e8", lw=.4, zorder=0)
+for key,title,ink,dx,m in zip(keys,names,colors,[-.27,-.09,.09,.27],markers):
     row = ulp[key]
     r = np.arange(2,row["r_sat"]+1)
     excess = [row["by_r"][str(i)]["k_LP_ax"]-i for i in r]
@@ -138,7 +139,8 @@ save(fig,"fig1_lp_saturation")
 fig,(a,b)=plt.subplots(1,2,figsize=(6.1,3.15))
 fig.subplots_adjust(left=.08,right=.985,bottom=.29,top=.89,wspace=.35)
 ks=np.arange(1,9)
-for key,name,ink,dx,m in zip(keys,names,colors,[-.36,-.12,.12,.36],markers):
+a.grid(axis="x", color="#dde3e8", lw=.4, zorder=0)
+for key,name,ink,dx,m in zip(keys,names,colors,[-.27,-.09,.09,.27],markers):
     series_plot(a, ks+dx, [min_anat[key][str(k)]["d"] for k in ks], m, ink, name)
 a.plot(ks,ks,":",color="#555555",lw=.9,label=r"$d=k$")
 a.set(xticks=ks,xlabel=r"Insertions $k$",ylabel=r"Minimum deletions",title=r"(a) Exact costs on $G_{75}$",ylim=(0,14))
