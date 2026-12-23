@@ -1,7 +1,7 @@
 """Small exact checks independent of the C++ cover routine."""
 from collections import Counter
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, product
 import json
 import random
 import re
@@ -120,9 +120,22 @@ def validate(boards):
                 require(len(F)+cover(E)<=11)
             print("T: all 4960 triples cost at most 11")
         else:
+            overloaded = []
+            for axis in (0,1):
+                freq = Counter(p[axis] for p in list(S)+A)
+                excess = {j:v-2 for j,v in freq.items() if v>2}
+                require(sum(excess.values())==(12 if key=='Q' else 13))
+                overloaded.append(set(excess))
+            shared = S.intersection(product(*overloaded))
+            require(shared==({(44,65)} if key=='Q' else set()))
+            if key=='Q':
+                indices = records['Q_deletions_one_based']
+                removed = {sorted(S)[i-1] for i in indices}
+                require(len(removed)==len(indices)==23 and min(indices)>=1)
+                require(not any(col(*t) for t in combinations((S-removed)|set(A),3)))
             hist = stats(A,graph)
             passing = [sum(v for cost,v in hist[t].items() if cost<=11) for t in range(3,8)]
-            require(key+"&"+"&".join(map(str,passing)) in tex)
+            require("$"+key+"$&"+"&".join(map(str,passing)) in tex)
             print(f"  {key}: passing counts {passing}, joint cost {min(hist[13])}")
             require(hist=={int(t):{int(x):v for x,v in h.items()} for t,h in records[key+'_costs'].items()})
             if key=='B':

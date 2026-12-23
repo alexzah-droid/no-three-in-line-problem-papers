@@ -21,7 +21,7 @@
 
 === SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===
   [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!
-  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 from rational inequalities)!
+  [OK] All 32 exact rational duals verified for n >= 90 (Table 6 LP rho >= 4/5 from rational inequalities)!
   [OK] C148 : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=7.799353 < 8)
   [OK] F74_0: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.236942 < 7)
   [OK] F74_1: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.088865 < 7)
@@ -37,6 +37,8 @@
   [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|=1,002,915 exact, clique==P_5 (405), proper 405-coloring across all 662,600 same-color pairs!
   [OK] r=5: no clique meets all 8 colors, omega=7
   [OK] r=8: no clique meets all 77 colors, omega=76
+  [OK] r=9: 407 core vertices, no 127-clique with up to two skipped colors. Maximum 126.
+  [OK] r=10: 216-clique, pruning 985 -> 412 -> 405, 109 incompatible classes cover 282 cells. Upper bound 232.
   [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!
   [OK] All 286 triples in B are separately insertable within nine deletions.
   [OK] G4: 26 minimizers at cost six, six with a triangle.
@@ -47,7 +49,7 @@
   B: passing counts [286, 577, 60, 0, 0], joint cost 30
   Q: passing counts [286, 715, 935, 217, 2], joint cost 23
 T: all 4960 triples cost at most 11
-54 retained sets and candidate counts, 28 valid incumbents. No optimality replay.
+54 retained sets and candidate counts, 28 valid incumbents. D88: 15 rows counted only. No optimality replay.
   [OK] 99 archived exclusions: cases, input digests and recorded statuses checked.
   [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.
 
@@ -60,13 +62,14 @@ T: all 4960 triples cost at most 11
   [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!
 
 === SUITE 7: Manuscript vs. records and metadata ===
-  [OK] Table 1 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
+  [OK] Table 1 numerical, symmetry and digest fields verified (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
   [OK] Table 2: 18 entries agree with stored numerical values, support sizes and markers.
-  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!
-  [OK] Table 4: ten rows, including search bounds and final partial counts.
+  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!
+  [OK] Table 6: ten rows, including search bounds and final partial counts.
+  [OK] Table 3 subset counts, Table 5 runtimes and 99 archived node counts.
   [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.
 
-Seven suites completed in 279.57s.
+Seven suites completed in 287.74s.
 Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.
 Checked against stored records: exclusion statuses, numerical LP table and historical summaries.
 Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT NOT RUN

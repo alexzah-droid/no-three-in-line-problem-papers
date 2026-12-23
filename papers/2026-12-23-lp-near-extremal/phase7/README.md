@@ -11,8 +11,16 @@ Use [unified_support_lp_ax.json](../certificates/unified_support_lp_ax.json) for
 - The RLE row fixes y and the column fixes x. Board indices in deletion orders refer to the lexicographically sorted (x,y) list, starting at zero.
 - For `support_lp_rational_dual_n75.json` the rows of the inequality matrix start with the budget, then fixed y and fixed x (empty constraints omitted), then active non-axial secants. Variables are deletions followed by insertions.
 - For `high_n_lp_rational_duals.json` the order is fixed x, fixed y, budget, active secants. Variables are insertions followed by deletions. In `saturation_rational_certs_10boards.json` the historical names `alpha_row` and `alpha_col` index fixed x and fixed y respectively.
-- The [final cores](../certificates/inclusion_minimal_prop_cores_10boards.json) are reconstructed by suite 6. The earlier series of 790 removal trials concerns other subsets. Use the final 879 trials for Table 4.
+- The [final cores](../certificates/inclusion_minimal_prop_cores_10boards.json) are reconstructed by suite 6. The earlier series of 790 removal trials concerns other subsets. Use the final 879 trials for Table 6.
+
+## Source for the overlap bound
+
+[source95.rle](source95.rle) is the 182-point record at side 95 credited to JackYBT. The catalogue identifiers are in [REPRODUCE.md](../REPRODUCE.md). Translate by (−2, −3) and intersect with the 92-square grid. For the other crop, map P90 by (x, y) to (y − 1, x) and intersect with the 90-square grid.
 
 ## Historical search
 
-[green80.rle](green80.rle) is the catalogue record at side 80. [check_orbits.py](../code/check_orbits.py) transposes and centers it, uses zero-based upper-left quadrant indices `x*(n//2)+y`, and rejects an orbit when any member lies on an old secant. It checks all 54 retained sets and candidate counts and all 28 saved incumbents. It does not repeat the restricted ten-second optimization runs. The 15 separate D88 orbit trials used an eight-second cap and are unused. The 186 repair and growth attempts survive only as summaries. An UNKNOWN status does not specify the reason for termination.
+[green80.rle](green80.rle) is the catalogue record at side 80. [check_orbits.py](../code/check_orbits.py) transposes and centers it, uses zero-based upper-left quadrant indices `x*(n//2)+y`, and rejects an orbit when any member lies on an old secant. It checks all 54 retained sets and candidate counts and all 28 saved incumbents. It does not repeat the restricted ten-second optimization runs. The 15 separate D88 orbit trials used an eight-second cap. The script checks only the row count for D88. The 186 repair and growth attempts survive only as summaries. An UNKNOWN status does not specify the reason for termination.
+
+For 26, 20, 18, 16, 13 and 10 retained orbits from the 40 in Harrison Green’s seed, the numbers skipped out of nine trials were 0, 0, 0, 8, 9 and 9 respectively (more than 350 candidates). The remaining restricted models recorded 15 OPTIMAL and 13 FEASIBLE statuses. On side 86 with 20 retained orbits, incumbents ranged from 156 to 160 points. The summary field `feasible_without_optimality_proof` counts FEASIBLE statuses. These statuses alone do not identify the termination reason.
+
+The [archived summary](../certificates/lns_and_polishing_summary.json) records 62 attempts each at growth from 160 to 161 on side 86, growth from 168 to 169 on side 90, and repair of a single triple among 165 points on side 88. There are 170 nontrivial UNSAT outcomes, seven counting exclusions and nine UNKNOWN outcomes. The surviving summaries lack the full inputs. No exclusion in the paper depends on these trials.

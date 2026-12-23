@@ -90,8 +90,14 @@ def compare(label,n,pts,r):
             if label=='P92':
                 verify(Fraction(203,71),False)
         mass = {p:1-z.solution_value() for p,z in x.items()}
-        mass.update({p:z.solution_value() for p,z in y.items() if z.solution_value()>1e-10})
-        cuts = {key for key,line in lines(mass) if sum(mass[p] for p in line)>2+1e-8}
+        mass.update({p:z.solution_value() for p,z in y.items() if z.solution_value()>0})
+        cuts = set()
+        residual = 0.0
+        for key,line in lines(mass):
+            excess = sum(mass[p] for p in line)-2
+            residual = max(residual,excess)
+            if excess > 1e-8:
+                cuts.add(key)
         if not cuts:
             break
         for a,b,c in sorted(cuts):
@@ -103,7 +109,7 @@ def compare(label,n,pts,r):
         print('P92: rational primal and dual checks passed for 203/71 and 165/58')
     elif abs(axial-value)>1e-7:
         raise ValueError((label,r,axial,value))
-    print(label,r,len(y),f'{axial:.9f}',f'{value:.9f}',flush=True)
+    print(label,r,len(y),f'{axial:.9f}',f'{value:.9f}',f'max_excess={residual:.3g}',flush=True)
 
 if __name__=='__main__':
     boards = core['load_all_boards']()

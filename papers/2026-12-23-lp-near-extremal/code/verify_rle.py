@@ -50,12 +50,10 @@ def load_rle(path):
     lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("#")]
     check(len(lines) >= 2, f"{path}: missing RLE header or body")
     hdr = lines[0]
-    mx = re.search(r"x\s*=\s*(\d+)", hdr)
-    my = re.search(r"y\s*=\s*(\d+)", hdr)
-    check(mx is not None and my is not None, f"{path}: cannot parse header {hdr!r}")
-    nx = int(mx.group(1))
-    ny = int(my.group(1))
-    check(nx == ny, f"{path}: non-square grid {nx}x{ny}")
+    dimensions = re.fullmatch(r"x\s*=\s*([0-9]+)\s*,\s*y\s*=\s*([0-9]+)", hdr)
+    check(dimensions is not None, f"{path}: cannot parse header {hdr!r}")
+    nx, ny = map(int, dimensions.groups())
+    check(nx == ny and nx > 0, f"{path}: invalid square grid {nx}x{ny}")
 
     body = "".join(lines[1:])
     pts = []
@@ -64,12 +62,16 @@ def load_rle(path):
     num = ""
     found_end = False
     for idx, ch in enumerate(body):
-        if ch.isdigit():
+        if ch in "0123456789":
             num += ch
         elif ch in ("b", "o", "$"):
             cnt = int(num) if num else 1
             check(cnt >= 1, f"{path}: zero-length run before {ch!r}")
             num = ""
+            if ch == "$":
+                check(y + cnt < ny, f"{path}: cursor outside height")
+            else:
+                check(x + cnt <= nx, f"{path}: run outside width")
             if ch == "b":
                 x += cnt
             elif ch == "o":

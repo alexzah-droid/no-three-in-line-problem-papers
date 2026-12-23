@@ -7,13 +7,16 @@ from ortools.linear_solver import pywraplp
 ROOT = Path(__file__).resolve().parents[1]
 core = runpy.run_path(str(ROOT / "code/verify_all.py"))
 data = json.loads((ROOT / "certificates/unified_support_lp_ax.json").read_text())
+boards = core["load_all_boards"]()
+proved = core["suite3"](boards,core["suite1"](boards))
+core["compare_bounds"](proved, data)
 count = 0
-for name, (n, points) in core["load_all_boards"]().items():
+for name, (n, points) in boards.items():
     S = set(points)
     counts, _ = core["compute_blocking_counts"](n, points)
     secants = core["precompute_pair_lines"](n, points)
     ref = data[name]
-    threshold = ref["r_sat"]
+    threshold = proved[name]["r_sat"]
     for r in range(11):
         row = ref["by_r"][str(r)]
         support = [(i,j) for i in range(n) for j in range(n)

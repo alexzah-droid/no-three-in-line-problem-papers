@@ -2,6 +2,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <charconv>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -194,17 +195,25 @@ struct SolverStats {
     uint64_t prune_color = 0;
 };
 
+static bool integer_token(const string& token, int& value) {
+    const char* end = token.data() + token.size();
+    auto result = from_chars(token.data(), end, value);
+    return result.ec == errc{} && result.ptr == end;
+}
+
 int main(int argc, char** argv) {
-    if (argc < 5) {
+    if (argc < 5 || argc > 7) {
         cerr << "Usage: " << argv[0] << " <coords_file> <r> <target_k> <max_solutions> [cert_out] [grid_n]\n";
         return 1;
     }
     string coords_file = argv[1];
-    int r = stoi(argv[2]);
-    int target_k = stoi(argv[3]);
-    int max_sols = stoi(argv[4]);
+    int r, target_k, max_sols, N = 75;
+    if (!integer_token(argv[2], r) || !integer_token(argv[3], target_k)
+        || !integer_token(argv[4], max_sols) || (argc == 7 && !integer_token(argv[6], N))) {
+        cerr << "ERROR: Expected whole decimal integer arguments\n";
+        return 2;
+    }
     string cert_out = (argc >= 6) ? argv[5] : "";
-    int N = (argc >= 7) ? stoi(argv[6]) : 75;
 
     if (r < 0 || target_k < 1 || max_sols < 1 || N < 2 || N > 10000) {
         cerr << "ERROR: Invalid arguments (require r >= 0, target_k >= 1, max_solutions >= 1, 2 <= grid_n <= 10000)\n";
@@ -220,21 +229,22 @@ int main(int argc, char** argv) {
             cerr << "ERROR: Cannot open coords file: " << coords_file << "\n";
             return 2;
         }
-        int x, y;
-        while (in >> x) {
-            if (!(in >> y)) {
-                cerr << "ERROR: Incomplete coordinate pair (dangling token after x=" << x << ") in coords file\n";
+        string a, b;
+        while (in >> a) {
+            int x, y;
+            if (!(in >> b) || !integer_token(a, x) || !integer_token(b, y)) {
+                cerr << "ERROR: Malformed coordinate pair\n";
                 return 2;
             }
             S.push_back({x, y});
-        }
-        if (!in.eof()) {
-            in.clear();
-            string extra;
-            if (in >> extra) {
-                cerr << "ERROR: Malformed trailing token in coords file: " << extra << "\n";
+            if (S.size() > 192) {
+                cerr << "ERROR: Too many points\n";
                 return 2;
             }
+        }
+        if (in.bad() || !in.eof()) {
+            cerr << "ERROR: Failed reading coordinates\n";
+            return 2;
         }
     }
     int m = (int)S.size();
