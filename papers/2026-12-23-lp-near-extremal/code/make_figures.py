@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIG_DIR = os.path.join(REPO_ROOT, "paper", "figures")
+FIG_DIR = os.path.join(REPO_ROOT, "figures")
 os.makedirs(FIG_DIR, exist_ok=True)
 
 plt.rcParams.update({
@@ -282,9 +282,9 @@ pref_pct = [100.0 * pref / ulp[k]["N"] for k, _, pref in board_specs]
 ax2.set_axisbelow(True)
 ax2.grid(True, axis="y")
 for i in range(len(board_specs)):
-    ax2.plot([xb[i], xb[i]], [fc_pct[i], pref_pct[i]], color="#cfd8dc", linewidth=1.3, zorder=2)
+    ax2.plot([xb[i], xb[i]], [min(fc_pct[i], min_pct[i]), pref_pct[i]], color="#cfd8dc", linewidth=1.3, zorder=2)
 
-# Small horizontal offsets (-0.14 for U(S), +0.14 for c_inc) + hollow triangle so D94 coincidence (both 92) and C148 (67 vs 68) are distinct!
+# Small horizontal offsets (-0.14 for U(S), +0.14 for c_inc) + hollow triangle so nearby values (e.g. F74_0 65 vs 64, P90 90 vs 92) remain distinct
 ax2.scatter(xb,        pref_pct, color="#c62828", marker="s", s=26, zorder=4, label=r"Prefix core $c_{\mathrm{pref}}/N$")
 ax2.scatter(xb + 0.14, min_pct,  facecolors="none", edgecolors="#2e7d32", marker="^", s=34, linewidths=1.3, zorder=5, label=r"Minimal core $c_{\mathrm{inc}}/N$")
 ax2.scatter(xb - 0.14, fc_pct,   color="#1f5aa6", marker="o", s=26, zorder=4, label=r"Forcing UB $U(S)/N$")

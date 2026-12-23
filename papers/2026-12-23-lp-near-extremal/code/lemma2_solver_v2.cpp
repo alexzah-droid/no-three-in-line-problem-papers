@@ -204,12 +204,20 @@ int main(int argc, char** argv) {
             return 2;
         }
         int x, y;
-        while (in >> x >> y) S.push_back({x, y});
-        in.clear();
-        string extra;
-        if (in >> extra) {
-            cerr << "ERROR: Malformed trailing token in coords file: " << extra << "\n";
-            return 2;
+        while (in >> x) {
+            if (!(in >> y)) {
+                cerr << "ERROR: Incomplete coordinate pair (dangling token after x=" << x << ") in coords file\n";
+                return 2;
+            }
+            S.push_back({x, y});
+        }
+        if (!in.eof()) {
+            in.clear();
+            string extra;
+            if (in >> extra) {
+                cerr << "ERROR: Malformed trailing token in coords file: " << extra << "\n";
+                return 2;
+            }
         }
     }
     int m = (int)S.size();
@@ -279,7 +287,31 @@ int main(int argc, char** argv) {
     cout << "INFO r=" << r << " target_k=" << target_k << " |P_r|=" << M << " threads=" << omp_get_max_threads() << endl;
 
     if (M < target_k) {
+        auto t_end = chrono::steady_clock::now();
+        double tot_sec = chrono::duration<double>(t_end - t_start).count();
         cout << "RESULT UNSAT reason=P_r_too_small |P_r|=" << M << " < " << target_k << endl;
+        if (!cert_out.empty()) {
+            ofstream out(cert_out);
+            if (!out) {
+                cerr << "ERROR: Cannot open certificate output file: " << cert_out << "\n";
+                return 2;
+            }
+            out << "{\n"
+                << "  \"coords_file\": \"" << coords_file << "\",\n"
+                << "  \"grid_n\": " << N << ",\n"
+                << "  \"r\": " << r << ",\n"
+                << "  \"target_k\": " << target_k << ",\n"
+                << "  \"result\": \"UNSAT\",\n"
+                << "  \"reason\": \"P_r_too_small\",\n"
+                << "  \"P_r_size\": " << M << ",\n"
+                << "  \"elapsed_sec\": " << tot_sec << ",\n"
+                << "  \"solutions\": []\n"
+                << "}\n";
+            if (!out.good()) {
+                cerr << "ERROR: Failed writing certificate output file: " << cert_out << "\n";
+                return 2;
+            }
+        }
         return 0;
     }
 
@@ -636,6 +668,10 @@ int main(int argc, char** argv) {
 
     if (!cert_out.empty()) {
         ofstream out(cert_out);
+        if (!out) {
+            cerr << "ERROR: Cannot open certificate output file: " << cert_out << "\n";
+            return 2;
+        }
         out << "{\n"
             << "  \"r\": " << r << ",\n"
             << "  \"target_k\": " << target_k << ",\n"
@@ -668,6 +704,10 @@ int main(int argc, char** argv) {
             out << "]}";
         }
         out << "]\n}\n";
+        if (!out.good()) {
+            cerr << "ERROR: Failed writing certificate output file: " << cert_out << "\n";
+            return 2;
+        }
     }
     return 0;
 }

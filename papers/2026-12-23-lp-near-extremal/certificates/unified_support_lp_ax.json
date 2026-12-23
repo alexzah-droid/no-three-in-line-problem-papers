@@ -1,0 +1,682 @@
+{
+  "C148": {
+    "n": 75,
+    "N": 148,
+    "Delta": 2,
+    "lp_rho_lb": 6,
+    "lp_rigid": 4,
+    "r_sat": 7,
+    "val_x1_at_rsat": 150.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.0,
+        "P_r": 4,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 1.875,
+        "P_r": 35,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 3.31997541,
+        "P_r": 123,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 5.68401635,
+        "P_r": 405,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 7.79930929,
+        "P_r": 985,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 9.0,
+        "P_r": 1783,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 10.0,
+        "P_r": 2704,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 11.0,
+        "P_r": 3609,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 12.0,
+        "P_r": 4312,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "F74_0": {
+    "n": 75,
+    "N": 148,
+    "Delta": 2,
+    "lp_rho_lb": 5,
+    "lp_rigid": 4,
+    "r_sat": 6,
+    "val_x1_at_rsat": 150.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.0,
+        "P_r": 2,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 1.6,
+        "P_r": 14,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 3.38501071,
+        "P_r": 80,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 6.23691423,
+        "P_r": 338,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 8.0,
+        "P_r": 749,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 9.0,
+        "P_r": 1427,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 10.0,
+        "P_r": 2357,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 11.0,
+        "P_r": 3227,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 12.0,
+        "P_r": 3997,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "F74_1": {
+    "n": 75,
+    "N": 148,
+    "Delta": 2,
+    "lp_rho_lb": 5,
+    "lp_rigid": 4,
+    "r_sat": 6,
+    "val_x1_at_rsat": 150.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.0,
+        "P_r": 4,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 1.8,
+        "P_r": 24,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 3.35730325,
+        "P_r": 82,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 6.08883414,
+        "P_r": 330,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 8.0,
+        "P_r": 787,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 9.0,
+        "P_r": 1507,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 10.0,
+        "P_r": 2345,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 11.0,
+        "P_r": 3217,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 12.0,
+        "P_r": 3953,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "D90": {
+    "n": 90,
+    "N": 168,
+    "Delta": 12,
+    "lp_rho_lb": 4,
+    "lp_rigid": 1,
+    "r_sat": 8,
+    "val_x1_at_rsat": 180.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 2.0,
+        "P_r": 12,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 3.15789474,
+        "P_r": 104,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 5.20477502,
+        "P_r": 304,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 9.25332632,
+        "P_r": 900,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 13.226641,
+        "P_r": 1760,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 17.54207256,
+        "P_r": 2984,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 20.0,
+        "P_r": 4140,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 21.0,
+        "P_r": 5428,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 22.0,
+        "P_r": 6320,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "P90": {
+    "n": 90,
+    "N": 172,
+    "Delta": 8,
+    "lp_rho_lb": 5,
+    "lp_rigid": 3,
+    "r_sat": 7,
+    "val_x1_at_rsat": 180.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.5,
+        "P_r": 22,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 2.48148148,
+        "P_r": 68,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 4.54462611,
+        "P_r": 231,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 8.09003757,
+        "P_r": 643,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 11.91371175,
+        "P_r": 1389,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 15.0,
+        "P_r": 2483,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 16.0,
+        "P_r": 3733,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 17.0,
+        "P_r": 4875,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 18.0,
+        "P_r": 6007,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "D92": {
+    "n": 92,
+    "N": 172,
+    "Delta": 12,
+    "lp_rho_lb": 4,
+    "lp_rigid": 3,
+    "r_sat": 9,
+    "val_x1_at_rsat": 184.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.0,
+        "P_r": 4,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 2.76923077,
+        "P_r": 68,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 6.03394322,
+        "P_r": 344,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 9.91012792,
+        "P_r": 872,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 13.26770977,
+        "P_r": 1788,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 16.43128545,
+        "P_r": 3016,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 19.54675221,
+        "P_r": 4372,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 21.0,
+        "P_r": 5664,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 22.0,
+        "P_r": 6632,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "P92": {
+    "n": 92,
+    "N": 174,
+    "Delta": 10,
+    "lp_rho_lb": 5,
+    "lp_rigid": 1,
+    "r_sat": 9,
+    "val_x1_at_rsat": 184.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 2.0,
+        "P_r": 18,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 2.85915493,
+        "P_r": 57,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 4.67787402,
+        "P_r": 215,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 7.51499122,
+        "P_r": 693,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 11.12277872,
+        "P_r": 1484,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 14.27223392,
+        "P_r": 2642,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 17.35658101,
+        "P_r": 4095,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 19.0,
+        "P_r": 5454,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 20.0,
+        "P_r": 6547,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "D94": {
+    "n": 94,
+    "N": 180,
+    "Delta": 8,
+    "lp_rho_lb": 5,
+    "lp_rigid": 4,
+    "r_sat": 8,
+    "val_x1_at_rsat": 188.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.33333333,
+        "P_r": 8,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 2.25,
+        "P_r": 32,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 3.88890662,
+        "P_r": 168,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 7.39162312,
+        "P_r": 620,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 10.71992897,
+        "P_r": 1436,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 13.77870841,
+        "P_r": 2636,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 16.0,
+        "P_r": 4000,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 17.0,
+        "P_r": 5396,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 18.0,
+        "P_r": 6556,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "D96": {
+    "n": 96,
+    "N": 184,
+    "Delta": 8,
+    "lp_rho_lb": 4,
+    "lp_rigid": 2,
+    "r_sat": 8,
+    "val_x1_at_rsat": 192.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.0,
+        "P_r": 6,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 3.0,
+        "P_r": 104,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 5.07950198,
+        "P_r": 342,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 7.48426496,
+        "P_r": 774,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 10.10752004,
+        "P_r": 1642,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 13.50301035,
+        "P_r": 2892,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 16.0,
+        "P_r": 4426,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 17.0,
+        "P_r": 5820,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 18.0,
+        "P_r": 7084,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  },
+  "D98": {
+    "n": 98,
+    "N": 188,
+    "Delta": 8,
+    "lp_rho_lb": 5,
+    "lp_rigid": 3,
+    "r_sat": 8,
+    "val_x1_at_rsat": 196.0,
+    "by_r": {
+      "0": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "1": {
+        "k_LP_ax": -0.0,
+        "P_r": 0,
+        "status": 0
+      },
+      "2": {
+        "k_LP_ax": 1.5,
+        "P_r": 12,
+        "status": 0
+      },
+      "3": {
+        "k_LP_ax": 2.25,
+        "P_r": 96,
+        "status": 0
+      },
+      "4": {
+        "k_LP_ax": 4.39872439,
+        "P_r": 260,
+        "status": 0
+      },
+      "5": {
+        "k_LP_ax": 7.09879089,
+        "P_r": 628,
+        "status": 0
+      },
+      "6": {
+        "k_LP_ax": 10.25352498,
+        "P_r": 1436,
+        "status": 0
+      },
+      "7": {
+        "k_LP_ax": 13.54894533,
+        "P_r": 2708,
+        "status": 0
+      },
+      "8": {
+        "k_LP_ax": 16.0,
+        "P_r": 4224,
+        "status": 0
+      },
+      "9": {
+        "k_LP_ax": 17.0,
+        "P_r": 5604,
+        "status": 0
+      },
+      "10": {
+        "k_LP_ax": 18.0,
+        "P_r": 6920,
+        "status": 0
+      }
+    },
+    "sat_candidate_numerical": true,
+    "sat_exact_cert_file": "certificates/saturation_rational_certs_10boards.json"
+  }
+}

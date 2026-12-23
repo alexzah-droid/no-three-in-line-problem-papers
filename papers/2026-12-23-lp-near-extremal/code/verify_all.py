@@ -248,13 +248,13 @@ BOARDS = [
     ("C148",  "txt", "data/C148.txt",               "29028d00e321", 75, 148, 8.68, 19,  4, 405),
     ("F74_0", "txt", "data/F74_0_emb_0_0.txt",      "88548b69d099", 75, 148, 9.09, 17,  2, 338),
     ("F74_1", "txt", "data/F74_1_emb_0_0.txt",      "1210ef0b677f", 75, 148, 9.10, 18,  4, 330),
-    ("D90",   "rle", "phase7/seed_n90_k168.rle",    "e782120b4c19", 90, 168, 8.46, 18, 12, 900),
-    ("P90",   "rle", "phase7/seed_n90_k172.rle",    "85d75cc7d5ec", 90, 172, 8.83, 86, 22, 643),
-    ("D92",   "rle", "phase7/seed_n92_k172.rle",    "e28b5d5af459", 92, 172, 8.47, 18,  4, 872),
-    ("P92",   "rle", "phase7/seed_n92_k174.rle",    "cb936d10361d", 92, 174, 8.64, 87, 18, 693),
-    ("D94",   "rle", "phase7/seed_n94_k180.rle",    "1eea53fbedb3", 94, 180, 8.88, 18,  8, 620),
-    ("D96",   "rle", "phase7/seed_n96_k184.rle",    "3de1d3a2ce2d", 96, 184, 8.67, 18,  6, 774),
-    ("D98",   "rle", "phase7/seed_n98_k188.rle",    "f98cd676b119", 98, 188, 9.01, 20, 12, 628),
+    ("D90",   "rle", "data/D90_n90_k168.rle",       "e782120b4c19", 90, 168, 8.46, 18, 12, 900),
+    ("P90",   "rle", "data/P90_n90_k172.rle",       "85d75cc7d5ec", 90, 172, 8.83, 86, 22, 643),
+    ("D92",   "rle", "data/D92_n92_k172.rle",       "e28b5d5af459", 92, 172, 8.47, 18,  4, 872),
+    ("P92",   "rle", "data/P92_n92_k174.rle",       "cb936d10361d", 92, 174, 8.64, 87, 18, 693),
+    ("D94",   "rle", "data/D94_n94_k180.rle",       "1eea53fbedb3", 94, 180, 8.88, 18,  8, 620),
+    ("D96",   "rle", "data/D96_n96_k184.rle",       "3de1d3a2ce2d", 96, 184, 8.67, 18,  6, 774),
+    ("D98",   "rle", "data/D98_n98_k188.rle",       "f98cd676b119", 98, 188, 9.01, 20, 12, 628),
 ]
 
 
@@ -1256,7 +1256,18 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
         check(len(fk_m1) < N, f"{label}: prefix {exp_cp - 1} unexpectedly recovered full board")
         gain_m1 = len(fk_m1) - (exp_cp - 1)
         check(gain_m1 == exp_gp, f"{label}: g_pref mismatch {gain_m1} != {exp_gp}")
-    print("  [OK] All 10 exact integer-scaled lexicographic greedy orders and (c_pref, g_pref) pairs verified!")
+        # Reconstruct ascending-lexicographic pruning from C_pref (single pass suffices by monotonicity of Phi)
+        pruned = sorted(pref_ord[:exp_cp])
+        kept = []
+        for idx_p, pt in enumerate(pruned):
+            cand = kept + pruned[idx_p + 1:]
+            fk_p, _ = deterministic_propagate(n, N, cand, pl, rule_le2=True)
+            if fk_p != S_set:
+                kept.append(pt)
+        pruned = kept
+        arch_core = sorted(tuple(p) for p in im[label]["core_pts"])
+        check(pruned == arch_core, f"{label}: reconstructed ascending-lexicographic core (len {len(pruned)}) != archived core (len {len(arch_core)})!")
+    print("  [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!")
 
     # 6D. Exhaustive 790 single-point removal cascades on the 7 archived single-pass pruned cores
     s12 = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
@@ -1302,8 +1313,8 @@ def detect_sym_t1(n, pts):
 
 
 def suite7(loaded, profiles):
-    print("\n=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (paper/main.tex) ===")
-    tex = open(os.path.join(REPO_ROOT, "paper/main.tex")).read()
+    print("\n=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (lp_near_extremal_en.tex) ===")
+    tex = open(os.path.join(REPO_ROOT, "lp_near_extremal_en.tex")).read()
 
     m_tab1 = re.search(r"\\label\{tab:master\}.*?\\bottomrule", tex, re.S)
     check(m_tab1 is not None, "Table 1 not found in main.tex")
@@ -1411,16 +1422,16 @@ def suite7(loaded, profiles):
     check(m_tab4 is not None, "Table 4 not found in main.tex")
     tab4_body = m_tab4.group(0)
     exp_t4 = {
-        "C148":  (75, 148,  2, 6, 7, 46, 67,  88,  0, 68),
-        "F74_0": (75, 148,  2, 5, 6, 49, 65,  89,  0, 67),
-        "F74_1": (75, 148,  2, 5, 6, 49, 65,  97,  0, 74),
-        "D90":   (90, 168, 12, 4, 8, 45, 87, 124,  0, 97),
-        "P90":   (90, 172,  8, 5, 7, 49, 90, 143,  0, 93),
-        "D92":   (92, 172, 12, 4, 9, 47, 91, 132,  0, 93),
-        "P92":   (92, 174, 10, 5, 9, 50, 92, 161, 12, 96),
-        "D94":   (94, 180,  8, 5, 8, 53, 92, 141,  0, 92),
-        "D96":   (96, 184,  8, 4, 8, 51, 96, 152,  0, 99),
-        "D98":   (98, 188,  8, 5, 8, 54, 92, 133,  0, 95),
+        "C148":  (75, 148,  2, 6, 7, 46, 67,  88,  0,  72),
+        "F74_0": (75, 148,  2, 5, 6, 49, 65,  89,  0,  64),
+        "F74_1": (75, 148,  2, 5, 6, 49, 65,  97,  0,  68),
+        "D90":   (90, 168, 12, 4, 8, 45, 87, 124,  0,  98),
+        "P90":   (90, 172,  8, 5, 7, 49, 90, 143,  0,  92),
+        "D92":   (92, 172, 12, 4, 9, 47, 91, 132,  0,  95),
+        "P92":   (92, 174, 10, 5, 9, 50, 92, 161, 12,  94),
+        "D94":   (94, 180,  8, 5, 8, 53, 92, 141,  0, 100),
+        "D96":   (96, 184,  8, 4, 8, 51, 96, 152,  0, 102),
+        "D98":   (98, 188,  8, 5, 8, 54, 92, 133,  0,  94),
     }
     for label, bpat in t1_patterns:
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab4_body, re.M)
@@ -1432,7 +1443,7 @@ def suite7(loaded, profiles):
         check(int(cols[3]) == lp_rho == ulp[label]["lp_rho_lb"], f"Table 4 LP rho mismatch {label}")
         check(int(cols[4]) == r_sat == ulp[label]["r_sat"], f"Table 4 r_sat mismatch {label}")
         check(int(cols[5]) == r_crit, f"Table 4 r_crit mismatch {label}")
-        exp_star = r"\^\{\*\}" if label == "D94" else ""
+        exp_star = ""
         m_fc = re.fullmatch(rf"\$\\le\s*(\d+){exp_star}\$\s*\(([0-9]+\.[0-9])\\%\)", cols[6])
         check(m_fc is not None and int(m_fc.group(1)) == fc_ub and m_fc.group(2) == f"{100.0*fc_ub/N:.1f}",
               f"Table 4 fc+ mismatch {label}: {cols[6]}")

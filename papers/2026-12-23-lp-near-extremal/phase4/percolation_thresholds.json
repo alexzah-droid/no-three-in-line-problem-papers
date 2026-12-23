@@ -1,0 +1,17 @@
+{
+  "C148": {
+    "fc_prop_upper": 88,
+    "rounds": 4,
+    "pct": 59.46
+  },
+  "F74_0_emb_0_0": {
+    "fc_prop_upper": 89,
+    "rounds": 4,
+    "pct": 60.14
+  },
+  "F74_1_emb_0_0": {
+    "fc_prop_upper": 97,
+    "rounds": 3,
+    "pct": 65.54
+  }
+}

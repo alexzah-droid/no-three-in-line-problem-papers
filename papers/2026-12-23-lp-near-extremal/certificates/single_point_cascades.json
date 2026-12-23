@@ -1,0 +1,91 @@
+{
+  "description": "Exhaustive single-point removal cascade distribution across all 790 points of the 7 archived pruned cores (D90..D98) under deterministic_propagate (Definition 7.1, kappa_i + a_i <= 2).",
+  "rule": "kappa_i + a_i <= 2 (Definition 7.1)",
+  "total_removals": 790,
+  "summary": {
+    "zero_gain": 461,
+    "full_recovery": 328,
+    "partial_cascades": 1
+  },
+  "boards": {
+    "D90": {
+      "key": "n90_k168_direct",
+      "n": 90,
+      "N": 168,
+      "core_size": 104,
+      "zero_gain": 89,
+      "full_recovery": 15,
+      "full_gain": 65,
+      "partial_cascades": []
+    },
+    "P90": {
+      "key": "n90_k172_pad89",
+      "n": 90,
+      "N": 172,
+      "core_size": 114,
+      "zero_gain": 57,
+      "full_recovery": 57,
+      "full_gain": 59,
+      "partial_cascades": []
+    },
+    "D92": {
+      "key": "n92_k172_direct",
+      "n": 92,
+      "N": 172,
+      "core_size": 107,
+      "zero_gain": 82,
+      "full_recovery": 25,
+      "full_gain": 66,
+      "partial_cascades": []
+    },
+    "P92": {
+      "key": "n92_k174_pad91",
+      "n": 92,
+      "N": 174,
+      "core_size": 123,
+      "zero_gain": 37,
+      "full_recovery": 85,
+      "full_gain": 52,
+      "partial_cascades": [
+        {
+          "removed": [
+            77,
+            77
+          ],
+          "gain": 50,
+          "final_size": 172
+        }
+      ]
+    },
+    "D94": {
+      "key": "n94_k180_direct",
+      "n": 94,
+      "N": 180,
+      "core_size": 118,
+      "zero_gain": 49,
+      "full_recovery": 69,
+      "full_gain": 63,
+      "partial_cascades": []
+    },
+    "D96": {
+      "key": "n96_k184_direct",
+      "n": 96,
+      "N": 184,
+      "core_size": 116,
+      "zero_gain": 74,
+      "full_recovery": 42,
+      "full_gain": 69,
+      "partial_cascades": []
+    },
+    "D98": {
+      "key": "n98_k188_direct",
+      "n": 98,
+      "N": 188,
+      "core_size": 108,
+      "zero_gain": 73,
+      "full_recovery": 35,
+      "full_gain": 81,
+      "partial_cascades": []
+    }
+  }
+}

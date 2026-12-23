@@ -1,0 +1,18 @@
+{
+  "r": 6,
+  "target_k": 3,
+  "result": "SAT",
+  "Pr_size": 787,
+  "compat_edges": 1217,
+  "total_pairs": 309291,
+  "core_size": 185,
+  "max_fwd_deg": 22,
+  "nodes": 110,
+  "prune_collinear": 0,
+  "prune_F": 0,
+  "prune_mvc": 52,
+  "prune_cand_size": 102,
+  "prune_color": 2,
+  "elapsed_sec": 0.0571088,
+  "solutions": [{"A":[[36,64],[50,74],[73,20]],"R":[[16,50],[36,20],[41,62],[50,57],[56,59],[73,64]]}]
+}

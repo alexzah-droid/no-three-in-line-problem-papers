@@ -63,11 +63,12 @@ def load_rle(path):
     y = 0
     num = ""
     found_end = False
-    for ch in body:
+    for idx, ch in enumerate(body):
         if ch.isdigit():
             num += ch
         elif ch in ("b", "o", "$"):
             cnt = int(num) if num else 1
+            check(cnt >= 1, f"{path}: zero-length run before {ch!r}")
             num = ""
             if ch == "b":
                 x += cnt
@@ -79,6 +80,9 @@ def load_rle(path):
                 y += cnt
                 x = 0
         elif ch == "!":
+            check(num == "", f"{path}: dangling run count {num!r} before '!'")
+            trailing = body[idx + 1:].strip()
+            check(trailing == "", f"{path}: unexpected trailing content after '!': {trailing!r}")
             found_end = True
             break
         elif ch.isspace():
