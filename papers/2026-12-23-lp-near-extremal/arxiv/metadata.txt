@@ -1,0 +1,17 @@
+Title
+Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations
+
+Author
+Aleksandr Zakharov
+
+Suggested primary category
+math.CO (Combinatorics)
+
+MSC 2020
+52C10, 05C69, 90C05
+
+Comments
+13 pages, 3 figures, 4 tables. Verification code and data are linked in the paper.
+
+Abstract
+How many points of a no-three-in-line configuration must one remove before it can grow? For three sets of 148 points on the $75\times75$ grid, exhaustive searches rule out improvements that remove at most 11, 12 and 12 points, respectively. For the first set, the maximum number of simultaneous insertions after at most 11 deletions is seven. Yet there are 13 outside points in general position such that each of their 286 triples can be inserted after at most nine deletions, with the deleted points chosen separately for each triple. Thus even testing every triple leaves the elementary upper bound of 13 unchanged. We express the joint deletion cost as a forced set plus a minimum vertex cover. On ten configurations we give rational certificates for the first budget from which a support-restricted linear program always attains the row bound. These local results leave the existence of a 149-point configuration on the $75\times75$ grid open.

@@ -1,31 +1,9 @@
 #!/usr/bin/env python3
-r"""
-Independent 7-suite verification script for:
-  "Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations"
-
-Suites:
-  1. Coordinates, T(S)=0, canonical SHA-256, full Table 1 profiles (b_min, b_mean, b_max, |P2|, |P5|),
-     and near-twin 90-degree rotations (R_91 on P92, R_96 on D96).
-  2. Global line-incidence LP on G_75: exact enumeration of all 1,336,828 maximal lines and
-     solver-free 64-bit integer verification of primal & dual vectors (including box bounds)
-     in certificates/global_lp_rational_cert_n75.json.
-  3. Support-restricted LP & Saturation Lemma: exact Python Fraction verification of all 10 expected
-     rational duals in certificates/support_lp_rational_dual_n75.json (D > 0) + exact solver-free
-     integer verification of primal saturation witnesses (r=r_sat and x===1) and dual witnesses
-     at r_sat-1 across all 10 boards in certificates/saturation_rational_certs_10boards.json.
-  4. Compatibility graphs G_r(C_148): exact verification of certificates/g11_C148_405_cert.json
-     (full vertex-set equality with P_11, 405-clique = P_5, proper 405-coloring over all 662,600
-     same-color pairs, exact edge count 1,002,915) + all cliques & proper colorings for r=2..10
-     in certificates/gr_clique_bounds_C148.json.
-  5. Exact feasibility (A subset G_75\S, R subset S, T((S\R) U A)=0), deletion cost, (|V+|, |E|),
-     savings sigma(A*), acyclicity, and tau*=tau for all 23 stored minimizers in phase3/minA_*.json.
-  6. Exact integer inclusion-exclusion r_crit(S) (10/10), subset validity & distinctness for all 10
-     strong forcing certificates (optional --verify-cpsat to re-run CP-SAT INFEASIBLE on all 10),
-     exact verification of all 10 inclusion-minimal propagation cores (including single-point minimality),
-     and exhaustive verification of all 790 single-point removal cascades on the archived single-pass cores.
-  7. Manuscript-vs-Archive cross-check: parses Tables 1-4 and key inline numbers from paper/main.tex
-     and asserts exact equality against all verified certificates.
+"""Check the exact certificates, archived solver records and English manuscript.
+Run replay_bnb.py and replay_forcing.py to repeat the exclusion searches.
 """
+from itertools import combinations, product
+from functools import lru_cache
 import argparse
 import glob
 import hashlib
@@ -433,12 +411,16 @@ def suite2(loaded):
                 if delta > 0:
                     raise ValueError(f"{label}: 2-pt secant violated: delta={delta}")
             elif sc == 1:
-                if delta > gain_int:
-                    raise ValueError(f"{label}: 1-pt line violated: delta={delta}")
+                if delta >= gain_int:
+                    raise ValueError(f"{label}: 1-pt line lacks strict slack: delta={delta}")
             else:
-                if delta > two_gain:
-                    raise ValueError(f"{label}: 0-pt line violated: delta={delta}")
+                if delta >= two_gain:
+                    raise ValueError(f"{label}: 0-pt line lacks strict slack: delta={delta}")
 
+        active, weighted = {"C148": (147,510), "F74_0": (146,375), "F74_1": (146,381)}[label]
+        check(sum(v > 0 for _,v in c["r_int"]) == active and len(c["dual_2pt_weights"]) == weighted)
+        check(max(v for _,v in c["r_int"])*100000 <= 2108*gain_int)
+        check(max(v for _,v in c["y_int"])*1000 < 24*gain_int)
         primal_ub = Fraction(sum_r, gain_int)
         check(primal_ub == Fraction(c["rho_LP_upper_frac"]), f"{label}: primal_ub mismatch")
 
@@ -565,6 +547,8 @@ def suite3(loaded, profiles):
             check(exact_ub < r + 1)
             if r <= 4:
                 check(exact_ub < r)
+            else:
+                check(exact_ub == Fraction(5684074, 1000000))
     check(found_keys == expected_keys, f"Dual keys mismatch: {found_keys} != {expected_keys}")
     print("  [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!")
 
@@ -653,8 +637,8 @@ def suite3(loaded, profiles):
         b_grid, _ = profiles[label]
         c = sat_data[label]
         Delta = 2 * n - N
-        r_sat = int(c["r_sat"])
-        D = int(c["D"])
+        r_sat = check_int(c["r_sat"])
+        D = check_int(c["D"])
         check(D > 0 and c["Delta"] == Delta)
 
         row_s = [0] * n; col_s = [0] * n
@@ -789,19 +773,30 @@ def suite4(loaded, profiles):
                     ep[(x, y)].append((i, j))
                 x += sx; y += sy
 
-    # Precompute forced deletions per line key
-    line_to_S = defaultdict(list)
-    for idx, (x, y) in enumerate(S_pts):
-        pass
+    # Matchings E(p), E(q) can share vertices. Discarding at most one
+    # edge per shared endpoint leaves a matching in their union. Every
+    # feasible deletion set, including F, has to hit this matching.
+    masks = {p: sum(1 << v for edge in es for v in edge) for p, es in ep.items()}
+
+    def direction(p, q):
+        x, y = q[0] - p[0], q[1] - p[1]
+        g = math.gcd(x,y)
+        if x < 0 or (x == 0 and y < 0):
+            g = -g
+        return x//g, y//g
+
+    @lru_cache(maxsize=256)
+    def through(p):
+        lines = defaultdict(set)
+        for i, original in enumerate(S_pts):
+            lines[direction(p, original)].add(i)
+        return lines
+
     def pair_cost(p, q, r_lim):
-        # Forced deletions F({p,q})
-        px, py = p; qx, qy = q
-        F = set()
-        for idx, (sx, sy) in enumerate(S_pts):
-            if (qx - px) * (sy - py) == (qy - py) * (sx - px):
-                F.add(idx)
-                if len(F) > r_lim:
-                    return r_lim + 1
+        common = masks[p] & masks[q]
+        if len(ep[p])+len(ep[q])-bin(common).count("1") > r_lim:
+            return r_lim+1
+        F = through(p).get(direction(p,q), ())
         # Residual edges (union of 2 matchings -> paths & even cycles)
         adj = defaultdict(set)
         for u, v in ep[p]:
@@ -825,6 +820,26 @@ def suite4(loaded, profiles):
             e_cnt = deg_sum // 2
             tau += (e_cnt + 1) // 2
         return len(F) + tau
+
+    # A clique as large as a proper coloring has one representative
+    # from each color. Partition by the next representative and retain
+    # all compatible vertices of the other classes. An empty class
+    # rules out the branch. This is exhaustive even with tied sizes.
+    def transversal(groups, r):
+        if not groups:
+            return True
+        first, *rest = sorted(groups, key=len)
+        for p in first:
+            reduced = []
+            for group in rest:
+                allowed = [q for q in group if pair_cost(p, q, r) <= r]
+                if not allowed:
+                    break
+                reduced.append(allowed)
+            else:
+                if transversal(reduced, r):
+                    return True
+        return False
 
     # 4A. Verify g11_C148_405_cert.json completely
     g11 = json.load(open(os.path.join(REPO_ROOT, "certificates/g11_C148_405_cert.json")))
@@ -920,11 +935,57 @@ def suite4(loaded, profiles):
         by_c = defaultdict(list)
         for p, c in zip(vs, cs):
             by_c[c].append(p)
+        if r in (5,8):
+            check(not transversal(list(by_c.values()), r), f"Larger clique at {r}")
+            print(f"  [OK] r={r}: no clique meets all {len(by_c)} colors, omega={len(cq)}")
         for vlist in by_c.values():
             for i in range(len(vlist)):
                 for j in range(i + 1, len(vlist)):
                     check(pair_cost(vlist[i], vlist[j], r) > r, f"Invalid coloring at r={r}!")
     print("  [OK] G_r(C_148) for r=2..10: all cliques & DSATUR proper colorings independently verified!")
+
+
+    # The 13-point set in Section 5 has no pair forcing a deletion.
+    def col(p,q,z):
+        return (p[0]-z[0])*(q[1]-z[1]) == (q[0]-z[0])*(p[1]-z[1])
+    B = [(0,3),(1,11),(2,67),(5,71),(6,74),(12,45),(59,1),
+         (64,64),(65,0),(68,4),(70,69),(73,68),(74,70)]
+    check(len(set(B))==13 and set(B)<=P5_true and max(len(ep[p]) for p in B)==3)
+    check(not any(col(p,q,z) for p,q in combinations(B,2) for z in S_set))
+    for triple in combinations(B,3):
+        check(not col(*triple))
+        removed = {i for p in triple for i,j in ep[p]}
+        check(len(removed)<=9 and all(i in removed or j in removed
+                                      for p in triple for i,j in ep[p]))
+    tex = open(os.path.join(REPO_ROOT,"lp_near_extremal_en.tex")).read()
+    block = tex.split(r"\label{res:triple}")[1].split(r"\end{compresult}")[0]
+    check([(int(x),int(y)) for x,y in re.findall(r"\((\d+),(\d+)\)",block)] == B)
+    print("  [OK] All 286 triples in B are separately insertable within nine deletions.")
+
+    # Small counterexample in the concluding discussion. Use direct
+    # enumeration of all retained sets, independent of the cover solver.
+    S = {(0,0),(0,2),(1,2),(1,3),(2,0),(2,1),(3,1),(3,3)}
+    free = set(product(range(4), repeat=2)) - S
+    def valid(T):
+        return not any(col(*t) for t in combinations(T,3))
+    check(valid(S) and min(sum(col(p,u,v) for u,v in combinations(S,2)) for p in free)==2)
+    costs = {}
+    triangles = set()
+    for A in combinations(sorted(free),5):
+        if not valid(A):
+            continue
+        costs[A] = next(d for d in range(9) if any(valid(set(A)|set(K))
+                        for K in combinations(S,8-d)))
+        remaining = {s for s in S if not any(col(s,p,q) for p,q in combinations(A,2))}
+        H = {frozenset((u,v)) for u,v in combinations(remaining,2) if any(col(p,u,v) for p in A)}
+        if any(all(frozenset(e) in H for e in combinations(t,2)) for t in combinations(remaining,3)):
+            triangles.add(A)
+        if A == ((0,1),(0,3),(1,0),(2,2),(3,2)):
+            check(H == set(map(frozenset, combinations([(1,3),(3,1),(3,3)],2))))
+    best = {A for A,d in costs.items() if d == min(costs.values())}
+    check((min(costs.values()),len(best),len(best & triangles)) == (6,26,6))
+    check(((0,1),(0,3),(1,0),(2,2),(3,2)) in best)
+    print("  [OK] G4: 26 minimizers at cost six, six with a triangle.")
 
 
 def suite5(loaded):
@@ -1032,6 +1093,20 @@ def suite5(loaded):
         dj = json.load(open(os.path.join(REPO_ROOT, rel_j)))
         check(dj.get("result") == "UNSAT" and check_int(dj.get("r")) == exp_r and check_int(dj.get("target_k")) == exp_k,
               f"Decisive UNSAT JSON mismatch in {rel_j}: {dj}")
+    savings = [row["savings"] for board in anat.values() for row in board.values()]
+    check(sum(v > 0 for v in savings) == 19 and max(savings) == anat["F74_0"]["8"]["savings"] == 22)
+    replay = json.load(open(os.path.join(REPO_ROOT, "verification/bnb.json")))
+    expected = expected_unsat_tuples | {("C148",11,8), ("F74_0_emb_0_0",11,8),
+                                        ("F74_1_emb_0_0",12,8), ("F74_0_emb_0_0",12,9)}
+    check(len(replay) == 25 and {(j["input"], j["r"], j["target_k"]) for j in replay}
+          == {("data/"+b+".txt",r,k) for b,r,k in expected})
+    for j in replay:
+        with open(os.path.join(REPO_ROOT,j["input"]), "rb") as f:
+            check(hashlib.sha256(f.read()).hexdigest() == j["sha256"])
+        check(j["grid_n"] == 75 and j["result"] == "UNSAT" and j.get("solutions", []) == [])
+        if "solutions" not in j:
+            check(j["nodes"] == 0 and j["core_size"] == 0)
+    print("  [OK] All 25 replay records match the expected inputs and cases.")
     print("  [OK] All 23 stored minimizers verified + exact 21/21 (S,r,k) UNSAT log tuples + 4/4 decisive k>=8 UNSAT JSONs!")
 
 
@@ -1140,6 +1215,8 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=
             for r_i, idxs in row_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - row_c[r_i])
             for c_i, idxs in col_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - col_c[c_i])
             solver = cp_model.CpSolver()
+            solver.parameters.random_seed = 1
+            solver.parameters.linearization_level = 2
             solver.parameters.num_search_workers = cpsat_workers
             solver.parameters.max_time_in_seconds = cpsat_timeout
             st = solver.Solve(model)
@@ -1317,7 +1394,7 @@ def suite7(loaded, profiles):
     tex = open(os.path.join(REPO_ROOT, "lp_near_extremal_en.tex")).read()
 
     m_tab1 = re.search(r"\\label\{tab:master\}.*?\\bottomrule", tex, re.S)
-    check(m_tab1 is not None, "Table 1 not found in main.tex")
+    check(m_tab1 is not None, "Table 1 not found in lp_near_extremal_en.tex")
     tab1_body = m_tab1.group(0)
     t1_patterns = [
         ("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$"),
@@ -1366,11 +1443,11 @@ def suite7(loaded, profiles):
         exp_sha12 = canonical_sha256(pts)[:12]
         check(m_sha is not None and m_sha.group(1) == exp_sha12,
               f"Table 1 SHA-256 mismatch {label}: {cols[8]} != {exp_sha12}")
-    print("  [OK] Table 1 in main.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!")
+    print("  [OK] Table 1 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!")
 
     ulp = json.load(open(os.path.join(REPO_ROOT, "certificates/unified_support_lp_ax.json")))
     m_tab2 = re.search(r"\\label\{tab:lp_n75\}.*?\\bottomrule", tex, re.S)
-    check(m_tab2 is not None, "Table 2 not found in main.tex")
+    check(m_tab2 is not None, "Table 2 not found in lp_near_extremal_en.tex")
     tab2_body = m_tab2.group(0)
     for label, bpat in [("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$")]:
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab2_body, re.M)
@@ -1389,11 +1466,11 @@ def suite7(loaded, profiles):
             exp_val_str = f"{ref['k_LP_ax']:.3f}"
             check(val_str == exp_val_str, f"Table 2 k_LP mismatch {label} r={r}: {val_str} != {exp_val_str}")
             check(pr_int == ref["P_r"], f"Table 2 |P_r| mismatch {label} r={r}: {pr_int} != {ref['P_r']}")
-    print("  [OK] Table 2 in main.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!")
+    print("  [OK] Table 2 in lp_near_extremal_en.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!")
 
     anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
     m_tab3 = re.search(r"\\label\{tab:dmin\}.*?\\bottomrule", tex, re.S)
-    check(m_tab3 is not None, "Table 3 not found in main.tex")
+    check(m_tab3 is not None, "Table 3 not found in lp_near_extremal_en.tex")
     tab3_body = m_tab3.group(0)
     for k in range(1, 9):
         row_re = re.search(rf"^\s*{k}\s*&([^\n]+?)\\\\", tab3_body, re.M)
@@ -1415,11 +1492,11 @@ def suite7(loaded, profiles):
                       f"Table 3 F74_1 k=8 LB mismatch: {cols[2*idx]} != $\\ge {exp_lb}$")
     check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body,
           "Table 3 rho lower bounds mismatch")
-    print("  [OK] Table 3 in main.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!")
+    print("  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!")
 
     im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
     m_tab4 = re.search(r"\\label\{tab:forcing\}.*?\\bottomrule", tex, re.S)
-    check(m_tab4 is not None, "Table 4 not found in main.tex")
+    check(m_tab4 is not None, "Table 4 not found in lp_near_extremal_en.tex")
     tab4_body = m_tab4.group(0)
     exp_t4 = {
         "C148":  (75, 148,  2, 6, 7, 46, 67,  88,  0,  72),
@@ -1444,9 +1521,9 @@ def suite7(loaded, profiles):
         check(int(cols[4]) == r_sat == ulp[label]["r_sat"], f"Table 4 r_sat mismatch {label}")
         check(int(cols[5]) == r_crit, f"Table 4 r_crit mismatch {label}")
         exp_star = ""
-        m_fc = re.fullmatch(rf"\$\\le\s*(\d+){exp_star}\$\s*\(([0-9]+\.[0-9])\\%\)", cols[6])
+        m_fc = re.fullmatch(rf"\$(\d+){exp_star}\$\s*\(([0-9]+\.[0-9])\\%\)", cols[6])
         check(m_fc is not None and int(m_fc.group(1)) == fc_ub and m_fc.group(2) == f"{100.0*fc_ub/N:.1f}",
-              f"Table 4 fc+ mismatch {label}: {cols[6]}")
+              f"Table 4 tested subset size mismatch {label}: {cols[6]}")
         m_cp = re.search(r"(\d+)\s*\(([0-9]+\.[0-9])\\%\)", cols[7])
         check(m_cp is not None and int(m_cp.group(1)) == c_pref and m_cp.group(2) == f"{100.0*c_pref/N:.1f}",
               f"Table 4 c_pref mismatch {label}: {cols[7]}")
@@ -1455,7 +1532,7 @@ def suite7(loaded, profiles):
         check(m_cm is not None and int(m_cm.group(1)) == c_min == im[label]["minimal_core_size"]
               and m_cm.group(2) == f"{100.0*c_min/N:.1f}",
               f"Table 4 c_min mismatch {label}: {cols[9]}")
-    print("  [OK] Table 4 in main.tex verified cell-by-cell (10/10 rows x 10 columns exact)!")
+    print("  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows x 10 columns exact)!")
 
     glp = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
     for cname in ["C148", "F74_0_emb_0_0", "F74_1_emb_0_0"]:
@@ -1465,7 +1542,7 @@ def suite7(loaded, profiles):
               f"Global LP rational endpoints missing for {cname}")
     # Verify Appendix A coordinates match data/C148.txt in exact order
     m_app = re.search(r"\\label\{app:c148\}.*?\\endgroup", tex, re.S)
-    check(m_app is not None, "Appendix A not found in main.tex")
+    check(m_app is not None, "Appendix A not found in lp_near_extremal_en.tex")
     app_coords = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", m_app.group(0))]
     check(app_coords == loaded["C148"][1], f"Appendix A coordinates mismatch data/C148.txt (len {len(app_coords)})")
 
@@ -1477,14 +1554,14 @@ def suite7(loaded, profiles):
 
     # Check omega(G_r) sequence r=2..8 and r=11 from gr_clique_bounds_C148.json
     om_seq = ",\\, ".join(str(gr_c[str(r)]["omega_lb"]) for r in range(2, 9))
-    check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from main.tex")
-    check(f"\\omega(G_{{11}}(C_{{148}})) = {len(g11_c['clique_indices'])}" in tex, "omega(G_11) mismatch in main.tex")
-    check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from main.tex")
+    check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from lp_near_extremal_en.tex")
+    check(f"\\omega(G_{{11}}(C_{{148}})) = {len(g11_c['clique_indices'])}" in tex, "omega(G_11) mismatch in lp_near_extremal_en.tex")
+    check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from lp_near_extremal_en.tex")
     col_cnts = defaultdict(int)
     for c_id in g11_c["coloring"]:
         col_cnts[c_id] += 1
     same_col_pairs = sum(v * (v - 1) // 2 for v in col_cnts.values())
-    check(f"{same_col_pairs:,}".replace(",", "{,}") in tex, f"same-color pairs {same_col_pairs} missing from main.tex")
+    check(f"{same_col_pairs:,}".replace(",", "{,}") in tex, f"same-color pairs {same_col_pairs} missing from lp_near_extremal_en.tex")
 
     # Check global LP gap ratios strictly from glp certificate
     m_gaps = re.search(
@@ -1493,14 +1570,27 @@ def suite7(loaded, profiles):
         r"\\frac\{\\rho\(F_\{74,1\}\)\}\{\\rhoLP\(F_\{74,1\}\)\}\s*\\ge\s*([0-9]+\.[0-9]+)",
         tex, re.S,
     )
-    check(m_gaps is not None, "Global LP gap ratios display missing from main.tex")
+    check(m_gaps is not None, "Global LP gap ratios display missing from lp_near_extremal_en.tex")
     for idx_g, (cname, rho_lb) in enumerate([("C148", 12), ("F74_0_emb_0_0", 13), ("F74_1_emb_0_0", 13)], 1):
         hi_f = Fraction(glp[cname]["rho_LP_upper_frac"])
         exp_gap_trunc = f"{math.floor(100 * rho_lb / float(hi_f)) / 100:.2f}"
         check(m_gaps.group(idx_g) == exp_gap_trunc, f"Gap ratio mismatch {cname}: {m_gaps.group(idx_g)} != {exp_gap_trunc}")
 
     # Check polishing totals and LNS n=86 FEASIBLE range from lns_and_polishing_summary.json
+    trials = lns_c["c4_lns_padded_trials"]
+    check(len(trials) == 54 and len({(t["n"],t["keep_m"],t["trial"]) for t in trials}) == 54)
+    check(sum(t.get("cpsat_status")=="OPTIMAL" for t in trials) == 15)
+    check(sum(t.get("cpsat_status")=="FEASIBLE" for t in trials) == 13)
+    check(sum(t["status"]=="TOO_WIDE" for t in trials) == 26)
+    for keep, summary in lns_c["c4_lns_padded_summary_by_keep"].items():
+        group = [t for t in trials if t["keep_m"] == int(keep)]
+        check(len(group) == summary["trials"] == 9)
+        check(sum(t["status"]=="OPTIMAL_160_TRAPPED" for t in group) == summary["optimal_trapped"])
+        check(sum(t.get("cpsat_status")=="FEASIBLE" for t in group) == summary["time_limit"])
+        check(sum(t["cand_orbs"]>350 for t in group) == summary["too_wide"])
     pol_tot = lns_c["polishing_summary"]
+    for v in pol_tot.values():
+        check(v["attempts"] == v["sat"]+v["unsat"]+v["trivial_unsat"]+v["unknown"] == 62)
     tot_unsat = sum(pol_tot[g]["unsat"] for g in ["n86", "n88", "n90"])
     tot_triv = sum(pol_tot[g]["trivial_unsat"] for g in ["n86", "n88", "n90"])
     tot_unk = sum(pol_tot[g]["unknown"] for g in ["n86", "n88", "n90"])
@@ -1517,11 +1607,11 @@ def suite7(loaded, profiles):
     parts = sum(len(v["partial_cascades"]) for v in casc_c["boards"].values())
     check("$" + str(stalls) + "$ stalls" in tex and "$" + str(fulls) + "$ full recoveries" in tex and "exactly $" + str(parts) + "$ partial cascade" in tex,
           f"Cascade totals mismatch: {stalls}/{fulls}/{parts}")
-    print("  [OK] Appendix A (148/148 coords) and all certificate-derived inline numerical claims verified!")
+    print("  [OK] Appendix A (148/148 coords) and selected inline numbers verified.")
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 10 strong forcing sets (~150s)")
+    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 10 strong forcing sets (time depends on hardware)")
     ap.add_argument("--cpsat-workers", type=int, default=4, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 4)")
     ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-board CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
     args = ap.parse_args()

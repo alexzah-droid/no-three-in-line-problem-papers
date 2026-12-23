@@ -3,7 +3,7 @@
 Standalone zero-dependency exact-integer verifier for the 10 near-extremal
 no-three-in-line configurations analyzed in:
   "Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations"
-  by Alexander Zakharov (December 23, 2026).
+  by Aleksandr Zakharov (December 23, 2026).
 
 Verifies for every RLE file in ../data/:
   1. Valid Life/ntil RLE header (x = n, y = n) and exact grid size n.
