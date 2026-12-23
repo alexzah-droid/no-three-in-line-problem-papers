@@ -1,4 +1,4 @@
-24 distinct seeds. Pair counts for overlaps 0 through 9: [24, 28, 28, 16, 56, 56, 12, 20, 28, 8]
+26 distinct seeds. Pair counts for overlaps 0 through 9: [24, 28, 28, 24, 57, 64, 28, 28, 36, 8]
 D90 overlap 6 radius at most 162
 D92 overlap 3 radius at most 169
 D90 cropped size 170 overlap 10 radius at most 158

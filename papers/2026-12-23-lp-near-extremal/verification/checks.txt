@@ -11,7 +11,7 @@
   [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
   [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
   [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
-  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact symmetry groups verified for the original ten boards (Table 1)!
   [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
 
 === SUITE 2: Global Line-Incidence LP on G_75 (Pure-Python Exact Integer Check) ===
@@ -43,13 +43,13 @@
   [OK] D98: all lines at 8 and N, 784 endpoint sites in P8.
   [OK] D98  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.549076 < 15)
 
-=== SUITE 4: Compatibility Graphs G_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===
-  [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|=1,002,915 exact, clique==P_5 (405), proper 405-coloring across all 662,600 same-color pairs!
+=== SUITE 4: Compatibility Graphs Gamma_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===
+  [OK] Gamma_11(C_148): set(vertices)==P_11 (4,857), |E|=1,002,915 exact, clique==P_5 (405), proper 405-coloring across all 662,600 same-color pairs!
   [OK] r=5: no clique meets all 8 colors, omega=7
   [OK] r=8: no clique meets all 77 colors, omega=76
   [OK] r=9: 407 core vertices, no 127-clique with up to two skipped colors. Maximum 126.
   [OK] r=10: 216-clique, pruning 985 -> 412 -> 405, 109 incompatible classes cover 282 cells. Cover bound 232. Exact upper bound 216 requires replay_mis.py.
-  [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!
+  [OK] Gamma_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!
   [OK] All 286 triples in B are separately insertable within nine deletions.
   [OK] G4: 26 minimizers at cost six, six with a triangle.
 
@@ -82,14 +82,40 @@ T: all 4960 triples cost at most 11
   [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!
 
 === SUITE 7: Manuscript vs. records and metadata ===
-  [OK] Table 1 numerical, symmetry and digest fields verified (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
-  [OK] Table 2: 18 entries agree with stored numerical values, support sizes and markers.
-  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!
-  [OK] Table 6: ten rows, including search bounds and final partial counts.
-  [OK] Table 3 subset counts, Table 5 runtimes and 99 archived node counts.
+  [OK] Table 1 numerical, symmetry and digest fields verified (11/11 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
+  [OK] Table 2: 24 entries agree with stored numerical values, support sizes and markers.
+  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (32 witness costs and graph sizes, stated radius bounds)!
+  [OK] Table 6: eleven rows, including cyclic cores and partial counts.
+  [OK] Table 3 subset counts, Table 5 runtimes and 108 archived node counts.
   [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.
+T148: nine exclusion records checked for provenance, support and status
+{'sha256': '09ecc04d526c9fb3c6d6d0cf48f15de28dccdff6a54d08f9031c8cee965827b5', 'overlaps': {'C148': [3, 7], 'F74_0': [5, 6], 'F74_1': [8, 6]}, 'blockers': {3: 44, 4: 124, 5: 276, 6: 524, 7: 852, 8: 840, 9: 900, 10: 696, 11: 524, 12: 352, 13: 164, 14: 112, 15: 40, 16: 20, 17: 4, 18: 4, 74: 1}, 'mean': 8.712433814131824, 'singletons': [[24, 50], [24, 50]]}
+verified clique and colors 444
+7 [24, 0] {11: 24}
+T148: geometry, insertion witnesses, 29 reduced graphs and subset examples verified
+sevens multiplicity Counter({8: 8, 16: 4, 2: 4, 1: 4, 4: 4}) exchanges 156 triangle sets 4
+eights multiplicity Counter({8: 4, 1: 1}) exchanges 33 triangle sets 0
+r  |P_r|  k_ax = k_all
+0 0 0
+1 0 0
+2 0 0
+3 44 2
+4 168 19/5
+5 444 418405/70476
+6 968 8
+7 1820 9
+8 2660 10
+9 3560 11
+10 4256 12
+r_sat = r_sat_all = 6, endpoint r = 148 on P7
+global 1418248306496/1144149661023 1.2395653775118236 active X/Y/W 144 396 520
+rcrit, c_pref, g_pref 46 109 0
+prefix 67 13 6 [5, 1, 2, 2, 2, 3, 4, 3, 3, 9, 18, 27, 2]
+cyclic 65 22 16 [2, 3, 2, 4, 4, 4, 2, 4, 2, 3, 5, 1, 11, 14, 22]
+best 62 15 11 [2, 2, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 1, 5, 4, 3, 3, 6, 3, 8, 19, 10]
+T148 certificates passed. Search completeness requires the separate replays.
 
-Seven suites completed in 327.20s.
+Seven suites and T148 checks completed in 410.65s.
 Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.
 Stored records only: exclusions, numerical LP table, historical summaries,
 budget-ten independent-set exclusion and completeness of the t-set families.

@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <charconv>
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -398,23 +399,22 @@ int main(int argc, char** argv) {
         deg[i] = (int)adj[i].size();
         if (deg[i] < target_k - 1) q.push_back(i);
     }
-    int head = 0;
-    while (head < (int)q.size()) {
+    std::size_t head = 0;
+    while (head < q.size()) {
         int u = q[head++];
         if (!alive[u]) continue;
         alive[u] = 0;
         for (int v : adj[u]) {
-            if (alive[v]) {
-                deg[v]--;
-                if (deg[v] < target_k - 1) q.push_back(v);
-            }
+            // Degrees only decrease. Enqueue v once, when it first falls below the threshold.
+            if (alive[v] && --deg[v] == target_k - 2) q.push_back(v);
         }
     }
 
     vector<int> core_old_idx;
     for (int i = 0; i < M; i++) if (alive[i]) core_old_idx.push_back(i);
     int C = (int)core_old_idx.size();
-    cout << "INFO (" << (target_k - 1) << ")-core size=" << C << " (peeled " << (M - C) << " vertices)" << endl;
+    cout << "INFO (" << (target_k - 1) << ")-core size=" << C << " (peeled " << (M - C) << " vertices, "
+         << q.size() << " queue entries)" << endl;
 
     if (C < target_k) {
         auto t_end = chrono::steady_clock::now();

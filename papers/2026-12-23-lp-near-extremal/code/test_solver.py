@@ -34,6 +34,21 @@ with tempfile.TemporaryDirectory() as work:
                     raise ValueError(sol)
 print('G4: 72/72 decisions agree with direct enumeration. SAT witnesses checked.')
 
+# With r=1 only pairs on the occupied row are incompatible. The three
+# vertices of degree 20 start the queue, then the other 20 cross below 22.
+# Further decrements must not enqueue any of them again.
+with tempfile.TemporaryDirectory() as work:
+    src = Path(work,'input.txt')
+    dst = Path(work,'output.json')
+    src.write_text('0 0\n1 0')
+    proc = subprocess.run([sys.argv[1],str(src),'1','23','1',str(dst),'5'],
+                          check=True,text=True,capture_output=True)
+    data = json.loads(dst.read_text())
+    if (data['result'],data['reason'],data['Pr_size'],data['compat_edges'],data['core_size']) != (
+            'UNSAT','core_empty',23,250,0) or 'peeled 23 vertices, 23 queue entries)' not in proc.stdout:
+        raise ValueError((data,proc.stdout))
+print('G5: each of the 23 peeled vertices was queued exactly once.')
+
 # Independent check on C148. For a fixed insertion set, every triple
 # with one new point requires a deletion from a pair, and every triple
 # with two new points requires a particular deletion. Branch on the first
