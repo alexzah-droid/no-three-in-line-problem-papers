@@ -8,7 +8,15 @@ Reference environment: macOS 26.7.3, x86-64, Intel Core i5-1038NG7, 16 GiB RAM, 
 
 Run the integrity check in any clean checkout using its own manifest. A manuscript cannot contain the digest of a manifest that includes its own final bytes. The data and code snapshot therefore precedes the commit inserting the link and digest. The final manifest also covers the updated TeX, PDF and snapshot instructions. All calculation inputs and verification programs are identical between these two commits.
 
-This checkout is the data and code snapshot. Run `sha256sum -c MANIFEST.sha256` here. On macOS use `shasum -a 256` in place of `sha256sum`.
+To reproduce the printed digest, run the following in a separate clean clone, from the paper directory. The checkout uses the data and code commit linked on the first page.
+
+~~~sh
+git checkout --detach 54a9f4eb4ed82c34f5bf8eae1af2cbb5e7c0d400
+sha256sum MANIFEST.sha256
+sha256sum -c MANIFEST.sha256
+~~~
+
+The first digest must be `c0f27d8df17a96f1aa46d647bdb53c648a803d44e52ff70859ac3cf8fe0d93bf`. On macOS use `shasum -a 256` in place of `sha256sum`.
 
 ## Integrity, geometry and tables
 

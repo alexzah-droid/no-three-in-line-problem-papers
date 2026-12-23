@@ -69,7 +69,7 @@ For eleven configurations we certify the first budget from which a support-restr
 
 \noindent\textbf{Keywords.} No-three-in-line problem, local search, vertex cover, linear programming.\\
 \textbf{MSC 2020.} 52C10, 05C69, 90C05.\\
-\textbf{Data and code.} See \path{REPRODUCE.md} in the accompanying data and code snapshot.
+\textbf{Data and code.} \href{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/54a9f4eb4ed82c34f5bf8eae1af2cbb5e7c0d400/papers/2026-12-23-lp-near-extremal}{GitHub, \texttt{2026-12-23-lp-near-extremal} (commit \texttt{54a9f4eb4e})}
 
 \section{Introduction}
 
@@ -788,7 +788,9 @@ S=\{(0,0),(0,2),(1,2),(1,3),(2,0),(2,1),(3,1),(3,3)\}.
 Here $b_{\min}=2$. Enumerating all $\binom{8}{5}=56$ candidate sets gives 26 minimizers of cost six. Six have a triangle. For example, for $A=\{(0,1),(0,3),(1,0),(2,2),(3,2)\}$ the triangle has vertices $(1,3),(3,1),(3,3)$.
 
 \paragraph{Reproducibility.}
-The accompanying data and code snapshot contains coordinates, exact checks, replay commands and runtime records. Its \path{MANIFEST.sha256} covers all other files in the paper directory. Numerical LP values are checked separately. Search exclusions and completeness of the enumerations require exhaustive replays. Successful propagation proves uniqueness by Lemma~\ref{lem:soundness}. For the smaller 60-point set we rely on the alternative-completion search. The unique minimum deletion set for the symmetric eight-set follows directly from its twelve paths.
+The package on the first page contains coordinates, exact checks, replay commands and runtime records. The linked snapshot precedes the insertion of this citation. Its \path{MANIFEST.sha256} has SHA-256 digest
+\begin{center}\footnotesize\texttt{c0f27d8df17a96f1aa46d647bdb53c648a803d44e52ff70859ac3cf8fe0d93bf}\end{center}
+The final manifest changes because it also covers the revised manuscript and snapshot instructions. Numerical LP values are checked separately. Search exclusions and completeness of the enumerations require exhaustive replays. Successful propagation proves uniqueness by Lemma~\ref{lem:soundness}. For the smaller 60-point set we rely on the alternative-completion search. The unique minimum deletion set for the symmetric eight-set follows directly from its twelve paths.
 
 \paragraph{Acknowledgments.}
 We thank Thomas Prellberg for sharing his quarter-turn symmetric configuration. Automated reviews by Grok, Claude and OpenAI Codex (called Astra here) helped identify prior work, cyclic minimizers and stronger compatibility examples. Claude supplied the quadruple example. Claude and Astra independently identified the exact budget-nine clique number. Astra supplied the $F_{74,1}$ witness, the budget-ten certificates, the axial count and the two cropped examples. In subsequent reviews Claude and Astra identified the reduction to the five-blocker layer. Astra reported the independent-set bound, higher-order test counts, seven-set classification, all-line endpoints and cyclic pruning orders. In the latest round Claude identified the missing budget-twelve search on $C_{148}$, the unrestricted four-point maximum and the 60-point forcing set. Astra supplied the explicit false positive on $C_{148}$ and pointed out that the propagation core could be reduced for strong forcing. We reproduced the reported bounds used here with the accompanying programs. Codex assisted with the English text, programs in \path{code/} and \path{thomas/}, plots and reruns. The author is responsible for the manuscript and its computational claims. The name Astra here refers to the review tool. We cite AstraDiscreteLab-20261121 separately under its public account name and make no claim about its operator.
