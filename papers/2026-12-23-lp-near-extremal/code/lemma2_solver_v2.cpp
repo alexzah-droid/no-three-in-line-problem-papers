@@ -18,17 +18,17 @@ static inline int omp_get_max_threads() { return 1; }
 
 using namespace std;
 
-struct Bits148 {
+struct Bits192 {
     uint64_t w[3] = {0, 0, 0};
     inline void set(int i) { w[i >> 6] |= (1ULL << (i & 63)); }
     inline bool test(int i) const { return (w[i >> 6] >> (i & 63)) & 1ULL; }
     inline int popcount() const {
         return __builtin_popcountll(w[0]) + __builtin_popcountll(w[1]) + __builtin_popcountll(w[2]);
     }
-    inline Bits148 operator|(const Bits148& o) const {
+    inline Bits192 operator|(const Bits192& o) const {
         return {{w[0] | o.w[0], w[1] | o.w[1], w[2] | o.w[2]}};
     }
-    inline Bits148 operator&(const Bits148& o) const {
+    inline Bits192 operator&(const Bits192& o) const {
         return {{w[0] & o.w[0], w[1] & o.w[1], w[2] & o.w[2]}};
     }
 };
@@ -52,7 +52,7 @@ struct Edge {
     uint8_t u, v;
 };
 
-bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, Bits148& out_cover) {
+bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, Bits192& out_cover) {
     if (edges.empty()) {
         out_tau = 0;
         out_cover = {};
@@ -60,7 +60,7 @@ bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, 
     }
     if (limit <= 0) return false;
 
-    Bits148 matched = {};
+    Bits192 matched = {};
     int match_sz = 0;
     for (const auto& e : edges) {
         if (!matched.test(e.u) && !matched.test(e.v)) {
@@ -95,16 +95,16 @@ bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, 
         if (e.u != max_v && e.v != max_v) e1.push_back(e);
     }
     int best_tau = limit + 1;
-    Bits148 best_cov = {};
+    Bits192 best_cov = {};
     int t1 = 0;
-    Bits148 c1 = {};
+    Bits192 c1 = {};
     if (mvc_at_most(e1, limit - 1, num_S, t1, c1)) {
         best_tau = 1 + t1;
         best_cov = c1;
         best_cov.set(max_v);
     }
 
-    Bits148 nbrs = {};
+    Bits192 nbrs = {};
     for (const auto& e : edges) {
         if (e.u == max_v) nbrs.set(e.v);
         else if (e.v == max_v) nbrs.set(e.u);
@@ -118,7 +118,7 @@ bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, 
             if (!nbrs.test(e.u) && !nbrs.test(e.v)) e2.push_back(e);
         }
         int t2 = 0;
-        Bits148 c2 = {};
+        Bits192 c2 = {};
         if (mvc_at_most(e2, lim2, num_S, t2, c2)) {
             best_tau = n_nbrs + t2;
             best_cov = c2 | nbrs;
@@ -135,12 +135,12 @@ bool mvc_at_most(const vector<Edge>& edges, int limit, int num_S, int& out_tau, 
 
 bool check_d_at_most(
     const vector<int>& A_indices,
-    const Bits148& F_mask,
+    const Bits192& F_mask,
     const vector<vector<Edge>>& ep_edges,
     int r,
     int num_S,
     int& out_d,
-    Bits148& out_R
+    Bits192& out_R
 ) {
     int f_sz = F_mask.popcount();
     if (f_sz > r) return false;
@@ -148,7 +148,7 @@ bool check_d_at_most(
 
     // A matching in the residual graph lower-bounds the number of
     // further deletions. Stop early before allocating or sorting edges.
-    Bits148 used = F_mask;
+    Bits192 used = F_mask;
     int left = rem;
     for (int p : A_indices) {
         for (const auto& e : ep_edges[p]) {
@@ -178,7 +178,7 @@ bool check_d_at_most(
     }
 
     int tau = 0;
-    Bits148 cov = {};
+    Bits192 cov = {};
     if (!mvc_at_most(h_edges, rem, num_S, tau, cov)) return false;
     out_d = f_sz + tau;
     out_R = F_mask | cov;
@@ -242,6 +242,8 @@ int main(int argc, char** argv) {
         cerr << "ERROR: |S|=" << m << " outside supported range [2, 192]\n";
         return 2;
     }
+    // No exchange can delete more than S. Bound the cover sentinel as well.
+    r = min(r, m);
     int64_t grid_cells = (int64_t)N * (int64_t)N;
     vector<uint8_t> in_S((size_t)grid_cells, 0);
     for (const auto& p : S) {
@@ -320,10 +322,11 @@ int main(int argc, char** argv) {
                 << "  \"target_k\": " << target_k << ",\n"
                 << "  \"result\": \"UNSAT\",\n"
                 << "  \"reason\": \"P_r_too_small\",\n"
-                << "  \"P_r_size\": " << M << ",\n"
+                << "  \"Pr_size\": " << M << ",\n"
                 << "  \"elapsed_sec\": " << tot_sec << ",\n"
                 << "  \"solutions\": []\n"
                 << "}\n";
+            out.close();
             if (!out.good()) {
                 cerr << "ERROR: Failed writing certificate output file: " << cert_out << "\n";
                 return 2;
@@ -336,11 +339,13 @@ int main(int argc, char** argv) {
     uint64_t total_pairs = (uint64_t)M * (M - 1) / 2;
     atomic<uint64_t> compat_pairs{0};
 
+    #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic, 16)
+    #endif
     for (int i = 0; i < M; i++) {
         vector<int> pair_vec = {i, 0};
         for (int j = i + 1; j < M; j++) {
-            Bits148 Fij = {};
+            Bits192 Fij = {};
             int fcnt = 0;
             for (int w = 0; w < m; w++) {
                 if (collinear(Pr[i], Pr[j], S[w])) {
@@ -351,7 +356,7 @@ int main(int argc, char** argv) {
             }
             if (fcnt > r) continue;
             int dval = 0;
-            Bits148 Rmask = {};
+            Bits192 Rmask = {};
             pair_vec[1] = j;
             if (check_d_at_most(pair_vec, Fij, ep_edges, r, m, dval, Rmask)) {
                 is_compat[i][j] = is_compat[j][i] = 1;
@@ -408,10 +413,16 @@ int main(int argc, char** argv) {
         cout << "RESULT UNSAT reason=core_empty core_size=" << C << " time=" << tot_sec << "s" << endl;
         if (!cert_out.empty()) {
             ofstream out(cert_out);
-            out << "{\"r\":" << r << ",\"target_k\":" << target_k << ",\"result\":\"UNSAT\","
+            if (!out) {
+                cerr << "Cannot open " << cert_out << "\n";
+                return 2;
+            }
+            out << "{\"reason\":\"core_empty\",\"solutions\":[],\"r\":" << r << ",\"target_k\":" << target_k << ",\"result\":\"UNSAT\","
                 << "\"Pr_size\":" << M << ",\"compat_edges\":" << compat_pairs.load()
                 << ",\"total_pairs\":" << total_pairs
                 << ",\"core_size\":" << C << ",\"nodes\":0,\"elapsed_sec\":" << tot_sec << "}\n";
+            out.close();
+            if (!out) return 2;
         }
         return 0;
     }
@@ -448,7 +459,7 @@ int main(int argc, char** argv) {
         Cep[i] = ep_edges[degen_order[i]];
     }
     vector<vector<uint8_t>> ccompat(C, vector<uint8_t>(C, 0));
-    vector<vector<Bits148>> cFpair(C, vector<Bits148>(C));
+    vector<vector<Bits192>> cFpair(C, vector<Bits192>(C));
     vector<vector<int>> c_fwd(C);
     int max_fwd_deg = 0;
     for (int i = 0; i < C; i++) {
@@ -456,7 +467,7 @@ int main(int argc, char** argv) {
             if (is_compat[degen_order[i]][degen_order[j]]) {
                 ccompat[i][j] = ccompat[j][i] = 1;
                 c_fwd[i].push_back(j);
-                Bits148 Fij = {};
+                Bits192 Fij = {};
                 for (int w = 0; w < m; w++) {
                     if (collinear(Cpts[i], Cpts[j], S[w])) Fij.set(w);
                 }
@@ -473,7 +484,9 @@ int main(int argc, char** argv) {
 
     atomic<uint64_t> tot_nodes{0}, tot_pcol{0}, tot_pF{0}, tot_pmvc{0}, tot_pcand{0}, tot_pcolor{0};
 
+    #ifdef _OPENMP
     #pragma omp parallel
+    #endif
     {
         SolverStats st;
         vector<int> cur_A;
@@ -527,7 +540,7 @@ int main(int argc, char** argv) {
         };
 
         // Precondition: every u in cands ALREADY satisfies collinearity & d_S(cur_A U {u}) <= r!
-        auto dfs = [&](auto&& self, const vector<int>& cands, const Bits148& F_cur) -> void {
+        auto dfs = [&](auto&& self, const vector<int>& cands, const Bits192& F_cur) -> void {
             if (stop_flag.load(memory_order_relaxed)) return;
             int k = (int)cur_A.size();
             int need = target_k - k;
@@ -549,7 +562,7 @@ int main(int argc, char** argv) {
                 int v = cands[idx];
                 st.nodes++;
 
-                Bits148 F_new = F_cur;
+                Bits192 F_new = F_cur;
                 for (int a = 0; a < k; a++) {
                     F_new = F_new | cFpair[cur_A[a]][v];
                 }
@@ -558,7 +571,7 @@ int main(int argc, char** argv) {
 
                 if ((int)cur_A.size() == target_k) {
                     int dval = 0;
-                    Bits148 Rmask = {};
+                    Bits192 Rmask = {};
                     if (check_d_at_most(cur_A, F_new, Cep, r, m, dval, Rmask)) {
                         vector<Pt> A_pts, R_pts;
                         for (int u : cur_A) A_pts.push_back(Cpts[u]);
@@ -595,7 +608,7 @@ int main(int argc, char** argv) {
                         st.prune_collinear++;
                         continue;
                     }
-                    Bits148 Fu = F_new | cFpair[v][u];
+                    Bits192 Fu = F_new | cFpair[v][u];
                     for (int a = 0; a < k; a++) Fu = Fu | cFpair[cur_A[a]][u];
                     if (Fu.popcount() > r) {
                         st.prune_F++;
@@ -603,7 +616,7 @@ int main(int argc, char** argv) {
                     }
                     cur_A.push_back(u);
                     int dval = 0;
-                    Bits148 Rmask = {};
+                    Bits192 Rmask = {};
                     bool ok = check_d_at_most(cur_A, Fu, Cep, r, m, dval, Rmask);
                     cur_A.pop_back();
                     if (!ok) {
@@ -623,7 +636,9 @@ int main(int argc, char** argv) {
             }
         };
 
+        #ifdef _OPENMP
         #pragma omp for schedule(dynamic, 1)
+        #endif
         for (int i = 0; i < C; i++) {
             if (stop_flag.load(memory_order_relaxed)) continue;
             if ((int)c_fwd[i].size() < target_k - 1) {
@@ -633,10 +648,10 @@ int main(int argc, char** argv) {
             cur_A.clear();
             cur_A.push_back(i);
             st.nodes++;
-            Bits148 F0 = {};
+            Bits192 F0 = {};
             if (target_k == 1) {
                 int dval = 0;
-                Bits148 Rmask = {};
+                Bits192 Rmask = {};
                 if (check_d_at_most(cur_A, F0, Cep, r, m, dval, Rmask)) {
                     vector<Pt> A_pts = {Cpts[i]}, R_pts;
                     for (int si = 0; si < m; si++) if (Rmask.test(si)) R_pts.push_back(S[si]);
@@ -721,6 +736,7 @@ int main(int argc, char** argv) {
             out << "]}";
         }
         out << "]\n}\n";
+        out.close();
         if (!out.good()) {
             cerr << "ERROR: Failed writing certificate output file: " << cert_out << "\n";
             return 2;

@@ -4,7 +4,11 @@ Aleksandr Zakharov · December 23, 2026 · English preprint
 
 [Read the paper](lp_near_extremal_en.pdf) · [LaTeX source](lp_near_extremal_en.tex) · [Reproduce the results](REPRODUCE.md) · [Submission metadata](arxiv/metadata.txt)
 
-On one 148-point configuration in a 75 by 75 grid, eleven deletions allow at most seven simultaneous insertions. Yet a set of thirteen candidates passes every triple test, with at most nine deletions per triple. Different triples can use different deletions. The three lower bounds on the number of deletions required for an improvement are 12, 13 and 13. The existence of a 149-point configuration remains undecided by these local tests.
+On the 148-point configuration `C148`, eleven deletions permit at most seven simultaneous insertions. Yet a set of thirteen outside points passes all 715 four-point tests with separate deletions. Inserting that whole set costs 23 deletions. A second example of 32 points passes all 4,960 triple tests at the same budget.
+
+The 24 minimum deletion costs for one through eight insertions on the three boards of side 75 are exact. Two optimal witnesses have cyclic reduced graphs. The radius lower bounds are 12, 13 and 13 on those boards, and 10 or 11 on each of seven larger boards. These are local results. They leave the existence of 149 points in general position on the 75 by 75 grid open.
+
+A configuration of 149 or 150 points could share at most 136 points with any symmetry image of C148 and at most 135 with any image of either embedded solution. The [overlap check](code/check_symmetry.py) enumerates 24 distinct images and checks all 276 pairs. The largest intersection between different seeds is nine.
 
 ## Start here
 
@@ -14,20 +18,22 @@ From this directory, verify the files, run the standard-library checks and creat
 sha256sum -c MANIFEST.sha256
 python3 -I -B code/verify_rle.py --exhaustive
 python3 -I -B code/verify_all.py
+python3 -I -B code/check_symmetry.py
 OUT=$(mktemp -d)
 python3 -I -B code/package_arxiv.py "$OUT/lp_near_extremal_arxiv.tar.gz"
 ~~~
 
 On macOS use `shasum -a 256 -c MANIFEST.sha256`. The source bundle contains the English manuscript with embedded bibliography and three vector figures. All four files are in this directory tree. The [metadata](arxiv/metadata.txt) is for manual entry. No upload is performed.
 
-The standard checks validate witnesses, rational inequalities, archived solver records and all four tables. Follow [the replay instructions](REPRODUCE.md) to repeat the 25 exclusion searches, ten uniqueness tests and numerical LP checks. A solver status alone cannot establish infeasibility.
+The standard checks verify feasibility, explicit costs, rational inequalities and propagation. They also compare all four tables with the records. The [solver instructions](REPRODUCE.md) repeat 99 exclusion searches, ten uniqueness tests and the numerical LP calculations. Reading a recorded status alone cannot establish infeasibility.
 
 ## Evidence
 
-- [Certificates](certificates/) contain rational primal and dual data, cliques, colorings, propagation cores, cascades and historical search summaries.
-- [Phase 2](phase2/) and [phase 3](phase3/) contain search records and 23 witnesses, including [seven simultaneous insertions](phase3/minA_C148_k7_r11.json).
-- [Phase 4](phase4/) and [phase 7](phase7/) contain subsets and propagation records. The [92-point subset on P92](certificates/forcing_set_P92_size92.json) is stored separately.
-- [Replay results](verification/), [source code](code/) and [figures](figures/) accompany the manuscript. The [manifest](MANIFEST.sha256) covers every file except itself.
+- [Two cyclic minimizers and three compatibility examples](certificates/local_examples.json) include explicit insertions, deletion witnesses, cycles and subset-cost distributions. [Independent cover checks](code/local_checks.py) branch on edge endpoints and reconstruct the 32-point example.
+- [Phase 2](phase2/) and [phase 3](phase3/) contain earlier exclusion records and 23 forest representatives. The 24th table entry uses the `F74_1` witness in `local_examples.json`.
+- [Rational LP certificates](certificates/) and the [comparison of line models](verification/line-comparison.txt) distinguish the axial relaxation from the full model. The [phase 7 data dictionary](phase7/README.md) explains historical values and indexing.
+- [Phase 4](phase4/) and [phase 7](phase7/) contain fixed subsets and propagation records. The [92-point subset on P92](certificates/forcing_set_P92_size92.json) is stored separately.
+- [Replay results](verification/), [source code](code/) and [figures](figures/) accompany the manuscript. The [manifest](MANIFEST.sha256) covers all other tracked files in this folder.
 
 ## Configurations
 
@@ -49,4 +55,12 @@ All 10 benchmark configurations are stored in standard Life / `ntil` RLE format 
 | `D96` | 96 | 184 | 8 | `3de1d3a2ce2d` | [`data/D96_n96_k184.rle`](data/D96_n96_k184.rle) |
 | `D98` | 98 | 188 | 8 | `f98cd676b119` | [`data/D98_n98_k188.rle`](data/D98_n98_k188.rle) |
 
-Plain whitespace-separated coordinate files (`x y`, one point per line) for the three $n = 75$ boards are also provided in `data/C148.txt`, `data/F74_0_emb_0_0.txt`, and `data/F74_1_emb_0_0.txt` for direct use with `code/lemma2_solver_v2.cpp`.
+The C++ solver reads whitespace-separated coordinates (`x y`), one pair per line. All ten text inputs are in [data](data/). The seven larger inputs are lexicographically sorted decodings of the RLE files.
+
+## Provenance
+
+The two embedded solutions use the orientation in the [C148 note](../crystal-75-c148/c148_en.tex), with zero offset. Their identifiers in Flammenkamp's `all_known_solutions` snapshot are one-based lines 431,023 and 431,024. The SHA-256 reported in that note is `40951f87a20bc206462bdd531f55c85a1ef0616e13dae857cf6afd141cbee8a0`. This identifies the cited snapshot. The checker works directly from the supplied coordinates.
+
+In the [pinned catalogue](https://github.com/ThomasPrellberg/ntil/blob/5537561d6a5e891808a0e0b4fa58a826c81aff73/data/records.json), transpose the record at 74 to obtain `F74_0`. Direct records at 90, 92, 94, 96 and 98 need no change. Extend the boards of side 89 and 91 by an empty right column and bottom row for `P90` and `P92`. The catalogue credits kiro_conic for the direct boards at 90 and 92, JackYBT (Gemini and Codex) for the other five, and Harrison Green for the 80-square seed in Appendix B.
+
+We compared the source records with the [23 December snapshot](https://github.com/ThomasPrellberg/ntil/tree/3834f5d2da1010ee143f48594851db405c1d09c5). All eight source boards and the 80-square seed agree. The [companion note on 35 lower bounds](../ntil-tabu-records/) gives the same catalogue bounds for the six sides considered here. In particular 148 at side 75 follows by padding the side-74 record. It is not a proof of maximality.

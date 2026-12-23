@@ -141,7 +141,7 @@ def main():
     paper_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     data_dir = os.path.join(paper_dir, "data")
 
-    print(f"Verifying {len(EXPECTED_BOARDS)} RLE configurations in {data_dir} ...")
+    print(f"Verifying {len(EXPECTED_BOARDS)} RLE configurations in data ...")
     for label, fname, n_exp, N_exp, delta_exp, sha12_exp in EXPECTED_BOARDS:
         fpath = os.path.join(data_dir, fname)
         check(os.path.isfile(fpath), f"Missing file: {fpath}")

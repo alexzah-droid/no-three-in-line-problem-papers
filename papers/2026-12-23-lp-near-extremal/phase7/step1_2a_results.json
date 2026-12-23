@@ -6,9 +6,9 @@
     "density": 1.866667,
     "deficit": 12,
     "source": "direct boards/90.rle (kiro_conic)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n90_k168.rle",
+    "rle_file": "data/D90_n90_k168.rle",
     "verified_T0": true,
-    "sha256": "eaf12c881e596f68491154d1a97015b680b1b95a0f205ddd9546cf76ded98df5",
+    "rle_sha256": "d1547b1f196204f8ad006c05cc565f0fb89a66518a1213dd7ec548dc9785a34c",
     "symmetry": {
       "group": "C4 (rot4)",
       "order": 4,
@@ -323,6 +323,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -580,9 +581,9 @@
     "density": 1.911111,
     "deficit": 8,
     "source": "padded from boards/89.rle (JackYBT)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n90_k172.rle",
+    "rle_file": "data/P90_n90_k172.rle",
     "verified_T0": true,
-    "sha256": "fd4b1ed9bfee78aeb349e77793023625f47b85a15306e2fc95c85099e78050a8",
+    "rle_sha256": "231e0f643ff09e2a4f45f97b7927223e9954c577c6eed58874107782658d2b14",
     "symmetry": {
       "group": "trivial (none)",
       "order": 1,
@@ -911,6 +912,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -1172,9 +1174,9 @@
     "density": 1.869565,
     "deficit": 12,
     "source": "direct boards/92.rle (kiro_conic)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n92_k172.rle",
+    "rle_file": "data/D92_n92_k172.rle",
     "verified_T0": true,
-    "sha256": "bdd1174451bb4479f4cc624b6974eda03889e8227078457cd42067c07e295ae0",
+    "rle_sha256": "2ab01306dbe19793294a358b23d98115d78abde7f77657e26add03c4bdeb956c",
     "symmetry": {
       "group": "C4 (rot4)",
       "order": 4,
@@ -1500,6 +1502,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -1761,9 +1764,9 @@
     "density": 1.891304,
     "deficit": 10,
     "source": "padded from boards/91.rle (JackYBT)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n92_k174.rle",
+    "rle_file": "data/P92_n92_k174.rle",
     "verified_T0": true,
-    "sha256": "6b4ba7244828859bf4442d8c4ac457241cccb3641b73f6c3265792ac96d80d67",
+    "rle_sha256": "5885c6f811d50f9672b6a008bacb60ce8b7c8ea020a4665c130ad51966334e62",
     "symmetry": {
       "group": "trivial (none)",
       "order": 1,
@@ -2108,6 +2111,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -2371,9 +2375,9 @@
     "density": 1.914894,
     "deficit": 8,
     "source": "direct boards/94.rle (JackYBT)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n94_k180.rle",
+    "rle_file": "data/D94_n94_k180.rle",
     "verified_T0": true,
-    "sha256": "0a0719057cd96c1bec22f0a1afb01007c274745fc60a18ead64de1b17e7e8aa0",
+    "rle_sha256": "66397e782e9bb46386a8ccd2a195ca43f42c778cb2f946569c1f3f505ec33efa",
     "symmetry": {
       "group": "C4 (rot4)",
       "order": 4,
@@ -2712,6 +2716,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -2981,9 +2986,9 @@
     "density": 1.916667,
     "deficit": 8,
     "source": "direct boards/96.rle (JackYBT)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n96_k184.rle",
+    "rle_file": "data/D96_n96_k184.rle",
     "verified_T0": true,
-    "sha256": "1f658532e0c414c88cb864c315c33943317bb16f536c9ecd414db16e1e269ae1",
+    "rle_sha256": "0de7af93cb7928852c0d72e272871ec8bc8b601fee35f9a5a10f19fba91724e4",
     "symmetry": {
       "group": "C2 (rot2)",
       "order": 2,
@@ -3329,6 +3334,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,
@@ -3602,9 +3608,9 @@
     "density": 1.918367,
     "deficit": 8,
     "source": "direct boards/98.rle (JackYBT)",
-    "rle_file": "/workspace/c148-structural-research/phase7/seed_n98_k188.rle",
+    "rle_file": "data/D98_n98_k188.rle",
     "verified_T0": true,
-    "sha256": "739f4bc8af5065074fc74c948558a2b15cb426ca89717b8e27a0af5f451d27db",
+    "rle_sha256": "b711b0bd2492f176d79bc804197d0ab4328c5649c273eeb6aab416fb77d91e37",
     "symmetry": {
       "group": "C4 (rot4)",
       "order": 4,
@@ -3940,6 +3946,7 @@
       ]
     },
     "support_restricted_lp": {
+      "note": "Historical series. See phase7/README.md for the model distinction. Use certificates/unified_support_lp_ax.json for the paper.",
       "rows": [
         {
           "r": 2,

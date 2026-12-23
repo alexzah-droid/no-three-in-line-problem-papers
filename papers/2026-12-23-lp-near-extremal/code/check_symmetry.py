@@ -1,0 +1,50 @@
+"""Check the finite intersections behind the overlap corollary.
+
+Optional argument: data/records.json from a cited snapshot of ThomasPrellberg/ntil.
+"""
+from collections import Counter
+from itertools import combinations, product
+import json
+from pathlib import Path
+import runpy
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+core = runpy.run_path(str(root/'code/verify_all.py'))
+check = core['check']
+boards = core['load_all_boards']()
+
+def orbit(key):
+    n,pts = boards[key]
+    return {frozenset((n-1-x if h else x,n-1-y if v else y)
+                      for a,b in pts for x,y in [(b,a) if t else (a,b)])
+            for h,v,t in product([False,True],repeat=3)}
+
+images = set.union(*(orbit(key) for key in ('C148','F74_0','F74_1')))
+overlaps = Counter(len(u&v) for u,v in combinations(images,2))
+check(len(images)==24 and sum(overlaps.values())==276 and max(overlaps)==9)
+print('24 distinct seeds. Pair counts for overlaps 0 through 9:',
+      [overlaps[i] for i in range(10)])
+for key,other,bound in [('D90','P90',162),('D92','P92',169)]:
+    points = set(boards[key][1])
+    target = max(orbit(other),key=lambda T:len(T&points))
+    check(len(target)>len(points) and len(points-target)==bound)
+    core['verify_t0'](boards[key][0],sorted(target))
+    print(key, 'overlap',len(points&target),'radius at most',bound)
+
+if len(sys.argv)>1:
+    records = {row['n']:row for row in json.loads(Path(sys.argv[1]).read_bytes())}
+    check(all(records[n]['k']==2*n for n in range(2,75)))
+    check({n for n in records if n>=75 and records[n]['k']==2*n}=={76,78,80})
+    pairs = {74:'F74_0',89:'P90',90:'D90',91:'P92',92:'D92',94:'D94',96:'D96',98:'D98'}
+    with tempfile.TemporaryDirectory() as work:
+        path = Path(work)/'input.rle'
+        for n,key in pairs.items():
+            path.write_text(records[n]['rle'])
+            side,pts = core['load_rle'](path)
+            if n==74:
+                pts = sorted((y,x) for x,y in pts)
+            check(side==n and pts==boards[key][1],key)
+    check(records[80]['rle']==(root/'phase7/green80.rle').read_text())
+    print('Catalogue matches all eight source boards and the orbit seed.')
