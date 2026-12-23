@@ -1,4 +1,4 @@
-"""Verify the 59-point strong forcing bound for T148, at target size 148."""
+"""Verify the 58- or 59-point strong forcing bound for T148, at target size 148."""
 import argparse
 import hashlib
 import json
@@ -162,6 +162,8 @@ def alternative(board, seed, candidates):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--size", type=int, choices=(58, 59), default=59,
+                        help="number of fixed cells (default 59 for the original replay)")
     parser.add_argument("--cp-sat", action="store_true", help="also try OR-Tools")
     parser.add_argument("--cpsat-timeout", type=float, default=100.0)
     args = parser.parse_args()
@@ -181,6 +183,11 @@ def main():
     seed = core - removed
     check(len(seed) == 59 and digest(seed) ==
           "b2daf0464698a417da0346424a9acbce1a1c6d449fdd7ef353a652459aae7628", "seed")
+    if args.size == 58:
+        seed.remove((4, 65))
+        check(len(seed) == 58 and digest(seed) ==
+              "c322a58f15d2656b548e4e63285ea71271820f40feb17aab9515cb805de0f083", "seed 58")
+    expected = {58: (950, 860), 59: (911, 822)}[args.size]
     known = seed.copy()
     rounds = []
     while True:
@@ -188,7 +195,7 @@ def main():
         if not rounds:
             candidates = pool
             check(board-seed <= pool, "missing target point")
-            check(len(pool) == 911 and len(pool-board) == 822, "initial pool")
+            check((len(pool), len(pool-board)) == expected, "initial pool")
         add = pool.copy() if len(known)+len(pool) == 148 else set()
         for axis in (0, 1):
             counts = Counter(p[axis] for p in known | pool)
@@ -199,17 +206,18 @@ def main():
         check(add <= board, "incorrect propagation")
         rounds.append(sorted(add))
         known.update(add)
-    check(rounds == [[(24, 69), (50, 5)]] and len(known) == 61, "closure")
+    check(rounds == [[(24, 69), (50, 5)]] and len(known) == args.size + 2, "closure")
     print("T148", len(seed), "SHA-256", digest(seed))
-    print("Candidates 911, outside 822, closure", len(known), "rounds", rounds)
+    print(f"Candidates {len(candidates)}, outside {len(candidates-board)}, closure",
+          len(known), "rounds", rounds)
     answer, calls = alternative(board, seed, candidates)
     check(answer is None, "alternative completion found")
     print("No alternative at size 148. DFS calls", calls)
     if args.cp_sat:
-        # Start from all 59 fixed cells, without adding the propagation gains.
+        # Start from the seed, without adding the propagation gains.
         solve = runpy.run_path(str(base/"core.py"))["cp_sat"]
         total = solve(pts, sorted(seed), 1, args.cpsat_timeout, linearization_level=0)
-        check(total == 911, "CP-SAT pool")
+        check(total == len(candidates), "CP-SAT pool")
 
 
 if __name__ == "__main__":
