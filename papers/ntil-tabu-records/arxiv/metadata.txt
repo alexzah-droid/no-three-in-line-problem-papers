@@ -1,0 +1,14 @@
+Title
+Improved Lower Bounds for 35 Instances of the No-Three-in-Line Problem
+
+Author
+Aleksandr Zakharov
+
+Suggested primary category
+math.CO (Combinatorics)
+
+Comments
+5 pages, 2 figures. Coordinates, exact verification code and search replays are linked in the paper.
+
+Abstract
+Let $D(n)$ be the largest size of a subset of the $n\times n$ square grid with no three points on a line. We give explicit configurations improving 35 lower bounds in the 22 December 2026 snapshot of the no-three-in-line catalogue maintained by Thomas Prellberg. The gains sum to 63 points. The largest is $D(175)\ge318$, up from 312. Eleven of the improved bounds also follow from other rows by padding or cropping. Relative to the catalogue immediately before the batch was merged, 34 bounds improved by a total of 58 points. The merged catalogue includes all 35 bounds. We supply coordinates, exact checks of feasibility and maximality under inclusion, and reproducible search stages for the principal constructions.

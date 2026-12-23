@@ -1,52 +1,102 @@
-\documentclass[border=4pt]{standalone}
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{patterns}
-\usepackage{xcolor}
-
-\definecolor{searchblue}{HTML}{1D4ED8}
-\definecolor{monogray}{HTML}{CBD5E1}
-\definecolor{specamber}{HTML}{D97706}
-
+\definecolor{blueink}{HTML}{18557A}
+\definecolor{gold}{HTML}{CE691B}
+\definecolor{greyink}{HTML}{657786}
 \begin{document}
-\begin{tikzpicture}
-\begin{axis}[
-  width=14.4cm,
-  height=5.8cm,
-  ybar,
-  bar width=2.55pt,
-  bar shift=0pt,
-  xlabel={Grid size $n$},
-  ylabel={Gain $\Delta = k_{\mathrm{new}} - k_{\mathrm{cat}}$},
-  xmin=100, xmax=202,
-  ymin=0, ymax=7.2,
-  xtick={105,110,120,130,140,150,160,170,180,190,200},
-  ytick={0,1,2,3,4,5,6},
-  ymajorgrids=true,
-  major grid style={gray!22},
-  tick label style={font=\small},
-  label style={font=\small\bfseries},
-  legend style={at={(0.5,1.03)},anchor=south,legend columns=3,column sep=8pt,font=\footnotesize,fill=white,draw=gray!40,cells={anchor=west}},
-]
-\addplot[fill=searchblue, draw=searchblue!80!black] coordinates {
-  (106,1) (107,3) (109,1) (133,1) (139,1) (142,4) (143,1) (150,1) (154,2) (158,1) (161,1) (167,1) (169,1) (173,1) (175,6) (176,3) (181,2) (186,4) (190,1) (197,1) (198,1)
-};
-\addlegendentry{Remaining search bounds (21, $+38$)}
-
-\addplot[fill=monogray, draw=gray!70!black, postaction={pattern=north east lines, pattern color=gray!65!black}] coordinates {
-  (134,1) (151,1) (162,1) (166,1) (170,1) (174,2) (177,3) (182,2) (183,2) (185,2) (194,2)
-};
-\addlegendentry{Implied by (1) (11, $+18$)}
-
-\addplot[fill=specamber, draw=specamber!75!black, postaction={pattern=crosshatch dots, pattern color=specamber!45!black}] coordinates {
-  (108,3) (178,2) (195,2)
-};
-\addlegendentry{Special: $108, 178, 195$ (3, $+7$)}
-
-\node[font=\scriptsize\bfseries, above, yshift=2pt] at (axis cs:142,4) {$142\,({+}4)$};
-\node[font=\scriptsize\bfseries, above, yshift=2pt] at (axis cs:175,6) {$175\,({+}6)$};
-\node[font=\scriptsize\bfseries, above, yshift=2pt] at (axis cs:186,4) {$186\,({+}4)$};
-\end{axis}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\draw[black!14] (-2,0) -- (138,0);
+\node[left] at (-2,0) {0};
+\draw[black!14] (-2,5) -- (138,5);
+\node[left] at (-2,5) {1};
+\draw[black!14] (-2,10) -- (138,10);
+\node[left] at (-2,10) {2};
+\draw[black!14] (-2,15) -- (138,15);
+\node[left] at (-2,15) {3};
+\draw[black!14] (-2,20) -- (138,20);
+\node[left] at (-2,20) {4};
+\draw[black!14] (-2,25) -- (138,25);
+\node[left] at (-2,25) {5};
+\draw[black!14] (-2,30) -- (138,30);
+\node[left] at (-2,30) {6};
+\fill[blueink] (-1.36,0) rectangle (1.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (0,0) {106};
+\fill[blueink] (2.6399999999999997,0) rectangle (5.36,10);
+\fill[gold] (2.6399999999999997,10) rectangle (5.36,15);
+\node[rotate=90,anchor=east,font=\footnotesize] at (4,0) {107};
+\fill[gold] (6.64,0) rectangle (9.36,15);
+\node[rotate=90,anchor=east,font=\footnotesize] at (8,0) {108};
+\fill[blueink] (10.64,0) rectangle (13.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (12,0) {109};
+\fill[blueink] (14.64,0) rectangle (17.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (16,0) {133};
+\fill[blueink] (18.64,0) rectangle (21.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (20,0) {134};
+\fill[blueink] (22.64,0) rectangle (25.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (24,0) {139};
+\fill[blueink] (26.64,0) rectangle (29.36,15);
+\fill[gold] (26.64,15) rectangle (29.36,20);
+\node[rotate=90,anchor=east,font=\footnotesize] at (28,0) {142};
+\fill[blueink] (30.64,0) rectangle (33.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (32,0) {143};
+\fill[blueink] (34.64,0) rectangle (37.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (36,0) {150};
+\fill[blueink] (38.64,0) rectangle (41.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (40,0) {151};
+\fill[blueink] (42.64,0) rectangle (45.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (44,0) {154};
+\fill[blueink] (46.64,0) rectangle (49.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (48,0) {158};
+\fill[blueink] (50.64,0) rectangle (53.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (52,0) {161};
+\fill[blueink] (54.64,0) rectangle (57.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (56,0) {162};
+\fill[blueink] (58.64,0) rectangle (61.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (60,0) {166};
+\fill[blueink] (62.64,0) rectangle (65.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (64,0) {167};
+\fill[blueink] (66.64,0) rectangle (69.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (68,0) {169};
+\fill[blueink] (70.64,0) rectangle (73.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (72,0) {170};
+\fill[blueink] (74.64,0) rectangle (77.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (76,0) {173};
+\fill[blueink] (78.64,0) rectangle (81.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (80,0) {174};
+\fill[blueink] (82.64,0) rectangle (85.36,30);
+\node[rotate=90,anchor=east,font=\footnotesize] at (84,0) {175};
+\fill[blueink] (86.64,0) rectangle (89.36,15);
+\node[rotate=90,anchor=east,font=\footnotesize] at (88,0) {176};
+\fill[blueink] (90.64,0) rectangle (93.36,15);
+\node[rotate=90,anchor=east,font=\footnotesize] at (92,0) {177};
+\fill[blueink] (94.64,0) rectangle (97.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (96,0) {178};
+\fill[blueink] (98.64,0) rectangle (101.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (100,0) {181};
+\fill[blueink] (102.64,0) rectangle (105.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (104,0) {182};
+\fill[blueink] (106.64,0) rectangle (109.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (108,0) {183};
+\fill[blueink] (110.64,0) rectangle (113.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (112,0) {185};
+\fill[blueink] (114.64,0) rectangle (117.36,20);
+\node[rotate=90,anchor=east,font=\footnotesize] at (116,0) {186};
+\fill[blueink] (118.64,0) rectangle (121.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (120,0) {190};
+\fill[blueink] (122.64,0) rectangle (125.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (124,0) {194};
+\fill[blueink] (126.64,0) rectangle (129.36,10);
+\node[rotate=90,anchor=east,font=\footnotesize] at (128,0) {195};
+\fill[blueink] (130.64,0) rectangle (133.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (132,0) {197};
+\fill[blueink] (134.64,0) rectangle (137.36,5);
+\node[rotate=90,anchor=east,font=\footnotesize] at (136,0) {198};
+\node[anchor=west] at (-3,35) {Gain in points};
+\fill[blueink] (38,34) rectangle (41,36.3);
+\node[right] at (41,35) {At merge ($+58$)};
+\fill[gold] (82,34) rectangle (85,36.3);
+\node[right] at (85,35) {Already incorporated ($+5$)};
+\node at (68,-11) {Grid size $n$ (improved sizes only)};
 \end{tikzpicture}
 \end{document}

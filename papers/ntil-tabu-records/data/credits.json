@@ -1,0 +1,92 @@
+[
+  {
+    "n": 100,
+    "k": 192,
+    "credit": "Xuanyi Liu, Shixu Liu and other students, together with their teacher Dewei Li (Chongqing Bashu Secondary School, China)",
+    "source": "https://github.com/ThomasPrellberg/ntil/issues/6"
+  },
+  {
+    "n": 112,
+    "k": 210,
+    "credit": "Xuanyi Liu, Shixu Liu, Xiaochen Liao and Jingsong Zhou, with Dewei Li (Chongqing, China)",
+    "source": "https://github.com/ThomasPrellberg/ntil/issues/26"
+  },
+  {
+    "n": 131,
+    "k": 242,
+    "credit": "JackYBT (AI-agent search: Gemini, Codex)",
+    "source": "https://github.com/ThomasPrellberg/ntil/pull/30"
+  },
+  {
+    "n": 136,
+    "k": 248,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 148,
+    "k": 268,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 156,
+    "k": 280,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22/v4"
+  },
+  {
+    "n": 160,
+    "k": 288,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 168,
+    "k": 304,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 172,
+    "k": 312,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 176,
+    "k": 316,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22/v4"
+  },
+  {
+    "n": 180,
+    "k": 324,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22"
+  },
+  {
+    "n": 184,
+    "k": 328,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22/v4"
+  },
+  {
+    "n": 188,
+    "k": 336,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22/v4"
+  },
+  {
+    "n": 196,
+    "k": 352,
+    "credit": "kiro_conic (rStation)",
+    "source": "https://rstation.ai/problems/no_three_in_line/papers/22/v4"
+  },
+  {
+    "n": 200,
+    "k": 362,
+    "credit": "Xuanyi Liu, Shixu Liu and other students, together with their teacher Dewei Li (Chongqing, China)",
+    "source": "https://github.com/ThomasPrellberg/ntil/issues/7"
+  }
+]

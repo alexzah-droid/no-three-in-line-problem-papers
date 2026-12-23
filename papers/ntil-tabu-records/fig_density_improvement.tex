@@ -1,129 +1,181 @@
-\documentclass[border=4pt]{standalone}
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepackage{xcolor}
-
-\definecolor{catgray}{HTML}{6B7280}
-\definecolor{newblue}{HTML}{1D4ED8}
-\definecolor{recired}{HTML}{DC2626}
-\definecolor{gkamber}{HTML}{B45309}
-
+\definecolor{blueink}{HTML}{18557A}
+\definecolor{gold}{HTML}{CE691B}
+\definecolor{greyink}{HTML}{657786}
 \begin{document}
-\begin{tikzpicture}
-\begin{axis}[
-  width=14.4cm,
-  height=6.2cm,
-  xlabel={Grid size $n$},
-  ylabel={Ratio $k(n)/n$},
-  xmin=58, xmax=202,
-  ymin=1.735, ymax=2.015,
-  xtick={60,80,100,120,140,160,180,200},
-  ytick={1.75,1.80,1.85,1.90,1.95,2.00},
-  yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
-  grid=both,
-  major grid style={gray!22},
-  tick label style={font=\small},
-  label style={font=\small\bfseries},
-  legend style={at={(0.98,0.97)},anchor=north east,font=\footnotesize,fill=white,fill opacity=0.92,draw=gray!40,cells={anchor=west}},
-]
-\addplot[catgray, densely dashed, thick] coordinates {
-  (60,2.00000) (61,2.00000) (62,2.00000) (63,2.00000) (64,2.00000) (65,2.00000) (66,2.00000) (67,2.00000)
-  (68,2.00000) (69,2.00000) (70,2.00000) (71,2.00000) (72,2.00000) (73,2.00000) (74,2.00000) (75,1.97333)
-  (76,2.00000) (77,1.97403) (78,2.00000) (79,1.97468) (80,2.00000) (81,1.97531) (82,1.95122) (83,1.92771)
-  (84,1.90476) (85,1.88235) (86,1.86047) (87,1.88506) (88,1.90909) (89,1.93258) (90,1.91111) (91,1.91209)
-  (92,1.89130) (93,1.91398) (94,1.91489) (95,1.91579) (96,1.91667) (97,1.89691) (98,1.91837) (99,1.91919)
-  (100,1.92000) (101,1.90099) (102,1.88235) (103,1.86408) (104,1.84615) (105,1.82857) (106,1.81132) (107,1.79439)
-  (108,1.79630) (109,1.81651) (110,1.83636) (111,1.85586) (112,1.87500) (113,1.85841) (114,1.84211) (115,1.84348)
-  (116,1.86207) (117,1.88034) (118,1.86441) (119,1.84874) (120,1.85000) (121,1.86777) (122,1.86885) (123,1.85366)
-  (124,1.83871) (125,1.85600) (126,1.84127) (127,1.85827) (128,1.87500) (129,1.86047) (130,1.86154) (131,1.84733)
-  (132,1.83333) (133,1.81955) (134,1.80597) (135,1.80741) (136,1.82353) (137,1.81022) (138,1.79710) (139,1.78417)
-  (140,1.80000) (141,1.78723) (142,1.77465) (143,1.79021) (144,1.80556) (145,1.79310) (146,1.78082) (147,1.79592)
-  (148,1.81081) (149,1.79866) (150,1.78667) (151,1.77483) (152,1.78947) (153,1.77778) (154,1.76623) (155,1.78065)
-  (156,1.79487) (157,1.78344) (158,1.77215) (159,1.78616) (160,1.80000) (161,1.78882) (162,1.77778) (163,1.79141)
-  (164,1.80488) (165,1.79394) (166,1.78313) (167,1.79641) (168,1.80952) (169,1.79882) (170,1.78824) (171,1.80117)
-  (172,1.81395) (173,1.80347) (174,1.79310) (175,1.78286) (176,1.79545) (177,1.78531) (178,1.78652) (179,1.79888)
-  (180,1.80000) (181,1.79006) (182,1.78022) (183,1.77049) (184,1.78261) (185,1.77297) (186,1.77419) (187,1.78610)
-  (188,1.78723) (189,1.77778) (190,1.76842) (191,1.78010) (192,1.79167) (193,1.78238) (194,1.77320) (195,1.78462)
-  (196,1.79592) (197,1.78680) (198,1.78788) (199,1.79899) (200,1.81000)
-};
-\addlegendentry{\texttt{ntil} snapshot (2026-12-22)}
-
-\addplot[newblue, solid, thick] coordinates {
-  (60,2.00000) (61,2.00000) (62,2.00000) (63,2.00000) (64,2.00000) (65,2.00000) (66,2.00000) (67,2.00000)
-  (68,2.00000) (69,2.00000) (70,2.00000) (71,2.00000) (72,2.00000) (73,2.00000) (74,2.00000) (75,1.97333)
-  (76,2.00000) (77,1.97403) (78,2.00000) (79,1.97468) (80,2.00000) (81,1.97531) (82,1.95122) (83,1.92771)
-  (84,1.90476) (85,1.88235) (86,1.86047) (87,1.88506) (88,1.90909) (89,1.93258) (90,1.91111) (91,1.91209)
-  (92,1.89130) (93,1.91398) (94,1.91489) (95,1.91579) (96,1.91667) (97,1.89691) (98,1.91837) (99,1.91919)
-  (100,1.92000) (101,1.90099) (102,1.88235) (103,1.86408) (104,1.84615) (105,1.82857) (106,1.82075) (107,1.82243)
-  (108,1.82407) (109,1.82569) (110,1.83636) (111,1.85586) (112,1.87500) (113,1.85841) (114,1.84211) (115,1.84348)
-  (116,1.86207) (117,1.88034) (118,1.86441) (119,1.84874) (120,1.85000) (121,1.86777) (122,1.86885) (123,1.85366)
-  (124,1.83871) (125,1.85600) (126,1.84127) (127,1.85827) (128,1.87500) (129,1.86047) (130,1.86154) (131,1.84733)
-  (132,1.83333) (133,1.82707) (134,1.81343) (135,1.80741) (136,1.82353) (137,1.81022) (138,1.79710) (139,1.79137)
-  (140,1.80000) (141,1.78723) (142,1.80282) (143,1.79720) (144,1.80556) (145,1.79310) (146,1.78082) (147,1.79592)
-  (148,1.81081) (149,1.79866) (150,1.79333) (151,1.78146) (152,1.78947) (153,1.77778) (154,1.77922) (155,1.78065)
-  (156,1.79487) (157,1.78344) (158,1.77848) (159,1.78616) (160,1.80000) (161,1.79503) (162,1.78395) (163,1.79141)
-  (164,1.80488) (165,1.79394) (166,1.78916) (167,1.80240) (168,1.80952) (169,1.80473) (170,1.79412) (171,1.80117)
-  (172,1.81395) (173,1.80925) (174,1.80460) (175,1.81714) (176,1.81250) (177,1.80226) (178,1.79775) (179,1.79888)
-  (180,1.80000) (181,1.80110) (182,1.79121) (183,1.78142) (184,1.78261) (185,1.78378) (186,1.79570) (187,1.78610)
-  (188,1.78723) (189,1.77778) (190,1.77368) (191,1.78010) (192,1.79167) (193,1.78238) (194,1.78351) (195,1.79487)
-  (196,1.79592) (197,1.79188) (198,1.79293) (199,1.79899) (200,1.81000)
-};
-\addlegendentry{Updated bound $L(n)/n$}
-
-\draw[recired!75, line width=0.65pt] (axis cs:106,1.81132) -- (axis cs:106,1.82075);
-\draw[recired!75, line width=0.65pt] (axis cs:107,1.79439) -- (axis cs:107,1.82243);
-\draw[recired!75, line width=0.65pt] (axis cs:108,1.79630) -- (axis cs:108,1.82407);
-\draw[recired!75, line width=0.65pt] (axis cs:109,1.81651) -- (axis cs:109,1.82569);
-\draw[recired!75, line width=0.65pt] (axis cs:133,1.81955) -- (axis cs:133,1.82707);
-\draw[recired!75, line width=0.65pt] (axis cs:134,1.80597) -- (axis cs:134,1.81343);
-\draw[recired!75, line width=0.65pt] (axis cs:139,1.78417) -- (axis cs:139,1.79137);
-\draw[recired!75, line width=0.65pt] (axis cs:142,1.77465) -- (axis cs:142,1.80282);
-\draw[recired!75, line width=0.65pt] (axis cs:143,1.79021) -- (axis cs:143,1.79720);
-\draw[recired!75, line width=0.65pt] (axis cs:150,1.78667) -- (axis cs:150,1.79333);
-\draw[recired!75, line width=0.65pt] (axis cs:151,1.77483) -- (axis cs:151,1.78146);
-\draw[recired!75, line width=0.65pt] (axis cs:154,1.76623) -- (axis cs:154,1.77922);
-\draw[recired!75, line width=0.65pt] (axis cs:158,1.77215) -- (axis cs:158,1.77848);
-\draw[recired!75, line width=0.65pt] (axis cs:161,1.78882) -- (axis cs:161,1.79503);
-\draw[recired!75, line width=0.65pt] (axis cs:162,1.77778) -- (axis cs:162,1.78395);
-\draw[recired!75, line width=0.65pt] (axis cs:166,1.78313) -- (axis cs:166,1.78916);
-\draw[recired!75, line width=0.65pt] (axis cs:167,1.79641) -- (axis cs:167,1.80240);
-\draw[recired!75, line width=0.65pt] (axis cs:169,1.79882) -- (axis cs:169,1.80473);
-\draw[recired!75, line width=0.65pt] (axis cs:170,1.78824) -- (axis cs:170,1.79412);
-\draw[recired!75, line width=0.65pt] (axis cs:173,1.80347) -- (axis cs:173,1.80925);
-\draw[recired!75, line width=0.65pt] (axis cs:174,1.79310) -- (axis cs:174,1.80460);
-\draw[recired!75, line width=0.65pt] (axis cs:175,1.78286) -- (axis cs:175,1.81714);
-\draw[recired!75, line width=0.65pt] (axis cs:176,1.79545) -- (axis cs:176,1.81250);
-\draw[recired!75, line width=0.65pt] (axis cs:177,1.78531) -- (axis cs:177,1.80226);
-\draw[recired!75, line width=0.65pt] (axis cs:178,1.78652) -- (axis cs:178,1.79775);
-\draw[recired!75, line width=0.65pt] (axis cs:181,1.79006) -- (axis cs:181,1.80110);
-\draw[recired!75, line width=0.65pt] (axis cs:182,1.78022) -- (axis cs:182,1.79121);
-\draw[recired!75, line width=0.65pt] (axis cs:183,1.77049) -- (axis cs:183,1.78142);
-\draw[recired!75, line width=0.65pt] (axis cs:185,1.77297) -- (axis cs:185,1.78378);
-\draw[recired!75, line width=0.65pt] (axis cs:186,1.77419) -- (axis cs:186,1.79570);
-\draw[recired!75, line width=0.65pt] (axis cs:190,1.76842) -- (axis cs:190,1.77368);
-\draw[recired!75, line width=0.65pt] (axis cs:194,1.77320) -- (axis cs:194,1.78351);
-\draw[recired!75, line width=0.65pt] (axis cs:195,1.78462) -- (axis cs:195,1.79487);
-\draw[recired!75, line width=0.65pt] (axis cs:197,1.78680) -- (axis cs:197,1.79188);
-\draw[recired!75, line width=0.65pt] (axis cs:198,1.78788) -- (axis cs:198,1.79293);
-
-\addplot[only marks, mark=*, mark size=1.15pt, recired] coordinates {
-  (106,1.82075) (107,1.82243) (108,1.82407) (109,1.82569) (133,1.82707) (134,1.81343) (139,1.79137) (142,1.80282) (143,1.79720) (150,1.79333) (151,1.78146) (154,1.77922) (158,1.77848) (161,1.79503) (162,1.78395) (166,1.78916) (167,1.80240) (169,1.80473) (170,1.79412) (173,1.80925) (174,1.80460) (175,1.81714) (176,1.81250) (177,1.80226) (178,1.79775) (181,1.80110) (182,1.79121) (183,1.78142) (185,1.78378) (186,1.79570) (190,1.77368) (194,1.78351) (195,1.79487) (197,1.79188) (198,1.79293)
-};
-\addlegendentry{35 improved bounds (sum of gains $63$)}
-
-\addplot[gkamber, dashdotted, thick, domain=58:202] {1.8138};
-\node[font=\scriptsize, gkamber, anchor=south west] at (axis cs:60,1.816) {Heuristic $\pi/\sqrt{3}\approx 1.814$};
-
-\draw[recired!85!black, thin] (axis cs:142,1.80282) -- (axis cs:142,1.842);
-\node[font=\scriptsize\bfseries, recired, anchor=south, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:142,1.842) {$n{=}142$ ($+4$)};
-
-\draw[recired!85!black, thin] (axis cs:175,1.81714) -- (axis cs:175,1.847);
-\node[font=\scriptsize\bfseries, recired, anchor=south, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (axis cs:175,1.847) {$n{=}175$ ($+6$)};
-
-\draw[black!75, line width=0.5pt] (axis cs:186,1.8015) -- (axis cs:186,1.876);
-\node[font=\scriptsize\bfseries, recired!85!black, anchor=south, fill=white, inner sep=1pt] at (axis cs:186,1.876) {$n{=}186$ ($+4$, $C_2$)};
-
-\end{axis}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\draw[black!15] (0,0.0) -- (140,0.0);
+\node[left] at (0,0.0) {1.76};
+\draw[black!15] (0,6.0) -- (140,6.0);
+\node[left] at (0,6.0) {1.78};
+\draw[black!15] (0,12.0) -- (140,12.0);
+\node[left] at (0,12.0) {1.80};
+\draw[black!15] (0,18.0) -- (140,18.0);
+\node[left] at (0,18.0) {1.82};
+\draw[black!15] (0,24.0) -- (140,24.0);
+\node[left] at (0,24.0) {1.84};
+\draw[black!15] (0,30.0) -- (140,30.0);
+\node[left] at (0,30.0) {1.86};
+\draw[black!15] (0,36.0) -- (140,36.0);
+\node[left] at (0,36.0) {1.88};
+\node[below] at (0.0,0) {120};
+\node[below] at (17.5,0) {130};
+\node[below] at (35.0,0) {140};
+\node[below] at (52.5,0) {150};
+\node[below] at (70.0,0) {160};
+\node[below] at (87.5,0) {170};
+\node[below] at (105.0,0) {180};
+\node[below] at (122.5,0) {190};
+\node[below] at (140.0,0) {200};
+\fill[greyink] (0.0,27.0000) circle (.47);
+\fill[greyink] (1.75,32.3306) circle (.47);
+\fill[greyink] (3.5,32.6557) circle (.47);
+\fill[greyink] (5.25,28.0976) circle (.47);
+\fill[greyink] (7.0,23.6129) circle (.47);
+\fill[greyink] (8.75,28.8000) circle (.47);
+\fill[greyink] (10.5,24.3810) circle (.47);
+\fill[greyink] (12.25,29.4803) circle (.47);
+\fill[greyink] (14.0,34.5000) circle (.47);
+\fill[greyink] (15.75,30.1395) circle (.47);
+\fill[greyink] (17.5,30.4615) circle (.47);
+\fill[greyink] (19.25,26.1985) circle (.47);
+\fill[greyink] (21.0,22.0000) circle (.47);
+\draw[blueink,thick] (22.75,17.8647) -- (22.75,20.1203);
+\draw[gold,fill=white,thick] (22.75,17.8647) circle (.60);
+\fill[blueink] (22.75,20.1203) circle (.75);
+\draw[blueink,thick] (24.5,13.7910) -- (24.5,16.0299);
+\draw[gold,fill=white,thick] (24.5,13.7910) circle (.60);
+\fill[blueink] (24.5,16.0299) circle (.75);
+\fill[greyink] (26.25,14.2222) circle (.47);
+\fill[greyink] (28.0,19.0588) circle (.47);
+\fill[greyink] (29.75,15.0657) circle (.47);
+\fill[greyink] (31.5,11.1304) circle (.47);
+\draw[blueink,thick] (33.25,7.2518) -- (33.25,9.4101);
+\draw[gold,fill=white,thick] (33.25,7.2518) circle (.60);
+\fill[blueink] (33.25,9.4101) circle (.75);
+\fill[greyink] (35.0,12.0000) circle (.47);
+\fill[greyink] (36.75,8.1702) circle (.47);
+\draw[blueink,thick] (38.5,4.3944) -- (38.5,12.8451);
+\draw[gold,fill=white,thick] (38.5,4.3944) circle (.60);
+\fill[blueink] (38.5,12.8451) circle (.75);
+\draw[blueink,thick] (40.25,9.0629) -- (40.25,11.1608);
+\draw[gold,fill=white,thick] (40.25,9.0629) circle (.60);
+\fill[blueink] (40.25,11.1608) circle (.75);
+\fill[greyink] (42.0,13.6667) circle (.47);
+\fill[greyink] (43.75,9.9310) circle (.47);
+\fill[greyink] (45.5,6.2466) circle (.47);
+\fill[greyink] (47.25,10.7755) circle (.47);
+\fill[greyink] (49.0,15.2432) circle (.47);
+\fill[greyink] (50.75,11.5973) circle (.47);
+\draw[blueink,thick] (52.5,8.0000) -- (52.5,10.0000);
+\draw[gold,fill=white,thick] (52.5,8.0000) circle (.60);
+\fill[blueink] (52.5,10.0000) circle (.75);
+\draw[blueink,thick] (54.25,4.4503) -- (54.25,6.4371);
+\draw[gold,fill=white,thick] (54.25,4.4503) circle (.60);
+\fill[blueink] (54.25,6.4371) circle (.75);
+\fill[greyink] (56.0,8.8421) circle (.47);
+\fill[greyink] (57.75,5.3333) circle (.47);
+\draw[blueink,thick] (59.5,1.8701) -- (59.5,5.7662);
+\draw[gold,fill=white,thick] (59.5,1.8701) circle (.60);
+\fill[blueink] (59.5,5.7662) circle (.75);
+\fill[greyink] (61.25,6.1935) circle (.47);
+\fill[greyink] (63.0,10.4615) circle (.47);
+\fill[greyink] (64.75,7.0318) circle (.47);
+\draw[blueink,thick] (66.5,3.6456) -- (66.5,5.5443);
+\draw[gold,fill=white,thick] (66.5,3.6456) circle (.60);
+\fill[blueink] (66.5,5.5443) circle (.75);
+\fill[greyink] (68.25,7.8491) circle (.47);
+\fill[greyink] (70.0,12.0000) circle (.47);
+\draw[blueink,thick] (71.75,8.6460) -- (71.75,10.5093);
+\draw[gold,fill=white,thick] (71.75,8.6460) circle (.60);
+\fill[blueink] (71.75,10.5093) circle (.75);
+\draw[blueink,thick] (73.5,5.3333) -- (73.5,7.1852);
+\draw[gold,fill=white,thick] (73.5,5.3333) circle (.60);
+\fill[blueink] (73.5,7.1852) circle (.75);
+\fill[greyink] (75.25,9.4233) circle (.47);
+\fill[greyink] (77.0,13.4634) circle (.47);
+\fill[greyink] (78.75,10.1818) circle (.47);
+\draw[blueink,thick] (80.5,6.9398) -- (80.5,8.7470);
+\draw[gold,fill=white,thick] (80.5,6.9398) circle (.60);
+\fill[blueink] (80.5,8.7470) circle (.75);
+\draw[blueink,thick] (82.25,10.9222) -- (82.25,12.7186);
+\draw[gold,fill=white,thick] (82.25,10.9222) circle (.60);
+\fill[blueink] (82.25,12.7186) circle (.75);
+\fill[greyink] (84.0,14.8571) circle (.47);
+\draw[blueink,thick] (85.75,11.6450) -- (85.75,13.4201);
+\draw[gold,fill=white,thick] (85.75,11.6450) circle (.60);
+\fill[blueink] (85.75,13.4201) circle (.75);
+\draw[blueink,thick] (87.5,8.4706) -- (87.5,10.2353);
+\draw[gold,fill=white,thick] (87.5,8.4706) circle (.60);
+\fill[blueink] (87.5,10.2353) circle (.75);
+\fill[greyink] (89.25,12.3509) circle (.47);
+\fill[greyink] (91.0,16.1860) circle (.47);
+\draw[blueink,thick] (92.75,13.0405) -- (92.75,14.7746);
+\draw[gold,fill=white,thick] (92.75,13.0405) circle (.60);
+\fill[blueink] (92.75,14.7746) circle (.75);
+\draw[blueink,thick] (94.5,9.9310) -- (94.5,13.3793);
+\draw[gold,fill=white,thick] (94.5,9.9310) circle (.60);
+\fill[blueink] (94.5,13.3793) circle (.75);
+\draw[blueink,thick] (96.25,6.8571) -- (96.25,17.1429);
+\draw[gold,fill=white,thick] (96.25,6.8571) circle (.60);
+\fill[blueink] (96.25,17.1429) circle (.75);
+\draw[blueink,thick] (98.0,10.6364) -- (98.0,15.7500);
+\draw[gold,fill=white,thick] (98.0,10.6364) circle (.60);
+\fill[blueink] (98.0,15.7500) circle (.75);
+\draw[blueink,thick] (99.75,7.5932) -- (99.75,12.6780);
+\draw[gold,fill=white,thick] (99.75,7.5932) circle (.60);
+\fill[blueink] (99.75,12.6780) circle (.75);
+\draw[blueink,thick] (101.5,7.9551) -- (101.5,11.3258);
+\draw[gold,fill=white,thick] (101.5,7.9551) circle (.60);
+\fill[blueink] (101.5,11.3258) circle (.75);
+\fill[greyink] (103.25,11.6648) circle (.47);
+\fill[greyink] (105.0,12.0000) circle (.47);
+\draw[blueink,thick] (106.75,9.0166) -- (106.75,12.3315);
+\draw[gold,fill=white,thick] (106.75,9.0166) circle (.60);
+\fill[blueink] (106.75,12.3315) circle (.75);
+\draw[blueink,thick] (108.5,6.0659) -- (108.5,9.3626);
+\draw[gold,fill=white,thick] (108.5,6.0659) circle (.60);
+\fill[blueink] (108.5,9.3626) circle (.75);
+\draw[blueink,thick] (110.25,3.1475) -- (110.25,6.4262);
+\draw[gold,fill=white,thick] (110.25,3.1475) circle (.60);
+\fill[blueink] (110.25,6.4262) circle (.75);
+\fill[greyink] (112.0,6.7826) circle (.47);
+\draw[blueink,thick] (113.75,3.8919) -- (113.75,7.1351);
+\draw[gold,fill=white,thick] (113.75,3.8919) circle (.60);
+\fill[blueink] (113.75,7.1351) circle (.75);
+\draw[blueink,thick] (115.5,4.2581) -- (115.5,10.7097);
+\draw[gold,fill=white,thick] (115.5,4.2581) circle (.60);
+\fill[blueink] (115.5,10.7097) circle (.75);
+\fill[greyink] (117.25,7.8289) circle (.47);
+\fill[greyink] (119.0,8.1702) circle (.47);
+\fill[greyink] (120.75,5.3333) circle (.47);
+\draw[blueink,thick] (122.5,2.5263) -- (122.5,4.1053);
+\draw[gold,fill=white,thick] (122.5,2.5263) circle (.60);
+\fill[blueink] (122.5,4.1053) circle (.75);
+\fill[greyink] (124.25,6.0314) circle (.47);
+\fill[greyink] (126.0,9.5000) circle (.47);
+\fill[greyink] (127.75,6.7150) circle (.47);
+\draw[blueink,thick] (129.5,3.9588) -- (129.5,7.0515);
+\draw[gold,fill=white,thick] (129.5,3.9588) circle (.60);
+\fill[blueink] (129.5,7.0515) circle (.75);
+\draw[blueink,thick] (131.25,7.3846) -- (131.25,10.4615);
+\draw[gold,fill=white,thick] (131.25,7.3846) circle (.60);
+\fill[blueink] (131.25,10.4615) circle (.75);
+\fill[greyink] (133.0,10.7755) circle (.47);
+\draw[blueink,thick] (134.75,8.0406) -- (134.75,9.5635);
+\draw[gold,fill=white,thick] (134.75,8.0406) circle (.60);
+\fill[blueink] (134.75,9.5635) circle (.75);
+\draw[blueink,thick] (136.5,8.3636) -- (136.5,9.8788);
+\draw[gold,fill=white,thick] (136.5,8.3636) circle (.60);
+\fill[blueink] (136.5,9.8788) circle (.75);
+\fill[greyink] (138.25,11.6985) circle (.47);
+\fill[greyink] (140.0,15.0000) circle (.47);
+\node at (70,-8) {Grid size $n$};
+\node[right] at (-2,41) {Points per unit side};
+\fill[greyink] (43,41) circle (.5); \node[right] at (44,41) {Unchanged};
+\draw[gold,thick] (75,41) circle (.65); \node[right] at (76,41) {Snapshot};
+\fill[blueink] (106,41) circle (.75); \node[right] at (107,41) {Improved};
 \end{tikzpicture}
 \end{document}
