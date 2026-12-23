@@ -1,0 +1,32 @@
+
+=== SUITE 1: Coordinates, T(S)=0, SHA-256, Table 1 Profiles & Near-Twin Rotations ===
+  [OK] C148 : n=75, N=148, sha=29028d00e321, b_mean=8.68, b_max=19, |P2|=4, |P5|=405
+  [OK] F74_0: n=75, N=148, sha=88548b69d099, b_mean=9.09, b_max=17, |P2|=2, |P5|=338
+  [OK] F74_1: n=75, N=148, sha=1210ef0b677f, b_mean=9.10, b_max=18, |P2|=4, |P5|=330
+  [OK] D90  : n=90, N=168, sha=e782120b4c19, b_mean=8.46, b_max=18, |P2|=12, |P5|=900
+  [OK] P90  : n=90, N=172, sha=85d75cc7d5ec, b_mean=8.83, b_max=86, |P2|=22, |P5|=643
+  [OK] D92  : n=92, N=172, sha=e28b5d5af459, b_mean=8.47, b_max=18, |P2|=4, |P5|=872
+  [OK] P92  : n=92, N=174, sha=cb936d10361d, b_mean=8.64, b_max=87, |P2|=18, |P5|=693
+  [OK] D94  : n=94, N=180, sha=1eea53fbedb3, b_mean=8.88, b_max=18, |P2|=8, |P5|=620
+  [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
+  [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
+  [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
+  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
+
+=== SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===
+  [OK] All 10 exact integer inclusion-exclusion r_crit values verified!
+    [CP-SAT] C148 : INFEASIBLE (13.89s)
+    [CP-SAT] F74_0: INFEASIBLE (23.08s)
+    [CP-SAT] F74_1: INFEASIBLE (17.17s)
+    [CP-SAT] D90  : INFEASIBLE (14.84s)
+    [CP-SAT] P90  : INFEASIBLE (5.01s)
+    [CP-SAT] D92  : INFEASIBLE (13.19s)
+    [CP-SAT] P92  : INFEASIBLE (10.5s)
+    [CP-SAT] D94  : INFEASIBLE (6.24s)
+    [CP-SAT] D96  : INFEASIBLE (12.89s)
+    [CP-SAT] D98  : INFEASIBLE (24.03s)
+  [OK] All 10 strong forcing certificates verified (subset & distinctness; 10/10 CP-SAT INFEASIBLE)!
+  [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!
+  [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!
+  [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!

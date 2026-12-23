@@ -1,0 +1,62 @@
+
+=== SUITE 1: Coordinates, T(S)=0, SHA-256, Table 1 Profiles & Near-Twin Rotations ===
+  [OK] C148 : n=75, N=148, sha=29028d00e321, b_mean=8.68, b_max=19, |P2|=4, |P5|=405
+  [OK] F74_0: n=75, N=148, sha=88548b69d099, b_mean=9.09, b_max=17, |P2|=2, |P5|=338
+  [OK] F74_1: n=75, N=148, sha=1210ef0b677f, b_mean=9.10, b_max=18, |P2|=4, |P5|=330
+  [OK] D90  : n=90, N=168, sha=e782120b4c19, b_mean=8.46, b_max=18, |P2|=12, |P5|=900
+  [OK] P90  : n=90, N=172, sha=85d75cc7d5ec, b_mean=8.83, b_max=86, |P2|=22, |P5|=643
+  [OK] D92  : n=92, N=172, sha=e28b5d5af459, b_mean=8.47, b_max=18, |P2|=4, |P5|=872
+  [OK] P92  : n=92, N=174, sha=cb936d10361d, b_mean=8.64, b_max=87, |P2|=18, |P5|=693
+  [OK] D94  : n=94, N=180, sha=1eea53fbedb3, b_mean=8.88, b_max=18, |P2|=8, |P5|=620
+  [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
+  [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
+  [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
+  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
+
+=== SUITE 2: Global Line-Incidence LP on G_75 (Pure-Python Exact Integer Check) ===
+  [OK] C148 : rho_LP in [624109634/500000001, 249643867/199999950] (1.2482193..1.2482196) [pure Python exact, 1,336,828 lines]
+  [OK] F74_0: rho_LP in [1211209469/1000000002, 9537083/7874014] (1.2112095..1.2112098) [pure Python exact, 1,336,828 lines]
+  [OK] F74_1: rho_LP in [404025495/333333334, 1212076553/999999791] (1.2120765..1.2120768) [pure Python exact, 1,336,828 lines]
+
+=== SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===
+  [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!
+  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 fully Tier I certified)!
+  [OK] C148 : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=7.799353 < 8)
+  [OK] F74_0: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.236942 < 7)
+  [OK] F74_1: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.088865 < 7)
+  [OK] D90  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=17.542161 < 19)
+  [OK] P90  : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=11.913838 < 14)
+  [OK] D92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=19.546812 < 20)
+  [OK] P92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=17.356712 < 18)
+  [OK] D94  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.778852 < 15)
+  [OK] D96  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.503068 < 15)
+  [OK] D98  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.549076 < 15)
+
+=== SUITE 4: Compatibility Graphs G_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===
+  [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|=1,002,915 exact, clique==P_5 (405), proper 405-coloring across all 662,600 same-color pairs!
+  [OK] r=5: no clique meets all 8 colors, omega=7
+  [OK] r=8: no clique meets all 77 colors, omega=76
+  [OK] G_r(C_148) for r=2..10: all cliques & DSATUR proper colorings independently verified!
+  [OK] All 286 triples in B are separately insertable within nine deletions.
+  [OK] G4: 26 minimizers at cost six, six with a triangle.
+
+=== SUITE 5: All 23 Stored Minimizers (Feasibility, d_min, (|V+|,|E|), Acyclicity) ===
+  [OK] All 25 replay records match the expected inputs and cases.
+  [OK] All 23 stored minimizers verified + exact 21/21 (S,r,k) UNSAT log tuples + 4/4 decisive k>=8 UNSAT JSONs!
+
+=== SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===
+  [OK] All 10 exact integer inclusion-exclusion r_crit values verified!
+  [OK] All 10 strong forcing certificates verified (subset & distinctness)!
+  [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!
+  [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!
+  [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!
+
+=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (lp_near_extremal_en.tex) ===
+  [OK] Table 1 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!
+  [OK] Table 2 in lp_near_extremal_en.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!
+  [OK] Table 3 in lp_near_extremal_en.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!
+  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (10/10 rows x 10 columns exact)!
+  [OK] Appendix A (148/148 coords) and selected inline numbers verified.
+
+ALL 7 VERIFICATION SUITES PASSED 100% IN 151.21s!

@@ -185,17 +185,14 @@ for r_int in [9, 10]:
 
 om_11 = gr_cert["series"]["11"]["omega_lb"]
 kmax_11 = kmax_c148[-1]
-ratio_11 = om_11 / kmax_11
+
 ax2.scatter([11], [om_11], color="#c62828", marker="s", s=26, zorder=6)
 ax2.text(10.85, om_11 * 1.15, f"{om_11}", color="#c62828", fontsize=7.3, ha="right", va="bottom", fontweight="bold")
 
-# Place double-headed arrow at x=11.15 and ratio text cleanly to its LEFT inside the axes!
-ax2.annotate("", xy=(11.15, om_11), xytext=(11.15, kmax_11),
-             arrowprops=dict(arrowstyle="<->", color="#333333", lw=1.0))
-ax2.text(10.92, np.sqrt(om_11 * kmax_11) * 0.92,
-         rf"$\frac{{{om_11}}}{{{kmax_11}}} \approx {ratio_11:.1f}\times$",
-         fontsize=7.6, va="center", ha="right", color="#222222",
-         bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.85))
+ax2.plot(rs_gr, np.array(rs_gr) + delta_75, "--", linewidth=1.1,
+         color="#333333", label=r"Row bound $r+\Delta$")
+for y, color in [(11 + delta_75, "#333333"), (kmax_11, "#1f5aa6")]:
+    ax2.text(11.18, y, str(y), fontsize=7.4, va="center", color=color)
 
 ax2.set_yscale("log")
 ax2.set_xlabel(r"Deletion budget $r$")

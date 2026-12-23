@@ -7,7 +7,11 @@
 #include <iostream>
 #include <mutex>
 #include <numeric>
+#ifdef _OPENMP
 #include <omp.h>
+#else
+static inline int omp_get_max_threads() { return 1; }
+#endif
 #include <sstream>
 #include <string>
 #include <vector>
@@ -141,6 +145,19 @@ bool check_d_at_most(
     int f_sz = F_mask.popcount();
     if (f_sz > r) return false;
     int rem = r - f_sz;
+
+    // A matching in the residual graph lower-bounds the number of
+    // further deletions. Stop early before allocating or sorting edges.
+    Bits148 used = F_mask;
+    int left = rem;
+    for (int p : A_indices) {
+        for (const auto& e : ep_edges[p]) {
+            if (used.test(e.u) || used.test(e.v)) continue;
+            if (--left < 0) return false;
+            used.set(e.u);
+            used.set(e.v);
+        }
+    }
 
     vector<Edge> h_edges;
     h_edges.reserve(A_indices.size() * r);
