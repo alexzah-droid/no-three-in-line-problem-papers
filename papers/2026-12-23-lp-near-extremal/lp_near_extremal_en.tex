@@ -69,7 +69,7 @@ For eleven configurations we certify the first budget from which a support-restr
 
 \noindent\textbf{Keywords.} No-three-in-line problem, local search, vertex cover, linear programming.\\
 \textbf{MSC 2020.} 52C10, 05C69, 90C05.\\
-\textbf{Data and code.} See \path{REPRODUCE.md} in the accompanying data and code snapshot.
+\textbf{Data and code.} \href{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/3ba0d828695b9cb547bede6d58af7e4314536e46/papers/2026-12-23-lp-near-extremal}{GitHub, \texttt{2026-12-23-lp-near-extremal} (commit \texttt{3ba0d82869})}
 
 \section{Introduction}
 
@@ -732,7 +732,9 @@ S=\{(0,0),(0,2),(1,2),(1,3),(2,0),(2,1),(3,1),(3,3)\}.
 Here $b_{\min}=2$. Enumerating all $\binom{8}{5}=56$ candidate sets gives 26 minimizers of cost six. Six have a triangle. For example, for $A=\{(0,1),(0,3),(1,0),(2,2),(3,2)\}$ the triangle has vertices $(1,3),(3,1),(3,3)$.
 
 \paragraph{Reproducibility.}
-The accompanying package contains coordinates, exact checks, replay commands and runtime records. Its \path{MANIFEST.sha256} covers the manuscript, programs and data. Numerical LP values are checked separately. Exclusions, enumeration completeness and uniqueness require the corresponding solver runs.
+The package on the first page contains coordinates, exact checks, replay commands and runtime records. The linked snapshot precedes the insertion of this citation. Its \path{MANIFEST.sha256} has SHA-256 digest
+\begin{center}\footnotesize\texttt{3307170d09b97c75e7c131a7b2bd7b49d0678927f750e200b0446c1c3e09eb03}\end{center}
+The final manifest changes because it also covers the revised manuscript and snapshot instructions. Numerical LP values are checked separately. Exclusions, enumeration completeness and uniqueness require the corresponding solver runs.
 
 \paragraph{Acknowledgments.}
 We thank Thomas Prellberg for sharing his quarter-turn symmetric configuration. Automated reviews by Grok, Claude and OpenAI Codex (called Astra here) helped identify prior work, cyclic minimizers and stronger compatibility examples. Claude supplied the quadruple example. Claude and Astra independently identified the exact budget-nine clique number. Astra supplied the $F_{74,1}$ witness, the budget-ten certificates, the axial count and the two cropped examples. In subsequent reviews Claude and Astra identified the reduction to the five-blocker layer. Astra reported the independent-set bound, higher-order test counts, seven-set classification, all-line endpoints and cyclic pruning orders. We reproduced these results with the accompanying programs. Codex assisted with the English text, programs in \path{code/} and \path{thomas/}, plots and reruns. The author is responsible for the manuscript and its computational claims. The name Astra here refers to the review tool. We cite AstraDiscreteLab-20261121 separately under its public account name and make no claim about its operator.
