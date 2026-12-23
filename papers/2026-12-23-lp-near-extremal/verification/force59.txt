@@ -1,0 +1,4 @@
+T148 59 SHA-256 b2daf0464698a417da0346424a9acbce1a1c6d449fdd7ef353a652459aae7628
+Candidates 911, outside 822, closure 61 rounds [[(24, 69), (50, 5)]]
+No alternative at size 148. DFS calls 27727
+CP-SAT 59 911 INFEASIBLE

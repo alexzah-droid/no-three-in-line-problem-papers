@@ -1,0 +1,16 @@
+first=0 trials=94058107 boards=44436 residuals=396390 nodes=213388824 good14=956 tests=1198
+first=1 trials=167969144 boards=91394 residuals=832529 nodes=446222043 good14=1905 tests=2357
+first=2 trials=202684647 boards=152334 residuals=1430777 nodes=719387697 good14=3117 tests=3872
+first=3 trials=217626072 boards=178507 residuals=1692023 nodes=845330129 good14=3963 tests=4947
+first=4 trials=222392580 boards=189811 residuals=1808444 nodes=901342838 good14=4284 tests=5329
+first=10 trials=224461943 boards=194649 residuals=1850418 nodes=928516998 good14=4412 tests=5483
+first=11 trials=225889362 boards=204199 residuals=1943887 nodes=982268241 good14=4686 tests=5827
+first=12 trials=226222020 boards=209329 residuals=1996282 nodes=1012746030 good14=4990 tests=6191
+first=13 trials=226254782 boards=211027 residuals=2014467 nodes=1022585023 good14=5132 tests=6366
+first=20 trials=226261165 boards=211546 residuals=2019117 nodes=1025549305 good14=5158 tests=6393
+first=21 trials=226263840 boards=211903 residuals=2022664 nodes=1028022032 good14=5248 tests=6510
+first=22 trials=226263842 boards=211904 residuals=2022669 nodes=1028025159 good14=5248 tests=6510
+first=30 trials=226263842 boards=211904 residuals=2022669 nodes=1028025159 good14=5248 tests=6510
+first=31 trials=226263842 boards=211904 residuals=2022669 nodes=1028025159 good14=5248 tests=6510
+first=40 trials=226263842 boards=211904 residuals=2022669 nodes=1028025159 good14=5248 tests=6510
+exhausted n=9 r=1

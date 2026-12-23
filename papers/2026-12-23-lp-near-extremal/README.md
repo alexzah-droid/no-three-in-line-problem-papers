@@ -1,6 +1,6 @@
 # Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations
 
-Aleksandr Zakharov · December 23, 2026 · English preprint v6
+Aleksandr Zakharov · December 23, 2026 · English preprint v7
 
 [Read the paper](lp_near_extremal_en.pdf) · [LaTeX source](lp_near_extremal_en.tex) · [Reproduce the results](REPRODUCE.md) · [Submission metadata](arxiv/metadata.txt)
 
@@ -8,9 +8,16 @@ On the 148-point configuration `C148`, eleven deletions permit at most seven sim
 
 On C148 the maximum passing size falls from **13** for quadruples to **9** for five-point tests and **7** for six-point tests. The last figure gives the correct maximum but conceals 59 false positives. Of 228 seven-sets passing the six-point test, only 169 are feasible together. All 59 others cost twelve. The reduced graphs of the 169 feasible sets comprise 164 forests, four cyclic bipartite graphs and one nonbipartite graph. Uniqueness concerns insertion sets only.
 
-On Thomas Prellberg's [quarter-turn symmetric T148](thomas/README.md), a budget of eleven deletions also allows at most seven insertions. The four-point test permits ten. The five-point test already gives the correct maximum but admits 156 seven-sets. The six-point test keeps **exactly the 24 feasible ones**. At budget twelve the six-point test on C148 admits four nine-sets, although only eight insertions are jointly possible. On T148 it identifies all five feasible eight-sets, but accepts 4,900 seven-sets of which 4,680 are feasible.
+On Thomas Prellberg's [quarter-turn symmetric T148](thomas/README.md), a budget of eleven deletions also allows at most seven insertions. The four-point test permits ten. The five-point test already gives the correct maximum but admits 156 seven-sets. The six-point test keeps **exactly the 24 feasible ones**. At budget twelve the six-point test on C148 admits four nine-sets, although only eight insertions are jointly possible. On T148 it identifies all five feasible eight-sets, but accepts 4,900 seven-sets of which 4,680 are feasible. The [embedded boards](verification/embedded.txt) at eleven have one passing seven-set (feasible) and none, respectively. All four boards have false positives at twelve. The comparison does not isolate a causal effect of symmetry.
 
-**How large can the error be?** If every six of seven proposed insertions cost at most eleven deletions, we prove that sixteen always suffice. The [examples](code/sevens.py) require thirteen deletions on a full 7×7 configuration and fifteen on a sparse 75×75 configuration. Attainability of sixteen is open.
+**How large can the error be?** If every six of seven proposed insertions cost at most eleven deletions, the largest possible cost for all seven is **exactly fifteen**. Appendix B proves the upper bound. The [finite calculation](code/sharp.py) leaves three profiles, each excluded in the proof. The [examples](code/sevens.py) require thirteen deletions on a full 7×7 configuration and fifteen on a sparse 75×75 configuration. For full and almost full boards the worst-case cost lies between 14 and 15 in each class. At cost 15 all lines containing two old and two new points must share an old point if any such lines exist. The [dense-board searches](REPRODUCE.md#dense-boards) give the following maxima and bounds under the same six-subset budgets.
+
+| Number of old points | Side 7 | Side 8 | Side 9 | Side 10 |
+|---|---:|---:|---:|---:|
+| 2n | 13 | 14 | 14 | 14 |
+| 2n − 2 | ≤12 by size | 14 | 14 | 14–15 |
+
+The entries with inequalities or a range are bounds. [Coordinates and checks](dense/check.py) verify the examples separately from the exclusion searches. The full side-eight example embeds into side nine with all costs unchanged.
 
 We compute all **32 minimum deletion costs** for one through eight insertions on the four boards of side 75. On T148 the costs are 3, 4, 6, 7, 9, 10, 11 and 12. Five different eight-sets attain the last bound, with 33 choices of an insertion set and a matching deletion set. One eight-set is invariant under quarter-turns and has a unique minimum deletion set. Each of these exchanges leaves 144 points.
 
@@ -18,7 +25,7 @@ All four augmentation radii are **at least 13**. Any 149- or 150-point configura
 
 For pairwise compatibility on C148, the maximum clique size at budget nine is **126**. At ten it is **216**. After pruning to `P5`, every larger clique would require an independent 94-set in the graph on the 282 five-blocker cells. Exhaustive search rules this out. The simpler cover bound of 232 remains independently checkable. On the larger boards the cropped witnesses give radius intervals [10, 158] for D90 and [10, 164] for D92.
 
-Both support models attain the row bound from the same integer threshold through budget `N` on each of the eleven boards. On T148 their exact optima coincide at every integer budget and reach the row bound at six. Their objectives already differ at budget three on P92. Pruning in six specified cyclic orders improves six propagation cores, including an upper bound of **65** on the strong forcing number of C148. On T148, a [62-point core](thomas/core.json) determines the other 86 points in 25 rounds given the final size of 148. These cores are inclusion-minimal for propagation. Removing (55,46) and (74,43) from the 62-point core leaves **60 points that still uniquely determine T148** by the alternative-completion test. Propagation alone adds only two points to this smaller seed. Minimum cardinalities remain unknown.
+Both support models attain the row bound from the same integer threshold through budget `N` on each of the eleven boards. On T148 their exact optima coincide at every integer budget and reach the row bound at six. Their objectives already differ at budget three on P92. Pruning in six specified cyclic orders improves six propagation cores, including an upper bound of **65** on the strong forcing number of C148. On T148, a [62-point core](thomas/core.json) determines the other 86 points in 25 rounds given the final size of 148. These cores are inclusion-minimal for propagation. Removing (55,46) and (74,43) from the 62-point core leaves **60 points that still uniquely determine T148** by the alternative-completion test. Propagation alone adds only two points to this smaller seed. Deleting (69,50) as well leaves **59 points that uniquely determine T148** among all valid 148-point sets. Propagation stops at 61. The [exhaustive search](thomas/force59.md) and a separate CP-SAT formulation both exclude alternative completions. Minimum cardinalities remain unknown.
 
 ## Start here
 
@@ -33,13 +40,17 @@ python3 -I -B code/check_symmetry.py
 python3 -I -B code/check_archive.py
 python3 -I -B code/test_records.py
 python3 -I -B code/sevens.py
+python3 -I -B code/sharp.py
+python3 -I -B code/double.py
+python3 -I -B dense/check.py
+python3 -I -B thomas/force59.py
 OUT=$(mktemp -d)
 python3 -I -B code/package_arxiv.py "$OUT/lp_near_extremal_arxiv.tar.gz"
 ~~~
 
 On macOS use `shasum -a 256 -c MANIFEST.sha256`. The source bundle contains the English manuscript with embedded bibliography and three vector figures. All four files are in this directory tree. The [metadata](arxiv/metadata.txt) is for manual entry. No upload is performed.
 
-The standard checks verify feasibility, explicit costs, rational inequalities and propagation. They also compare all six tables with the records. The [solver instructions](REPRODUCE.md) and [T148 replays](thomas/README.md) cover 109 exclusion searches, the complete subset enumerations, the independent-set search, twelve uniqueness tests on eleven boards and the numerical LP calculations. Reading a recorded status alone cannot establish infeasibility.
+The standard checks verify feasibility, explicit costs, rational inequalities and propagation. They also compare the six numbered tables with the records. The [solver instructions](REPRODUCE.md) and [T148 replays](thomas/README.md) cover 109 exclusion searches, the complete subset enumerations, the independent-set search, the numerical LP calculations and thirteen uniqueness tests, including the new 59-point test on T148. Reading a recorded status alone cannot establish infeasibility.
 
 The paper links to a fixed data and code snapshot. Run the [snapshot instructions](REPRODUCE.md#snapshot-and-manifest) before comparing the digest printed in the paper with a checkout. The manifest on the current branch also covers later edits to the manuscript itself.
 

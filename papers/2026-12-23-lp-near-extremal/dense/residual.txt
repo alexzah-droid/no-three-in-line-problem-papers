@@ -1,0 +1,5 @@
+trials=226263842 boards=9069863
+r=2 cliques=28794925 prefixes=20361871 nodes=751271614 tests=32
+r=3 cliques=68221179 prefixes=8768773 nodes=150366915 tests=14
+r=4 cliques=5743021 prefixes=305123 nodes=10227143 tests=41
+r=5 cliques=10153 prefixes=270 nodes=1279 tests=0

@@ -1,0 +1,68 @@
+board 75 148 11 6
+support 4545
+level 1 4545 4545 2
+level 2 653601 653601 4
+level 3 2229552 2229552 6
+level 4 762407 762407 7
+level 5 43817 43817 9
+level 6 433 433 10
+level 7 1 1 11
+level 8 0 0 -1
+level 9 0 0 -1
+level 10 0 0 -1
+level 11 0 0 -1
+level 12 0 0 -1
+level 13 0 0 -1
+level 14 0 0 -1
+done
+board 75 148 12 6
+support 4979
+level 1 4979 4979 2
+level 2 1373087 1373087 4
+level 3 9971598 9971598 6
+level 4 6725868 6725868 7
+level 5 833857 833857 9
+level 6 22258 22258 10
+level 7 138 128 11
+level 8 1 1 12
+level 9 0 0 -1
+level 10 0 0 -1
+level 11 0 0 -1
+level 12 0 0 -1
+level 13 0 0 -1
+level 14 0 0 -1
+done
+board 75 148 11 6
+support 4601
+level 1 4601 4601 2
+level 2 688406 688406 4
+level 3 2868432 2868432 6
+level 4 1399014 1399014 7
+level 5 110980 110980 9
+level 6 1570 1570 10
+level 7 0 0 -1
+level 8 0 0 -1
+level 9 0 0 -1
+level 10 0 0 -1
+level 11 0 0 -1
+level 12 0 0 -1
+level 13 0 0 -1
+level 14 0 0 -1
+done
+board 75 148 12 6
+support 4957
+level 1 4957 4957 2
+level 2 1425389 1425389 4
+level 3 11898310 11898310 6
+level 4 10796514 10796514 7
+level 5 1822796 1822796 9
+level 6 62867 62867 10
+level 7 599 508 12
+level 8 0 0 -1
+level 9 0 0 -1
+level 10 0 0 -1
+level 11 0 0 -1
+level 12 0 0 -1
+level 13 0 0 -1
+level 14 0 0 -1
+done

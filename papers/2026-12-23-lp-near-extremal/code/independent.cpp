@@ -64,7 +64,7 @@ int cover(const Edge* e,int m,int lim){
         auto [a,b]=e[i];
         if(d[a]==1 || d[b]==1){best=d[a]==1?b:a;fixed=true;break;}
     }
-    Edge rest[K*B]; int h=0;
+    Edge rest[K*B]{}; int h=0;
     Mask adj;
     for(int i=0;i<m;i++){
         auto [a,b]=e[i];
