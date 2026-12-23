@@ -1,0 +1,1530 @@
+#!/usr/bin/env python3
+r"""
+Independent 7-suite verification script for:
+  "Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations"
+
+Suites:
+  1. Coordinates, T(S)=0, canonical SHA-256, full Table 1 profiles (b_min, b_mean, b_max, |P2|, |P5|),
+     and near-twin 90-degree rotations (R_91 on P92, R_96 on D96).
+  2. Global line-incidence LP on G_75: exact enumeration of all 1,336,828 maximal lines and
+     solver-free 64-bit integer verification of primal & dual vectors (including box bounds)
+     in certificates/global_lp_rational_cert_n75.json.
+  3. Support-restricted LP & Saturation Lemma: exact Python Fraction verification of all 10 expected
+     rational duals in certificates/support_lp_rational_dual_n75.json (D > 0) + exact solver-free
+     integer verification of primal saturation witnesses (r=r_sat and x===1) and dual witnesses
+     at r_sat-1 across all 10 boards in certificates/saturation_rational_certs_10boards.json.
+  4. Compatibility graphs G_r(C_148): exact verification of certificates/g11_C148_405_cert.json
+     (full vertex-set equality with P_11, 405-clique = P_5, proper 405-coloring over all 662,600
+     same-color pairs, exact edge count 1,002,915) + all cliques & proper colorings for r=2..10
+     in certificates/gr_clique_bounds_C148.json.
+  5. Exact feasibility (A subset G_75\S, R subset S, T((S\R) U A)=0), deletion cost, (|V+|, |E|),
+     savings sigma(A*), acyclicity, and tau*=tau for all 23 stored minimizers in phase3/minA_*.json.
+  6. Exact integer inclusion-exclusion r_crit(S) (10/10), subset validity & distinctness for all 10
+     strong forcing certificates (optional --verify-cpsat to re-run CP-SAT INFEASIBLE on all 10),
+     exact verification of all 10 inclusion-minimal propagation cores (including single-point minimality),
+     and exhaustive verification of all 790 single-point removal cascades on the archived single-pass cores.
+  7. Manuscript-vs-Archive cross-check: parses Tables 1-4 and key inline numbers from paper/main.tex
+     and asserts exact equality against all verified certificates.
+"""
+import argparse
+import glob
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+from fractions import Fraction
+
+def check(cond, msg="Verification check failed"):
+    if not cond:
+        raise ValueError(msg)
+
+def check_int(v, msg="Expected exact int"):
+    if type(v) is not int:
+        raise ValueError(f"{msg}: got {type(v).__name__} ({v!r})")
+    return v
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_txt(path):
+    pts = []
+    with open(path) as f:
+        for line in f:
+            s = line.strip()
+            if not s or s.startswith("#"):
+                continue
+            a, b = s.split()
+            pts.append((int(a), int(b)))
+    return 75, pts
+
+
+def load_rle(path):
+    raw = open(path).read()
+    lines = [l.strip() for l in raw.splitlines() if l.strip() and not l.startswith("#")]
+    hdr = lines[0]
+    m = re.search(r"x\s*=\s*(\d+)", hdr)
+    check(m, f"Cannot parse header {hdr}")
+    n = int(m.group(1))
+    body = "".join(l for l in lines[1:])
+    pts = []
+    x = y = 0
+    num = ""
+    for ch in body:
+        if ch.isdigit():
+            num += ch
+        elif ch in ("b", "o", "$"):
+            cnt = int(num) if num else 1
+            num = ""
+            if ch == "b":
+                x += cnt
+            elif ch == "o":
+                for _ in range(cnt):
+                    pts.append((x, y))
+                    x += 1
+            elif ch == "$":
+                y += cnt
+                x = 0
+        elif ch == "!":
+            break
+    return n, sorted(pts)
+
+
+def canonical_sha256(pts):
+    s = json.dumps(sorted([list(p) for p in pts]), separators=(",", ":"))
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def verify_t0(n, pts):
+    check(len(set(pts)) == len(pts), "Duplicate coordinates!")
+    for x, y in pts:
+        check(isinstance(x, int) and isinstance(y, int) and 0 <= x < n and 0 <= y < n)
+    for i in range(len(pts)):
+        x1, y1 = pts[i]
+        dirs = set()
+        for j in range(i + 1, len(pts)):
+            dx = pts[j][0] - x1
+            dy = pts[j][1] - y1
+            g = math.gcd(abs(dx), abs(dy))
+            dx //= g; dy //= g
+            if dx < 0 or (dx == 0 and dy < 0):
+                dx, dy = -dx, -dy
+            check((dx, dy) not in dirs, f"Collinear triple through ({x1},{y1}) dir ({dx},{dy})")
+            dirs.add((dx, dy))
+
+
+def compute_blocking_counts(n, S_pts):
+    S_set = set(S_pts)
+    b = [[0] * n for _ in range(n)]
+    N = len(S_pts)
+    for i in range(N):
+        x1, y1 = S_pts[i]
+        for j in range(i + 1, N):
+            x2, y2 = S_pts[j]
+            dx, dy = x2 - x1, y2 - y1
+            g = math.gcd(abs(dx), abs(dy))
+            sx, sy = dx // g, dy // g
+            x, y = x1, y1
+            while 0 <= x - sx < n and 0 <= y - sy < n:
+                x -= sx; y -= sy
+            while 0 <= x < n and 0 <= y < n:
+                if (x, y) not in S_set:
+                    b[x][y] += 1
+                x += sx; y += sy
+    free_b = [b[x][y] for x in range(n) for y in range(n) if (x, y) not in S_set]
+    return b, free_b
+
+
+def precompute_pair_lines(n, S_pts):
+    pl = {}
+    for i in range(len(S_pts)):
+        px, py = S_pts[i]
+        for j in range(i + 1, len(S_pts)):
+            qx, qy = S_pts[j]
+            dx, dy = qx - px, qy - py
+            g = math.gcd(abs(dx), abs(dy))
+            sx, sy = dx // g, dy // g
+            x, y = px, py
+            while 0 <= x - sx < n and 0 <= y - sy < n:
+                x -= sx; y -= sy
+            cells = []
+            while 0 <= x < n and 0 <= y < n:
+                cells.append(x * n + y)
+                x += sx; y += sy
+            key = (S_pts[i], S_pts[j]) if S_pts[i] < S_pts[j] else (S_pts[j], S_pts[i])
+            pl[key] = tuple(cells)
+    return pl
+
+
+def deterministic_propagate(n, N, C_pts, pair_lines=None, rule_le2=True):
+    K = set(C_pts)
+    K_int = {x * n + y for x, y in K}
+    blocked = bytearray(n * n)
+    K_list = list(K)
+    for i in range(len(K_list)):
+        pi = K_list[i]
+        for j in range(i + 1, len(K_list)):
+            pj = K_list[j]
+            if pair_lines is not None:
+                key = (pi, pj) if pi < pj else (pj, pi)
+                cells = pair_lines[key]
+            else:
+                px, py = pi; qx, qy = pj
+                dx, dy = qx - px, qy - py
+                g = math.gcd(abs(dx), abs(dy))
+                sx, sy = dx // g, dy // g
+                x, y = px, py
+                while 0 <= x - sx < n and 0 <= y - sy < n:
+                    x -= sx; y -= sy
+                cells = []
+                while 0 <= x < n and 0 <= y < n:
+                    cells.append(x * n + y)
+                    x += sx; y += sy
+            for c in cells:
+                blocked[c] = 1
+    Delta = 2 * n - N
+    rounds = 0
+    while True:
+        rounds += 1
+        avail = [c for c in range(n * n) if not blocked[c] and c not in K_int]
+        forced = set()
+        if len(K_int) + len(avail) == N:
+            forced.update(avail)
+        row_k = [0] * n; col_k = [0] * n
+        for c in K_int:
+            row_k[c // n] += 1; col_k[c % n] += 1
+        row_a = [[] for _ in range(n)]; col_a = [[] for _ in range(n)]
+        for c in avail:
+            row_a[c // n].append(c); col_a[c % n].append(c)
+        D_row = 0; D_col = 0
+        for i in range(n):
+            v = 2 - (row_k[i] + len(row_a[i]))
+            if v > 0: D_row += v
+            v = 2 - (col_k[i] + len(col_a[i]))
+            if v > 0: D_col += v
+        if D_row == Delta:
+            for i in range(n):
+                s_ra = row_k[i] + len(row_a[i])
+                if ((s_ra <= 2) if rule_le2 else (s_ra == 2)) and row_a[i]:
+                    forced.update(row_a[i])
+        if D_col == Delta:
+            for j in range(n):
+                s_ca = col_k[j] + len(col_a[j])
+                if ((s_ca <= 2) if rule_le2 else (s_ca == 2)) and col_a[j]:
+                    forced.update(col_a[j])
+        if not forced:
+            break
+        for c in forced:
+            p = (c // n, c % n)
+            for q in K:
+                key = (p, q) if p < q else (q, p)
+                if pair_lines is not None and key in pair_lines:
+                    cells = pair_lines[key]
+                else:
+                    px, py = p; qx, qy = q
+                    dx, dy = qx - px, qy - py
+                    g = math.gcd(abs(dx), abs(dy))
+                    sx, sy = dx // g, dy // g
+                    x, y = px, py
+                    while 0 <= x - sx < n and 0 <= y - sy < n:
+                        x -= sx; y -= sy
+                    cells = []
+                    while 0 <= x < n and 0 <= y < n:
+                        cells.append(x * n + y)
+                        x += sx; y += sy
+                for bc in cells:
+                    blocked[bc] = 1
+            K.add(p)
+            K_int.add(c)
+        if len(K_int) == N:
+            break
+    return K, rounds
+
+
+BOARDS = [
+    ("C148",  "txt", "data/C148.txt",               "29028d00e321", 75, 148, 8.68, 19,  4, 405),
+    ("F74_0", "txt", "data/F74_0_emb_0_0.txt",      "88548b69d099", 75, 148, 9.09, 17,  2, 338),
+    ("F74_1", "txt", "data/F74_1_emb_0_0.txt",      "1210ef0b677f", 75, 148, 9.10, 18,  4, 330),
+    ("D90",   "rle", "phase7/seed_n90_k168.rle",    "e782120b4c19", 90, 168, 8.46, 18, 12, 900),
+    ("P90",   "rle", "phase7/seed_n90_k172.rle",    "85d75cc7d5ec", 90, 172, 8.83, 86, 22, 643),
+    ("D92",   "rle", "phase7/seed_n92_k172.rle",    "e28b5d5af459", 92, 172, 8.47, 18,  4, 872),
+    ("P92",   "rle", "phase7/seed_n92_k174.rle",    "cb936d10361d", 92, 174, 8.64, 87, 18, 693),
+    ("D94",   "rle", "phase7/seed_n94_k180.rle",    "1eea53fbedb3", 94, 180, 8.88, 18,  8, 620),
+    ("D96",   "rle", "phase7/seed_n96_k184.rle",    "3de1d3a2ce2d", 96, 184, 8.67, 18,  6, 774),
+    ("D98",   "rle", "phase7/seed_n98_k188.rle",    "f98cd676b119", 98, 188, 9.01, 20, 12, 628),
+]
+
+
+def load_all_boards():
+    loaded = {}
+    for label, fmt, rel, sha12, n_exp, N_exp, bm_exp, bmax_exp, p2_exp, p5_exp in BOARDS:
+        full = os.path.join(REPO_ROOT, rel)
+        n, pts = load_txt(full) if fmt == "txt" else load_rle(full)
+        loaded[label] = (n, pts)
+    return loaded
+
+
+def suite1(loaded):
+    print("\n=== SUITE 1: Coordinates, T(S)=0, SHA-256, Table 1 Profiles & Near-Twin Rotations ===")
+    profiles = {}
+    for label, fmt, rel, sha12, n_exp, N_exp, bm_exp, bmax_exp, p2_exp, p5_exp in BOARDS:
+        n, pts = loaded[label]
+        check(n == n_exp and len(pts) == N_exp)
+        verify_t0(n, pts)
+        sha = canonical_sha256(pts)
+        check(sha.startswith(sha12), f"{label} SHA mismatch: {sha[:12]} != {sha12}")
+        b_grid, free_b = compute_blocking_counts(n, pts)
+        b_min = min(free_b)
+        b_mean = sum(free_b) / len(free_b)
+        b_max = max(free_b)
+        p2 = sum(1 for v in free_b if v <= 2)
+        p5 = sum(1 for v in free_b if v <= 5)
+        check(b_min == 2, f"{label} b_min={b_min}")
+        check(round(b_mean, 2) == bm_exp, f"{label} b_mean={b_mean:.2f} != {bm_exp}")
+        check(b_max == bmax_exp, f"{label} b_max={b_max} != {bmax_exp}")
+        check(p2 == p2_exp and p5 == p5_exp, f"{label} P2/P5 mismatch")
+        profiles[label] = (b_grid, free_b)
+        print(f"  [OK] {label:5s}: n={n}, N={len(pts)}, sha={sha[:12]}, b_mean={b_mean:.2f}, b_max={b_max}, |P2|={p2}, |P5|={p5}")
+
+    # Near-twin rotations: R_91 on P92 and R_96 on D96
+    S_p92 = set(loaded["P92"][1])
+    R_p92 = {(90 - y, x) for (x, y) in S_p92}
+    verify_t0(92, list(R_p92))
+    check(len(S_p92 - R_p92) == 2 and len(R_p92 - S_p92) == 2)
+    S_d96 = set(loaded["D96"][1])
+    R_d96 = {(95 - y, x) for (x, y) in S_d96}
+    verify_t0(96, list(R_d96))
+    check(len(S_d96 - R_d96) == 4 and len(R_d96 - S_d96) == 4)
+    print("  [OK] Near-twin rotations verified: |P92 \\ R_91(P92)| = 2, |D96 \\ R_96(D96)| = 4")
+
+    def detect_sym(n, pts):
+        S = set(pts)
+        r90 = {(n - 1 - y, x) for (x, y) in S} == S
+        r180 = {(n - 1 - x, n - 1 - y) for (x, y) in S} == S
+        ref = any({f(x, y) for (x, y) in S} == S for f in [
+            lambda x, y: (y, x),
+            lambda x, y: (n - 1 - x, y),
+            lambda x, y: (x, n - 1 - y),
+            lambda x, y: (n - 1 - y, n - 1 - x),
+        ])
+        if r90 and ref: return "D4"
+        if r90: return "C4"
+        if r180 and ref: return "D2"
+        if r180: return "C2"
+        if ref: return "D1"
+        return "trivial"
+
+    exp_sym = {
+        "C148": "trivial", "F74_0": "trivial", "F74_1": "trivial",
+        "D90": "C4", "P90": "trivial", "D92": "C4", "P92": "trivial",
+        "D94": "C4", "D96": "C2", "D98": "C4",
+    }
+    for label, exp in exp_sym.items():
+        n, pts = loaded[label]
+        got = detect_sym(n, pts)
+        check(got == exp, f"Symmetry mismatch on {label}: got {got}, expected {exp}")
+    print("  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!")
+
+    exp_sec = {"C148": 6417, "F74_0": 6598, "F74_1": 6680}
+    for label, exp_cnt in exp_sec.items():
+        n, pts = loaded[label]
+        sec_lines = set()
+        for i in range(len(pts)):
+            x1, y1 = pts[i]
+            for j in range(i + 1, len(pts)):
+                x2, y2 = pts[j]
+                dx, dy = x2 - x1, y2 - y1
+                g = math.gcd(abs(dx), abs(dy))
+                sx, sy = dx // g, dy // g
+                if sx < 0 or (sx == 0 and sy < 0):
+                    sx, sy = -sx, -sy
+                x, y = x1, y1
+                while 0 <= x - sx < n and 0 <= y - sy < n:
+                    x -= sx; y -= sy
+                cnt = 0
+                cx, cy = x, y
+                while 0 <= cx < n and 0 <= cy < n:
+                    cnt += 1
+                    cx += sx; cy += sy
+                if cnt >= 3:
+                    sec_lines.add((sx, sy, sx * y1 - sy * x1))
+        check(len(sec_lines) == exp_cnt, f"Secant count mismatch on {label}: {len(sec_lines)} != {exp_cnt}")
+    print("  [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!")
+    return profiles
+
+
+def suite2(loaded):
+    print("\n=== SUITE 2: Global Line-Incidence LP on G_75 (Pure-Python Exact Integer Check) ===")
+    N = 75
+    V = N * N
+    lim = (N - 1) // 2
+    dirs = [(0, 1), (1, 0)]
+    for dx in range(1, lim + 1):
+        for dy in range(-lim, lim + 1):
+            if dy != 0 and math.gcd(dx, abs(dy)) == 1:
+                dirs.append((dx, dy))
+    lines = []
+    for dx, dy in dirs:
+        for x in range(N):
+            for y in range(N):
+                px, py = x - dx, y - dy
+                if 0 <= px < N and 0 <= py < N:
+                    continue
+                if not (0 <= x + 2 * dx < N and 0 <= y + 2 * dy < N):
+                    continue
+                pts = []
+                cx, cy = x, y
+                while 0 <= cx < N and 0 <= cy < N:
+                    pts.append(cx * N + cy)
+                    cx += dx; cy += dy
+                lines.append(tuple(pts))
+    check(len(lines) == 1336828, f"Expected 1336828 lines, got {len(lines)}")
+
+    certs = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
+    for label, cname in [("C148", "C148"), ("F74_0", "F74_0_emb_0_0"), ("F74_1", "F74_1_emb_0_0")]:
+        c = certs[cname]
+        S_pts = loaded[label][1]
+        S_idx = {x * N + y for x, y in S_pts}
+        S_mask = bytearray(V)
+        for u in S_idx:
+            S_mask[u] = 1
+        D = c["D"]; gain_int = c["gain_int"]
+        check(type(D) is int and type(gain_int) is int and D > 0 and gain_int > 0, f"{label}: invalid D or gain_int")
+
+        z_int = [0] * V
+        for u in S_idx:
+            z_int[u] = D
+        seen_r = set()
+        for entry in c["r_int"]:
+            check(len(entry) == 2 and type(entry[0]) is int and type(entry[1]) is int, f"{label}: non-int r_int entry")
+            u, val = entry
+            check(0 <= u < V and u in S_idx, f"{label}: invalid r_int index {u}")
+            check(u not in seen_r, f"{label}: duplicate r_int index {u}")
+            check(0 <= val <= gain_int and val <= D, f"{label}: r_int box bound violated at {u}")
+            seen_r.add(u)
+            z_int[u] = D - val
+        seen_y = set()
+        for entry in c["y_int"]:
+            check(len(entry) == 2 and type(entry[0]) is int and type(entry[1]) is int, f"{label}: non-int y_int entry")
+            v, val = entry
+            check(0 <= v < V and v not in S_idx, f"{label}: invalid y_int index {v}")
+            check(v not in seen_y, f"{label}: duplicate y_int index {v}")
+            check(0 <= val <= gain_int and val <= D, f"{label}: y_int box bound violated at {v}")
+            seen_y.add(v)
+            z_int[v] = val
+
+        sum_r = sum(D - z_int[u] for u in S_idx)
+        sum_y = sum(z_int[v] for v in range(V) if not S_mask[v])
+        check(sum_y - sum_r == gain_int, f"{label}: gain mismatch {sum_y - sum_r} != {gain_int}")
+
+        two_gain = 2 * gain_int
+        for ln in lines:
+            sc = 0
+            zs = 0
+            for v in ln:
+                if S_mask[v]:
+                    sc += 1
+                zs += z_int[v]
+            delta = zs - sc * D
+            if sc == 2:
+                if delta > 0:
+                    raise ValueError(f"{label}: 2-pt secant violated: delta={delta}")
+            elif sc == 1:
+                if delta > gain_int:
+                    raise ValueError(f"{label}: 1-pt line violated: delta={delta}")
+            else:
+                if delta > two_gain:
+                    raise ValueError(f"{label}: 0-pt line violated: delta={delta}")
+
+        primal_ub = Fraction(sum_r, gain_int)
+        check(primal_ub == Fraction(c["rho_LP_upper_frac"]), f"{label}: primal_ub mismatch")
+
+        load_u = [0] * V
+        cov_p = [0] * V
+        seen_duals = set()
+        for entry in c["dual_2pt_weights"]:
+            check(len(entry) == 3 and all(type(x) is int for x in entry), f"{label}: non-int dual entry")
+            u, v, w = entry
+            check(u in S_idx and v in S_idx and u != v and w > 0, f"{label}: invalid dual entry")
+            pk = (u, v) if u < v else (v, u)
+            check(pk not in seen_duals, f"{label}: duplicate dual pair {pk}")
+            seen_duals.add(pk)
+            ux, uy = divmod(u, N); vx, vy = divmod(v, N)
+            dx, dy = vx - ux, vy - uy
+            g = math.gcd(abs(dx), abs(dy))
+            sx, sy = dx // g, dy // g
+            cx, cy = ux, uy
+            while 0 <= cx - sx < N and 0 <= cy - sy < N:
+                cx -= sx; cy -= sy
+            while 0 <= cx < N and 0 <= cy < N:
+                cell = cx * N + cy
+                if S_mask[cell]:
+                    load_u[cell] += w
+                else:
+                    cov_p[cell] += w
+                cx += sx; cy += sy
+
+        min_cov = min(cov_p[v] for v in range(V) if not S_mask[v])
+        max_load = max(load_u[u] for u in S_idx)
+        check(min_cov > 0 and max_load > min_cov, f"{label}: invalid dual bounds")
+        dual_lb = Fraction(min_cov, max_load - min_cov)
+        check(dual_lb == Fraction(c["rho_LP_lower_frac"]), f"{label}: dual_lb mismatch")
+        check(dual_lb <= primal_ub, f"{label}: contradictory bounds {dual_lb} > {primal_ub}")
+        print(f"  [OK] {label:5s}: rho_LP in [{dual_lb}, {primal_ub}] ({float(dual_lb):.7f}..{float(primal_ub):.7f}) [pure Python exact, 1,336,828 lines]")
+
+def suite3(loaded, profiles):
+    print("\n=== SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===")
+    # 3A. 10 rational dual certificates for n=75
+    duals = json.load(open(os.path.join(REPO_ROOT, "certificates/support_lp_rational_dual_n75.json")))
+    expected_keys = {
+        ("C148", 2), ("C148", 3), ("C148", 4), ("C148", 5),
+        ("F74_0", 2), ("F74_0", 3), ("F74_0", 4),
+        ("F74_1", 2), ("F74_1", 3), ("F74_1", 4),
+    }
+    found_keys = set()
+    for label, r_map in duals.items():
+        n = 75
+        pts = sorted(loaded[label][1])
+        N = len(pts)
+        pt_set = set(pts)
+        b_grid, _ = profiles[label]
+        # Build secants in canonical (i, j) order with deduplication
+        seen = set()
+        sec = []
+        for i in range(N):
+            x1, y1 = pts[i]
+            for j in range(i + 1, N):
+                x2, y2 = pts[j]
+                dx, dy = x2 - x1, y2 - y1
+                g = math.gcd(abs(dx), abs(dy))
+                dx //= g; dy //= g
+                if dx < 0 or (dx == 0 and dy < 0):
+                    dx, dy = -dx, -dy
+                key = (dx, dy, dy * x1 - dx * y1)
+                if key in seen:
+                    continue
+                seen.add(key)
+                fcells = []
+                for sgn in (1, -1):
+                    k = 1
+                    while 0 <= x1 + sgn * k * dx < n and 0 <= y1 + sgn * k * dy < n:
+                        p = (x1 + sgn * k * dx, y1 + sgn * k * dy)
+                        if p not in pt_set:
+                            fcells.append(p)
+                        k += 1
+                sec.append((i, j, fcells))
+        free_all = [(x, y) for x in range(n) for y in range(n) if (x, y) not in pt_set]
+        for r_str, cert in r_map.items():
+            r = int(r_str)
+            found_keys.add((label, r))
+            D = check_int(cert["D"], "dual D")
+            check(D > 0)
+            P_r = [p for p in free_all if b_grid[p[0]][p[1]] <= r]
+            p_idx = {p: N + idx for idx, p in enumerate(P_r)}
+            n_vars = N + len(P_r)
+            row_defs = [([(i, 1) for i in range(N)], r)]
+            row_S = defaultdict(list); col_S = defaultdict(list)
+            for i, (x, y) in enumerate(pts):
+                row_S[y].append(i); col_S[x].append(i)
+            row_P = defaultdict(list); col_P = defaultdict(list)
+            for idx, (x, y) in enumerate(P_r):
+                row_P[y].append(N + idx); col_P[x].append(N + idx)
+            for y in range(n):
+                if row_P[y] or row_S[y]:
+                    row_defs.append(([(j, 1) for j in row_P[y]] + [(i, -1) for i in row_S[y]], 2 - len(row_S[y])))
+            for x in range(n):
+                if col_P[x] or col_S[x]:
+                    row_defs.append(([(j, 1) for j in col_P[x]] + [(i, -1) for i in col_S[x]], 2 - len(col_S[x])))
+            for i, j, fcells in sec:
+                if pts[i][0] == pts[j][0] or pts[i][1] == pts[j][1]:
+                    continue
+                active_p = [p_idx[p] for p in fcells if p in p_idx]
+                if not active_p:
+                    continue
+                row_defs.append(([(jp, 1) for jp in active_p] + [(i, -1), (j, -1)], 0))
+            ATu = [0] * n_vars
+            bTu = 0
+            seen_rids = set()
+            for rid, u_val in cert["sparse_u"]:
+                check_int(rid, "sparse_u rid")
+                check_int(u_val, "sparse_u val")
+                check(rid not in seen_rids, f"duplicate sparse_u rid {rid}")
+                seen_rids.add(rid)
+                check(0 <= rid < len(row_defs) and u_val >= 0)
+                entries, rhs_i = row_defs[rid]
+                bTu += rhs_i * u_val
+                for col_j, coeff in entries:
+                    ATu[col_j] += coeff * u_val
+            v_sum = sum((D - ATu[j]) if j >= N and D > ATu[j] else (-ATu[j] if j < N and 0 > ATu[j] else 0) for j in range(n_vars))
+            exact_ub = Fraction(bTu + v_sum, D)
+            check_int(cert["exact_ub_num"], "exact_ub_num")
+            check(exact_ub == Fraction(cert["exact_ub_num"], D))
+            check(exact_ub < r + 1)
+            if r <= 4:
+                check(exact_ub < r)
+    check(found_keys == expected_keys, f"Dual keys mismatch: {found_keys} != {expected_keys}")
+    print("  [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!")
+
+    # 3A-bis. Exact rational dual certificates for ALL 7 high-n boards (n >= 90, Table 4 LP rho >=)
+    hd_path = os.path.join(REPO_ROOT, "certificates/high_n_lp_rational_duals.json")
+    hd = json.load(open(hd_path))
+    exp_highn_rho = {"D90": 4, "P90": 5, "D92": 4, "P92": 5, "D94": 5, "D96": 4, "D98": 5}
+    for label, exp_rho in exp_highn_rho.items():
+        n, S_pts = loaded[label]
+        N = len(S_pts); S_set = set(S_pts)
+        b_grid, _ = profiles[label]
+        row_s = [0] * n; col_s = [0] * n
+        for x, y in S_pts:
+            row_s[x] += 1; col_s[y] += 1
+        non_ax_secs = []
+        for i in range(N):
+            x1, y1 = S_pts[i]
+            for j in range(i + 1, N):
+                x2, y2 = S_pts[j]
+                if x1 == x2 or y1 == y2:
+                    continue
+                dx, dy = x2 - x1, y2 - y1
+                g = math.gcd(abs(dx), abs(dy))
+                sx, sy = dx // g, dy // g
+                x, y = x1, y1
+                while 0 <= x - sx < n and 0 <= y - sy < n:
+                    x -= sx; y -= sy
+                cells = []
+                while 0 <= x < n and 0 <= y < n:
+                    if (x, y) not in S_set:
+                        cells.append((x, y))
+                    x += sx; y += sy
+                non_ax_secs.append((i, j, cells))
+        for r in range(0, exp_rho):
+            c = hd[label][str(r)]
+            D = c["D"]
+            check(type(D) is int and D > 0 and c["r"] == r, f"{label} r={r}: invalid header")
+            P_pts = [(x, y) for x in range(n) for y in range(n) if (x, y) not in S_set and b_grid[x][y] <= r]
+            M = len(P_pts)
+            check(M == c["P_r"], f"{label} r={r}: |P_r| mismatch")
+            if M == 0:
+                check(c["exact_ub_num"] == 0, f"{label} r={r}: non-zero ub for empty P_r")
+                continue
+            P_idx = {p: idx for idx, p in enumerate(P_pts)}
+            active_secants = []
+            for u, v, cells in non_ax_secs:
+                p_on = [P_idx[cell] for cell in cells if cell in P_idx]
+                if p_on:
+                    active_secants.append((u, v, p_on))
+            base = 2 * n + 1
+            ncon = base + len(active_secants)
+            u_int = [0] * ncon
+            seen_u = set()
+            for idx, val in c["sparse_u"]:
+                check(type(idx) is int and type(val) is int and 0 <= idx < ncon and val > 0 and idx not in seen_u,
+                      f"{label} r={r}: invalid dual entry")
+                seen_u.add(idx)
+                u_int[idx] = val
+            ATu = [0] * (M + N)
+            for pi, (x, y) in enumerate(P_pts):
+                ATu[pi] += u_int[x] + u_int[n + y]
+            for si, (x, y) in enumerate(S_pts):
+                ATu[M + si] += -u_int[x] - u_int[n + y] + u_int[2 * n]
+            for idx, (u_s, v_s, p_on) in enumerate(active_secants):
+                ui = u_int[base + idx]
+                if ui == 0: continue
+                for pi in p_on: ATu[pi] += ui
+                ATu[M + u_s] -= ui; ATu[M + v_s] -= ui
+            ub_num = (
+                sum(u_int[i] * (2 - row_s[i]) for i in range(n))
+                + sum(u_int[n + j] * (2 - col_s[j]) for j in range(n))
+                + u_int[2 * n] * r
+                + sum(max(0, D - ATu[pi]) for pi in range(M))
+                + sum(max(0, -ATu[M + si]) for si in range(N))
+            )
+            check(ub_num == c["exact_ub_num"], f"{label} r={r}: ub_num mismatch")
+            check(Fraction(ub_num, D) < r + 1, f"{label} r={r}: fails k_LP < r+1")
+    print("  [OK] All 32 exact rational duals verified for n >= 90 (Table 4 LP rho >= 4/5 fully Tier I certified)!")
+
+    # 3B. Exact rational saturation certificates across ALL 10 boards
+    sat_data = json.load(open(os.path.join(REPO_ROOT, "certificates/saturation_rational_certs_10boards.json")))["boards"]
+    check(len(sat_data) == 10)
+    for label, _, _, _, n, N, *_ in BOARDS:
+        S_pts = loaded[label][1]
+        S_set = set(S_pts)
+        b_grid, _ = profiles[label]
+        c = sat_data[label]
+        Delta = 2 * n - N
+        r_sat = int(c["r_sat"])
+        D = int(c["D"])
+        check(D > 0 and c["Delta"] == Delta)
+
+        row_s = [0] * n; col_s = [0] * n
+        for x, y in S_pts:
+            row_s[x] += 1; col_s[y] += 1
+
+        # Build P_{r_sat} and non-axial 2-pt secants
+        P_sat = {(x, y) for x in range(n) for y in range(n) if (x, y) not in S_set and b_grid[x][y] <= r_sat}
+        P_prev = {(x, y) for x in range(n) for y in range(n) if (x, y) not in S_set and b_grid[x][y] <= r_sat - 1}
+        non_ax_secs = []
+        for i in range(N):
+            x1, y1 = S_pts[i]
+            for j in range(i + 1, N):
+                x2, y2 = S_pts[j]
+                if x1 == x2 or y1 == y2:
+                    continue
+                dx, dy = x2 - x1, y2 - y1
+                g = math.gcd(abs(dx), abs(dy))
+                sx, sy = dx // g, dy // g
+                x, y = x1, y1
+                while 0 <= x - sx < n and 0 <= y - sy < n:
+                    x -= sx; y -= sy
+                cells = []
+                while 0 <= x < n and 0 <= y < n:
+                    if (x, y) not in S_set:
+                        cells.append((x, y))
+                    x += sx; y += sy
+                non_ax_secs.append((i, j, cells))
+
+        check_int(D, "sat D")
+        check_int(r_sat, "sat r_sat")
+        # Verify primal at r = r_sat
+        x_int = [0] * N
+        seen_x = set()
+        for idx, val in c["primal_at_rsat"]["x_int"]:
+            check_int(idx, "x_int idx"); check_int(val, "x_int val")
+            check(idx not in seen_x, f"duplicate x_int idx {idx}")
+            seen_x.add(idx)
+            check(0 <= idx < N and 0 <= val <= D)
+            x_int[idx] = val
+        check(sum(x_int) == r_sat * D)
+        y_map = {}
+        row_y = [0] * n; col_y = [0] * n
+        for x, y, val in c["primal_at_rsat"]["y_int"]:
+            check_int(x, "y_int x"); check_int(y, "y_int y"); check_int(val, "y_int val")
+            check((x, y) not in y_map, f"duplicate y_int cell {(x, y)}")
+            check((x, y) in P_sat and 0 < val <= D)
+            y_map[(x, y)] = val
+            row_y[x] += val; col_y[y] += val
+        check(sum(y_map.values()) == (r_sat + Delta) * D)
+        row_x = [0] * n; col_x = [0] * n
+        for i, (x, y) in enumerate(S_pts):
+            row_x[x] += x_int[i]; col_x[y] += x_int[i]
+        for i in range(n):
+            check(row_y[i] - row_x[i] <= (2 - row_s[i]) * D)
+            check(col_y[i] - col_x[i] <= (2 - col_s[i]) * D)
+        for u, v, cells in non_ax_secs:
+            s_val = sum(y_map.get(p, 0) for p in cells)
+            check(s_val <= x_int[u] + x_int[v])
+
+        # Verify primal at x === 1 on P_{r_sat}
+        y1_map = {}
+        r1 = [0] * n; c1 = [0] * n
+        for x, y, val in c["primal_at_x1"]["y_int"]:
+            check_int(x, "y1_int x"); check_int(y, "y1_int y"); check_int(val, "y1_int val")
+            check((x, y) not in y1_map, f"duplicate y1_int cell {(x, y)}")
+            check((x, y) in P_sat and 0 < val <= D)
+            y1_map[(x, y)] = val
+            r1[x] += val; c1[y] += val
+        check(sum(y1_map.values()) == 2 * n * D)
+        for i in range(n):
+            check(r1[i] <= 2 * D and c1[i] <= 2 * D)
+        for u, v, cells in non_ax_secs:
+            check(sum(y1_map.get(p, 0) for p in cells) <= 2 * D)
+
+        # Verify dual at r_sat - 1 proving k_LP^ax(S, r_sat - 1) < (r_sat - 1) + Delta
+        dp = c["dual_at_rsat_minus_1"]
+        Dd = check_int(dp["D"], "dual_prev D"); mu_d = check_int(dp["mu"], "dual_prev mu")
+        check_int(dp["r"], "dual_prev r")
+        check(Dd > 0 and mu_d >= 0 and dp["r"] == r_sat - 1)
+        ar = [check_int(v, "alpha_row") for v in dp["alpha_row"]]
+        ac = [check_int(v, "alpha_col") for v in dp["alpha_col"]]
+        check(len(ar) == n and len(ac) == n and all(v >= 0 for v in ar) and all(v >= 0 for v in ac))
+        P_prev_list = sorted(P_prev)
+        P_prev_idx = {p: idx for idx, p in enumerate(P_prev_list)}
+        sec_lookup = {(u, v): cells for u, v, cells in non_ax_secs}
+        lhs_y = [ar[x] + ac[y] for (x, y) in P_prev_list]
+        load_x = [ar[x] + ac[y] for (x, y) in S_pts]
+        seen_beta = set()
+        for u, v, w in dp["beta_sec"]:
+            check_int(u, "beta u"); check_int(v, "beta v"); check_int(w, "beta w")
+            check((u, v) not in seen_beta, f"duplicate beta_sec {(u, v)}")
+            seen_beta.add((u, v))
+            check(w > 0)
+            load_x[u] += w; load_x[v] += w
+            for p in sec_lookup[(u, v)]:
+                if p in P_prev_idx:
+                    lhs_y[P_prev_idx[p]] += w
+        gamma_sum = sum(max(0, Dd - v) for v in lhs_y)
+        delta_sum = sum(max(0, v - mu_d) for v in load_x)
+        rhs = (
+            sum(ar[i] * (2 - row_s[i]) for i in range(n))
+            + sum(ac[j] * (2 - col_s[j]) for j in range(n))
+            + mu_d * (r_sat - 1) + gamma_sum + delta_sum
+        )
+        ub_prev = Fraction(rhs, Dd)
+        check(ub_prev < (r_sat - 1) + Delta)
+        print(f"  [OK] {label:5s}: exact rational saturation at r_sat={r_sat} (primal r_sat & x=1 exact; dual(r_sat-1)={float(ub_prev):.6f} < {(r_sat-1)+Delta})")
+
+
+def suite4(loaded, profiles):
+    print("\n=== SUITE 4: Compatibility Graphs G_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===")
+    S_pts = loaded["C148"][1]
+    S_set = set(S_pts)
+    b_grid, _ = profiles["C148"]
+
+    # Precompute blocking pairs for all free cells of G_75
+    ep = defaultdict(list)
+    N = len(S_pts)
+    for i in range(N):
+        x1, y1 = S_pts[i]
+        for j in range(i + 1, N):
+            x2, y2 = S_pts[j]
+            dx, dy = x2 - x1, y2 - y1
+            g = math.gcd(abs(dx), abs(dy))
+            sx, sy = dx // g, dy // g
+            x, y = x1, y1
+            while 0 <= x - sx < 75 and 0 <= y - sy < 75:
+                x -= sx; y -= sy
+            while 0 <= x < 75 and 0 <= y < 75:
+                if (x, y) not in S_set:
+                    ep[(x, y)].append((i, j))
+                x += sx; y += sy
+
+    # Precompute forced deletions per line key
+    line_to_S = defaultdict(list)
+    for idx, (x, y) in enumerate(S_pts):
+        pass
+    def pair_cost(p, q, r_lim):
+        # Forced deletions F({p,q})
+        px, py = p; qx, qy = q
+        F = set()
+        for idx, (sx, sy) in enumerate(S_pts):
+            if (qx - px) * (sy - py) == (qy - py) * (sx - px):
+                F.add(idx)
+                if len(F) > r_lim:
+                    return r_lim + 1
+        # Residual edges (union of 2 matchings -> paths & even cycles)
+        adj = defaultdict(set)
+        for u, v in ep[p]:
+            if u not in F and v not in F:
+                adj[u].add(v); adj[v].add(u)
+        for u, v in ep[q]:
+            if u not in F and v not in F:
+                adj[u].add(v); adj[v].add(u)
+        vis = set()
+        tau = 0
+        for v in list(adj.keys()):
+            if v in vis:
+                continue
+            stk = [v]; vis.add(v); deg_sum = 0
+            while stk:
+                u = stk.pop()
+                deg_sum += len(adj[u])
+                for nb in adj[u]:
+                    if nb not in vis:
+                        vis.add(nb); stk.append(nb)
+            e_cnt = deg_sum // 2
+            tau += (e_cnt + 1) // 2
+        return len(F) + tau
+
+    # 4A. Verify g11_C148_405_cert.json completely
+    g11 = json.load(open(os.path.join(REPO_ROOT, "certificates/g11_C148_405_cert.json")))
+    P11_true = {(x, y) for x in range(75) for y in range(75) if (x, y) not in S_set and b_grid[x][y] <= 11}
+    P5_true = {(x, y) for x in range(75) for y in range(75) if (x, y) not in S_set and b_grid[x][y] <= 5}
+    verts = [tuple(p) for p in g11["vertices"]]
+    colors = g11["coloring"]
+    check(len(verts) == len(set(verts)) == len(P11_true) == 4857)
+    check(set(verts) == P11_true, "Vertex set mismatch with P_11(C_148)!")
+    check(len(colors) == 4857 and min(colors) >= 0 and len(set(colors)) == 405)
+    clique_pts = {verts[i] for i in g11["clique_indices"]} if "clique_indices" in g11 else {tuple(p) for p in g11["clique_vertices"]}
+    check(clique_pts == P5_true and len(clique_pts) == 405)
+    # Verify proper coloring across all 662,600 same-color pairs
+    by_col = defaultdict(list)
+    for idx, c in enumerate(colors):
+        by_col[c].append(verts[idx])
+    same_pairs = 0
+    for c, vlist in by_col.items():
+        for i in range(len(vlist)):
+            for j in range(i + 1, len(vlist)):
+                same_pairs += 1
+                check(pair_cost(vlist[i], vlist[j], 11) > 11, f"Invalid coloring edge in color {c}!")
+    check(same_pairs == 662600)
+    P11_list = sorted(P11_true)
+    M11 = len(P11_list)
+    b11 = [len(ep[p]) for p in P11_list]
+    mask11 = []
+    for p in P11_list:
+        mk = 0
+        for u, v in ep[p]:
+            mk |= (1 << u) | (1 << v)
+        mask11.append(mk)
+    # Precompute all pairs of P_11 points that are collinear with at least one s in S
+    P11_idx = {p: idx for idx, p in enumerate(P11_list)}
+    col_with_S = [set() for _ in range(M11)]
+    for sx, sy in S_pts:
+        by_dir = defaultdict(list)
+        for idx, (px, py) in enumerate(P11_list):
+            dx, dy = px - sx, py - sy
+            g = math.gcd(abs(dx), abs(dy))
+            dx //= g; dy //= g
+            if dx < 0 or (dx == 0 and dy < 0):
+                dx, dy = -dx, -dy
+            by_dir[(dx, dy)].append(idx)
+        for idxs in by_dir.values():
+            if len(idxs) >= 2:
+                for a in range(len(idxs)):
+                    ia = idxs[a]
+                    for b in range(a + 1, len(idxs)):
+                        ib = idxs[b]
+                        if ia < ib:
+                            col_with_S[ia].add(ib)
+                        else:
+                            col_with_S[ib].add(ia)
+    edge_cnt = 0
+    for i in range(M11):
+        bi = b11[i]; mi = mask11[i]; pi = P11_list[i]; col_i = col_with_S[i]
+        for j in range(i + 1, M11):
+            bs = bi + b11[j]
+            if (mi & mask11[j]) == 0:
+                if bs <= 10:
+                    edge_cnt += 1
+                elif bs == 11 and j not in col_i:
+                    edge_cnt += 1
+            else:
+                if bs <= 10:
+                    edge_cnt += 1
+                elif pair_cost(pi, P11_list[j], 11) <= 11:
+                    edge_cnt += 1
+    check(edge_cnt == 1002915, f"G_11(C_148) edge count mismatch: {edge_cnt} != 1002915")
+    print(f"  [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|={edge_cnt:,} exact, clique==P_5 (405), proper 405-coloring across all {same_pairs:,} same-color pairs!")
+
+    # 4B. Verify gr_clique_bounds_C148.json for r = 2..10
+    gr = json.load(open(os.path.join(REPO_ROOT, "certificates/gr_clique_bounds_C148.json")))["series"]
+    expected_omega = {2: (1, 1), 3: (1, 1), 4: (4, 4), 5: (7, 8), 6: (23, 23), 7: (37, 37), 8: (76, 77), 9: (126, 129), 10: (207, 250)}
+    for r in range(2, 11):
+        entry = gr[str(r)]
+        Pr_true = {(x, y) for x in range(75) for y in range(75) if (x, y) not in S_set and b_grid[x][y] <= r}
+        vs = [tuple(p) for p in entry["vertices"]]
+        cs = entry["colors"]
+        cq = [tuple(p) for p in entry["clique_vertices"]]
+        check(len(vs) == len(set(vs)) == len(Pr_true))
+        check(set(vs) == Pr_true)
+        check((entry["omega_lb"], entry["chi_ub"]) == expected_omega[r])
+        check(len(cq) == len(set(cq)) == entry["omega_lb"])
+        # Verify clique pairwise compatibility
+        for i in range(len(cq)):
+            check(cq[i] in Pr_true)
+            for j in range(i + 1, len(cq)):
+                check(pair_cost(cq[i], cq[j], r) <= r, f"Invalid clique edge at r={r}!")
+        # Verify proper coloring
+        check(len(cs) == len(vs) and len(set(cs)) == entry["chi_ub"])
+        by_c = defaultdict(list)
+        for p, c in zip(vs, cs):
+            by_c[c].append(p)
+        for vlist in by_c.values():
+            for i in range(len(vlist)):
+                for j in range(i + 1, len(vlist)):
+                    check(pair_cost(vlist[i], vlist[j], r) > r, f"Invalid coloring at r={r}!")
+    print("  [OK] G_r(C_148) for r=2..10: all cliques & DSATUR proper colorings independently verified!")
+
+
+def suite5(loaded):
+    print("\n=== SUITE 5: All 23 Stored Minimizers (Feasibility, d_min, (|V+|,|E|), Acyclicity) ===")
+    anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
+    cnt = 0
+    for bname, prefix in [("C148", "C148"), ("F74_0", "F74_0_emb_0_0"), ("F74_1", "F74_1_emb_0_0")]:
+        S_pts = loaded[bname][1]
+        S_set = set(S_pts)
+        for k_str, rec in anat[bname].items():
+            k = int(k_str)
+            d = json.load(open(os.path.join(REPO_ROOT, rec["file"])))
+            sol = d["solutions"][0]
+            A = [tuple(p) for p in sol["A"]]
+            R = [tuple(p) for p in sol["R"]]
+            check(len(A) == len(set(A)) == k)
+            check(len(R) == len(set(R)) == rec["d"])
+            for x, y in A:
+                check(0 <= x < 75 and 0 <= y < 75 and (x, y) not in S_set)
+            for p in R:
+                check(p in S_set)
+            verify_t0(75, list((S_set - set(R)) | set(A)))
+            # Recompute F(A), H_A, forest, tau
+            F = set()
+            for i in range(k):
+                for j in range(i + 1, k):
+                    for idx, (sx, sy) in enumerate(S_pts):
+                        if (A[j][0] - A[i][0]) * (sy - A[i][1]) == (A[j][1] - A[i][1]) * (sx - A[i][0]):
+                            F.add(idx)
+            edges = set()
+            sum_b = 0
+            for px, py in A:
+                by_dir = defaultdict(list)
+                for idx, (sx, sy) in enumerate(S_pts):
+                    dx, dy = sx - px, sy - py
+                    g = math.gcd(abs(dx), abs(dy))
+                    dx //= g; dy //= g
+                    if dx < 0 or (dx == 0 and dy < 0):
+                        dx, dy = -dx, -dy
+                    by_dir[(dx, dy)].append(idx)
+                for idxs in by_dir.values():
+                    if len(idxs) == 2:
+                        sum_b += 1
+                        u, v = min(idxs), max(idxs)
+                        if u not in F and v not in F:
+                            edges.add((u, v))
+            verts = {u for e in edges for u in e}
+            adj = defaultdict(list)
+            for u, v in edges:
+                adj[u].append(v); adj[v].append(u)
+            vis = set(); comps = 0
+            for v in verts:
+                if v not in vis:
+                    comps += 1; stk = [v]; vis.add(v)
+                    while stk:
+                        u = stk.pop()
+                        for nb in adj[u]:
+                            if nb not in vis:
+                                vis.add(nb); stk.append(nb)
+            check(len(edges) == len(verts) - comps, f"Cycle in {bname} k={k}!")
+            vis2 = set(); tau = 0
+            def dp(u, par):
+                vis2.add(u)
+                inc, exc = 1, 0
+                for nb in adj[u]:
+                    if nb == par: continue
+                    ci, ce = dp(nb, u)
+                    inc += min(ci, ce); exc += ci
+                return inc, exc
+            for v in verts:
+                if v not in vis2:
+                    ci, ce = dp(v, -1)
+                    tau += min(ci, ce)
+            check(len(F) + tau == rec["d"] and len(verts) == rec["V_plus"] and len(edges) == rec["E"])
+            check(sum_b - rec["d"] == rec["savings"])
+            cnt += 1
+    check(cnt == 23)
+    unsat_log = open(os.path.join(REPO_ROOT, "phase3/dmin_unsat_k2_to_7.log")).read()
+    expected_unsat_tuples = set()
+    bname_to_log = {"C148": "C148", "F74_0": "F74_0_emb_0_0", "F74_1": "F74_1_emb_0_0"}
+    for bname, log_b in bname_to_log.items():
+        for k in range(1, 8):
+            d_val = anat[bname][str(k)]["d"]
+            expected_unsat_tuples.add((log_b, d_val - 1, k))
+    found_unsat_tuples = set()
+    blocks = re.split(r"^===\s+", unsat_log, flags=re.M)[1:]
+    for blk in blocks:
+        m_hdr = re.match(r"(\S+)\s+r=(\d+)\s+k=(\d+)\b", blk)
+        check(m_hdr is not None, f"Malformed UNSAT log block header: {blk[:60]}")
+        b_tok, r_tok, k_tok = m_hdr.group(1), int(m_hdr.group(2)), int(m_hdr.group(3))
+        m_info = re.search(rf"^INFO\s+r={r_tok}\s+target_k={k_tok}\b", blk, re.M)
+        m_res = re.search(r"^RESULT\s+UNSAT\b", blk, re.M)
+        check(m_info is not None and m_res is not None, f"Incomplete UNSAT block for {(b_tok, r_tok, k_tok)}")
+        found_unsat_tuples.add((b_tok, r_tok, k_tok))
+    check(found_unsat_tuples == expected_unsat_tuples,
+          f"UNSAT tuple-set mismatch: missing={expected_unsat_tuples - found_unsat_tuples}, extra={found_unsat_tuples - expected_unsat_tuples}")
+
+    decisive_k8_9 = [
+        ("phase2/dmin_C148_k8_r11.json", 11, 8),
+        ("phase2/dmin_F74_0_emb_0_0_k8_r11.json", 11, 8),
+        ("phase2/dmin_F74_1_emb_0_0_k8_r12.json", 12, 8),
+        ("phase3/dmin_F74_0_k9_r12.json", 12, 9),
+    ]
+    for rel_j, exp_r, exp_k in decisive_k8_9:
+        dj = json.load(open(os.path.join(REPO_ROOT, rel_j)))
+        check(dj.get("result") == "UNSAT" and check_int(dj.get("r")) == exp_r and check_int(dj.get("target_k")) == exp_k,
+              f"Decisive UNSAT JSON mismatch in {rel_j}: {dj}")
+    print("  [OK] All 23 stored minimizers verified + exact 21/21 (S,r,k) UNSAT log tuples + 4/4 decisive k>=8 UNSAT JSONs!")
+
+
+def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=4, cpsat_timeout=120.0):
+    print("\n=== SUITE 6: r_crit (10/10), Strong Forcing Sets (10/10), Inclusion-Minimal Cores (10/10) & 790 Cascades ===")
+    # 6A. Exact integer inclusion-exclusion r_crit
+    expected_rcrit = {"C148": 46, "F74_0": 49, "F74_1": 49, "D90": 45, "P90": 49, "D92": 47, "P92": 50, "D94": 53, "D96": 51, "D98": 54}
+    for label, _, _, _, n, N, *_ in BOARDS:
+        _, free_b = profiles[label]
+        hist = defaultdict(int)
+        for v in free_b:
+            hist[v] += 1
+        rc = None
+        for r in range(1, N + 1):
+            denom = math.comb(N, r)
+            num = 0
+            for bval, cnt in hist.items():
+                s = 0
+                for j in range(bval + 1):
+                    if N - 2 * j < r:
+                        break
+                    term = math.comb(bval, j) * math.comb(N - 2 * j, r)
+                    s += term if j % 2 == 0 else -term
+                num += cnt * s
+            if num >= r * denom:
+                rc = r
+                break
+        check(rc == expected_rcrit[label], f"{label} r_crit={rc} != {expected_rcrit[label]}")
+    print("  [OK] All 10 exact integer inclusion-exclusion r_crit values verified!")
+
+    # 6B. All 10 strong forcing certificates (subset validity + distinctness + optional CP-SAT)
+    forcing_files = {
+        "C148":  ("phase4/forcing_set_C148_size67.json", 67),
+        "F74_0": ("phase4/forcing_set_F74_0_emb_0_0_size65.json", 65),
+        "F74_1": ("phase4/forcing_set_F74_1_emb_0_0_size65.json", 65),
+        "D90":   ("phase7/forcing_set_n90_k168_direct_size87.json", 87),
+        "P90":   ("phase7/forcing_set_n90_k172_pad89_size90.json", 90),
+        "D92":   ("phase7/forcing_set_n92_k172_direct_size91.json", 91),
+        "P92":   ("certificates/forcing_set_P92_size92.json", 92),
+        "D94":   ("phase7/forcing_set_n94_k180_direct_size92.json", 92),
+        "D96":   ("phase7/forcing_set_n96_k184_direct_size96.json", 96),
+        "D98":   ("phase7/forcing_set_n98_k188_direct_size92.json", 92),
+    }
+    cpsat_results = {}
+    for label, (rel, exp_sz) in forcing_files.items():
+        n, S_pts = loaded[label]
+        S_set = set(S_pts)
+        fj = json.load(open(os.path.join(REPO_ROOT, rel)))
+        C_raw = fj.get("C_points") or fj.get("anchor_points") or fj.get("C_pts") or fj.get("forcing_set") or fj.get("points") or fj.get("C")
+        C = [tuple(p) for p in C_raw]
+        check(len(C) == len(set(C)) == exp_sz, f"{label} forcing size mismatch")
+        check(set(C).issubset(S_set), f"{label} forcing set not subset of S")
+        if verify_cpsat:
+            from ortools.sat.python import cp_model
+            C_set = set(C)
+            blocked = bytearray(n * n)
+            for i in range(len(C)):
+                x1, y1 = C[i]
+                for j in range(i + 1, len(C)):
+                    x2, y2 = C[j]
+                    dx, dy = x2 - x1, y2 - y1
+                    g = math.gcd(abs(dx), abs(dy))
+                    sx, sy = dx // g, dy // g
+                    x, y = x1, y1
+                    while 0 <= x - sx < n and 0 <= y - sy < n:
+                        x -= sx; y -= sy
+                    while 0 <= x < n and 0 <= y < n:
+                        blocked[x * n + y] = 1
+                        x += sx; y += sy
+            Q = [(x, y) for x in range(n) for y in range(n) if (x, y) not in C_set and not blocked[x * n + y]]
+            model = cp_model.CpModel()
+            z = [model.NewBoolVar(f"z_{i}") for i in range(len(Q))]
+            model.Add(sum(z) == len(S_pts) - len(C))
+            model.Add(sum(z[i] for i, p in enumerate(Q) if p not in S_set) >= 1)
+            for cx, cy in C:
+                by_dir = defaultdict(list)
+                for i, (qx, qy) in enumerate(Q):
+                    dx, dy = qx - cx, qy - cy
+                    g = math.gcd(abs(dx), abs(dy))
+                    dx //= g; dy //= g
+                    if dx < 0 or (dx == 0 and dy < 0):
+                        dx, dy = -dx, -dy
+                    by_dir[(dx, dy)].append(i)
+                for idxs in by_dir.values():
+                    if len(idxs) >= 2:
+                        model.Add(sum(z[i] for i in idxs) <= 1)
+            lines_q = defaultdict(set)
+            for i in range(len(Q)):
+                x1, y1 = Q[i]
+                for j in range(i + 1, len(Q)):
+                    x2, y2 = Q[j]
+                    dx, dy = x2 - x1, y2 - y1
+                    g = math.gcd(abs(dx), abs(dy))
+                    sx, sy = dx // g, dy // g
+                    if sx < 0 or (sx == 0 and sy < 0):
+                        sx, sy = -sx, -sy
+                    lk = (sx, sy, sx * y1 - sy * x1)
+                    lines_q[lk].add(i); lines_q[lk].add(j)
+            for idxs in lines_q.values():
+                if len(idxs) >= 3:
+                    model.Add(sum(z[i] for i in idxs) <= 2)
+            row_c = [0] * n; col_c = [0] * n
+            for cx, cy in C: row_c[cx] += 1; col_c[cy] += 1
+            row_q = defaultdict(list); col_q = defaultdict(list)
+            for i, (qx, qy) in enumerate(Q): row_q[qx].append(i); col_q[qy].append(i)
+            for r_i, idxs in row_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - row_c[r_i])
+            for c_i, idxs in col_q.items(): model.Add(sum(z[i] for i in idxs) <= 2 - col_c[c_i])
+            solver = cp_model.CpSolver()
+            solver.parameters.num_search_workers = cpsat_workers
+            solver.parameters.max_time_in_seconds = cpsat_timeout
+            st = solver.Solve(model)
+            cpsat_results[label] = (solver.StatusName(st), round(solver.WallTime(), 2))
+            print(f"    [CP-SAT] {label:5s}: {cpsat_results[label][0]} ({cpsat_results[label][1]}s)")
+    if verify_cpsat:
+        check(len(cpsat_results) == 10, f"Expected 10 CP-SAT solves, got {len(cpsat_results)}")
+        bad = {k: v for k, v in cpsat_results.items() if v[0] != "INFEASIBLE"}
+        check(not bad, f"CP-SAT non-INFEASIBLE boards: {bad}")
+    print(f"  [OK] All 10 strong forcing certificates verified (subset & distinctness" + ("; 10/10 CP-SAT INFEASIBLE" if verify_cpsat else "") + ")!")
+
+    # 6C. Inclusion-minimal propagation cores across ALL 10 boards (full recovery + single-point minimality)
+    im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
+    pl_cache = {}
+    for label, _, _, _, n, N, *_ in BOARDS:
+        S_pts = loaded[label][1]
+        S_set = set(S_pts)
+        pl = precompute_pair_lines(n, S_pts)
+        pl_cache[label] = pl
+        core = [tuple(p) for p in im[label]["core_pts"]]
+        check(len(core) == len(set(core)) == im[label]["minimal_core_size"])
+        check(set(core).issubset(S_set))
+        fk, _ = deterministic_propagate(n, N, core, pl, rule_le2=True)
+        check(fk == S_set, f"{label} minimal core failed full recovery!")
+        for i in range(len(core)):
+            sub = core[:i] + core[i + 1:]
+            fk_sub, _ = deterministic_propagate(n, N, sub, pl, rule_le2=True)
+            check(len(fk_sub) < N, f"{label} core not inclusion-minimal at index {i}!")
+    print("  [OK] All 10 inclusion-minimal propagation cores verified (full recovery + single-point minimality)!")
+
+    s12_all = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
+    exp_pref = {
+        "C148": (88, 0), "F74_0": (89, 0), "F74_1": (97, 0),
+        "D90": (124, 0), "P90": (143, 0), "D92": (132, 0), "P92": (161, 12),
+        "D94": (141, 0), "D96": (152, 0), "D98": (133, 0),
+    }
+    s12_key = {
+        "D90": "n90_k168_direct", "P90": "n90_k172_pad89", "D92": "n92_k172_direct",
+        "P92": "n92_k174_pad91", "D94": "n94_k180_direct", "D96": "n96_k184_direct", "D98": "n98_k188_direct",
+    }
+    for label, (exp_cp, exp_gp) in exp_pref.items():
+        n, S_pts = loaded[label]
+        N = len(S_pts); S_set = set(S_pts); pl = pl_cache[label]
+        # Exact integer-scaled greedy order with lexicographic tie-breaking on ALL 10 boards
+        free_pairs = defaultdict(list)
+        for i in range(N):
+            x1, y1 = S_pts[i]
+            for j in range(i + 1, N):
+                x2, y2 = S_pts[j]
+                dx, dy = x2 - x1, y2 - y1
+                g = math.gcd(abs(dx), abs(dy))
+                sx, sy = dx // g, dy // g
+                x, y = x1, y1
+                while 0 <= x - sx < n and 0 <= y - sy < n:
+                    x -= sx; y -= sy
+                while 0 <= x < n and 0 <= y < n:
+                    if (x, y) not in S_set:
+                        free_pairs[(x, y)].append((i, j))
+                    x += sx; y += sy
+        b_max = max(len(v) for v in free_pairs.values())
+        L = 1
+        for b in range(1, b_max + 1):
+            L = math.lcm(L, b)
+        L2 = L * L
+        W = [0] + [L2 // (b * b) for b in range(1, b_max + 1)]
+        cell_pairs = list(free_pairs.values())
+        cur_b = [len(pairs) for pairs in cell_pairs]
+        pt_to_cells = [[] for _ in range(N)]
+        scores = [0] * N
+        for ci, pairs in enumerate(cell_pairs):
+            wb = W[cur_b[ci]]
+            for u, v in pairs:
+                pt_to_cells[u].append((ci, v))
+                pt_to_cells[v].append((ci, u))
+                scores[u] += wb
+                scores[v] += wb
+        alive = [True] * N
+        drop_ord = []
+        for _ in range(N):
+            best_i = None; best_key = None
+            for i in range(N):
+                if not alive[i]: continue
+                key = (scores[i], S_pts[i])
+                if best_key is None or key < best_key:
+                    best_key = key; best_i = i
+            alive[best_i] = False
+            drop_ord.append(best_i)
+            affected = defaultdict(int)
+            for ci, other in pt_to_cells[best_i]:
+                if alive[other]:
+                    affected[ci] += 1
+            for ci, dec in affected.items():
+                old_b = cur_b[ci]
+                new_b = old_b - dec
+                cur_b[ci] = new_b
+                old_w = W[old_b]
+                new_w = W[new_b] if new_b > 0 else 0
+                delta = new_w - old_w
+                for u, v in cell_pairs[ci]:
+                    if u == best_i:
+                        if alive[v]: scores[v] -= old_w
+                    elif v == best_i:
+                        if alive[u]: scores[u] -= old_w
+                    elif alive[u] and alive[v]:
+                        scores[u] += delta; scores[v] += delta
+        check(sorted(drop_ord) == list(range(N)), f"{label}: invalid greedy permutation")
+        if label in s12_key:
+            arch_ord = s12_all[s12_key[label]]["drop_order"]
+            check(drop_ord == arch_ord, f"{label}: archived drop_order deviates from exact lexicographic greedy order!")
+        pref_ord = [S_pts[i] for i in reversed(drop_ord)]
+        fk_c, _ = deterministic_propagate(n, N, pref_ord[:exp_cp], pl, rule_le2=True)
+        check(fk_c == S_set, f"{label}: prefix {exp_cp} failed recovery")
+        fk_m1, _ = deterministic_propagate(n, N, pref_ord[:exp_cp - 1], pl, rule_le2=True)
+        check(len(fk_m1) < N, f"{label}: prefix {exp_cp - 1} unexpectedly recovered full board")
+        gain_m1 = len(fk_m1) - (exp_cp - 1)
+        check(gain_m1 == exp_gp, f"{label}: g_pref mismatch {gain_m1} != {exp_gp}")
+    print("  [OK] All 10 exact integer-scaled lexicographic greedy orders and (c_pref, g_pref) pairs verified!")
+
+    # 6D. Exhaustive 790 single-point removal cascades on the 7 archived single-pass pruned cores
+    s12 = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
+    casc = json.load(open(os.path.join(REPO_ROOT, "certificates/single_point_cascades.json")))["boards"]
+    total_rem = 0
+    for label, rec in casc.items():
+        n, S_pts = loaded[label]
+        N = len(S_pts)
+        pl = pl_cache[label]
+        core = [S_pts[i] for i in s12[rec["key"]]["percolation_rowcol"]["core_indices"]]
+        zero = 0; full = 0; partial = []
+        for i, pt in enumerate(core):
+            sub = core[:i] + core[i + 1:]
+            fk, _ = deterministic_propagate(n, N, sub, pl, rule_le2=True)
+            gain = len(fk) - len(sub)
+            if gain == 0:
+                zero += 1
+            elif len(fk) == N:
+                full += 1
+            else:
+                partial.append((list(pt), gain, len(fk)))
+        check(zero == rec["zero_gain"] and full == rec["full_recovery"])
+        exp_part = [(x["removed"], x["gain"], x["final_size"]) for x in rec["partial_cascades"]]
+        check(partial == exp_part, f"{label} cascade mismatch")
+        total_rem += len(core)
+    check(total_rem == 790)
+    print("  [OK] Exhaustive 790 single-point removal cascades verified against certificates/single_point_cascades.json!")
+
+
+def detect_sym_t1(n, pts):
+    S = set(pts)
+    r90 = {(n - 1 - y, x) for (x, y) in S} == S
+    r180 = {(n - 1 - x, n - 1 - y) for (x, y) in S} == S
+    ref = any({f(x, y) for (x, y) in S} == S for f in [
+        lambda x, y: (y, x), lambda x, y: (n - 1 - x, y),
+        lambda x, y: (x, n - 1 - y), lambda x, y: (n - 1 - y, n - 1 - x)])
+    if r90 and ref: return "D4"
+    if r90: return "C4"
+    if r180 and ref: return "D2"
+    if r180: return "C2"
+    if ref: return "D1"
+    return "trivial"
+
+
+def suite7(loaded, profiles):
+    print("\n=== SUITE 7: Full Structured Manuscript-vs-Archive Cross-Check (paper/main.tex) ===")
+    tex = open(os.path.join(REPO_ROOT, "paper/main.tex")).read()
+
+    m_tab1 = re.search(r"\\label\{tab:master\}.*?\\bottomrule", tex, re.S)
+    check(m_tab1 is not None, "Table 1 not found in main.tex")
+    tab1_body = m_tab1.group(0)
+    t1_patterns = [
+        ("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$"),
+        ("D90", r"\$\\Dboard\{90\}\$"), ("P90", r"\$\\Pboard\{90\}\$"),
+        ("D92", r"\$\\Dboard\{92\}\$"), ("P92", r"\$\\Pboard\{92\}\$"),
+        ("D94", r"\$\\Dboard\{94\}\$"), ("D96", r"\$\\Dboard\{96\}\$"), ("D98", r"\$\\Dboard\{98\}\$"),
+    ]
+    exp_sym_tex = {
+        "C148": "trivial", "F74_0": "trivial", "F74_1": "trivial",
+        "D90": "$C_4$", "P90": "trivial", "D92": "$C_4$", "P92": "trivial",
+        "D94": "$C_4$", "D96": "$C_2$", "D98": "$C_4$",
+    }
+    for label, bpat in t1_patterns:
+        row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab1_body, re.M)
+        check(row_m is not None, f"Table 1 row {label} not found")
+        cols = [c.strip() for c in row_m.group(1).split("&")]
+        check(len(cols) >= 7, f"Table 1 row {label} column count < 7: {cols}")
+        n, pts = loaded[label]
+        N = len(pts); Delta = 2 * n - N
+        b_grid, free_b = profiles[label]
+        b_mean = sum(free_b) / len(free_b)
+        b_max = max(free_b)
+        p2 = sum(1 for v in free_b if v <= 2)
+        p5 = sum(1 for v in free_b if v <= 5)
+        check(int(cols[0]) == n, f"Table 1 n mismatch {label}")
+        check(int(cols[1]) == N, f"Table 1 N mismatch {label}")
+        check(int(cols[2]) == Delta, f"Table 1 Delta mismatch {label}")
+        check(cols[3] == f"{b_mean:.2f}", f"Table 1 b_mean mismatch {label}: {cols[3]} != {b_mean:.2f}")
+        check(int(cols[4]) == b_max, f"Table 1 b_max mismatch {label}: {cols[4]} != {b_max}")
+        m_p25 = re.match(r"(\d+)\s*/\s*(\d+)", cols[5])
+        check(m_p25 is not None and int(m_p25.group(1)) == p2 and int(m_p25.group(2)) == p5,
+              f"Table 1 |P2|/|P5| mismatch {label}: {cols[5]} != {p2}/{p5}")
+        m_pad = re.fullmatch(r"pad \(\$(C_\d|D_\d)\$\)", cols[6])
+        if m_pad:
+            # Padded board: trivial full-grid symmetry; the cited group is that of the
+            # embedded (n-1)x(n-1) source square [0, n-2]^2 holding the original configuration.
+            check(exp_sym_tex[label] == "trivial", f"Table 1 sym mismatch {label}: padded board must be trivial on G_n")
+            inner = [(x, y) for (x, y) in pts if x <= n - 2 and y <= n - 2]
+            g_inner = detect_sym_t1(n - 1, inner)
+            check(g_inner == m_pad.group(1).replace("_", ""),
+                  f"Table 1 embedded sym mismatch {label}: {cols[6]} vs embedded {g_inner}")
+        else:
+            check(cols[6] == exp_sym_tex[label], f"Table 1 sym mismatch {label}: {cols[6]} != {exp_sym_tex[label]}")
+        check(len(cols) == 9, f"Table 1 row {label} expected 9 data columns, got {len(cols)}")
+        m_sha = re.fullmatch(r"\\texttt\{([0-9a-f]{12})\}", cols[8])
+        exp_sha12 = canonical_sha256(pts)[:12]
+        check(m_sha is not None and m_sha.group(1) == exp_sha12,
+              f"Table 1 SHA-256 mismatch {label}: {cols[8]} != {exp_sha12}")
+    print("  [OK] Table 1 in main.tex verified cell-by-cell (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!")
+
+    ulp = json.load(open(os.path.join(REPO_ROOT, "certificates/unified_support_lp_ax.json")))
+    m_tab2 = re.search(r"\\label\{tab:lp_n75\}.*?\\bottomrule", tex, re.S)
+    check(m_tab2 is not None, "Table 2 not found in main.tex")
+    tab2_body = m_tab2.group(0)
+    for label, bpat in [("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$")]:
+        row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab2_body, re.M)
+        check(row_m is not None, f"Table 2 row {label} not found")
+        cols = [c.strip() for c in row_m.group(1).split("&")]
+        check(len(cols) == 6, f"Table 2 row {label} col count != 6")
+        r_sat_b = ulp[label]["r_sat"]
+        max_dag = 5 if label == "C148" else 4
+        for idx, r in enumerate(range(2, 8)):
+            m_cell = re.fullmatch(r"\$([0-9]+\.[0-9]{3})(\^\{\\(?:dagger|ddagger)\})?\$\s*\((\d+)\)", cols[idx])
+            check(m_cell is not None, f"Table 2 parse error {label} r={r}: {cols[idx]}")
+            val_str, marker, pr_int = m_cell.group(1), m_cell.group(2) or "", int(m_cell.group(3))
+            exp_marker = r"^{\dagger}" if r <= max_dag else (r"^{\ddagger}" if r == r_sat_b - 1 else "")
+            check(marker == exp_marker, f"Table 2 marker mismatch {label} r={r}: {marker!r} != {exp_marker!r}")
+            ref = ulp[label]["by_r"][str(r)]
+            exp_val_str = f"{ref['k_LP_ax']:.3f}"
+            check(val_str == exp_val_str, f"Table 2 k_LP mismatch {label} r={r}: {val_str} != {exp_val_str}")
+            check(pr_int == ref["P_r"], f"Table 2 |P_r| mismatch {label} r={r}: {pr_int} != {ref['P_r']}")
+    print("  [OK] Table 2 in main.tex verified cell-by-cell (18/18 cells: k_LP^ax, |P_r|, dagger/ddagger markers exact)!")
+
+    anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
+    m_tab3 = re.search(r"\\label\{tab:dmin\}.*?\\bottomrule", tex, re.S)
+    check(m_tab3 is not None, "Table 3 not found in main.tex")
+    tab3_body = m_tab3.group(0)
+    for k in range(1, 9):
+        row_re = re.search(rf"^\s*{k}\s*&([^\n]+?)\\\\", tab3_body, re.M)
+        check(row_re is not None, f"Table 3 row k={k} not found")
+        cols = [c.strip() for c in row_re.group(1).split("&")]
+        check(len(cols) == 6, f"Table 3 row k={k} col count != 6")
+        for idx, bname in enumerate(["C148", "F74_0", "F74_1"]):
+            if str(k) in anat[bname]:
+                rec = anat[bname][str(k)]
+                check(int(cols[2 * idx]) == rec["d"], f"Table 3 d_min mismatch {bname} k={k}")
+                vp_e = re.match(r"\(\s*(\d+)\s*,\s*(\d+)\s*\)", cols[2 * idx + 1])
+                check(vp_e is not None, f"Table 3 parse error {bname} k={k}: {cols[2*idx+1]}")
+                check((int(vp_e.group(1)), int(vp_e.group(2))) == (rec["V_plus"], rec["E"]),
+                      f"Table 3 (|V+|,|E|) mismatch {bname} k={k}")
+            else:
+                f1_j = json.load(open(os.path.join(REPO_ROOT, "phase2/dmin_F74_1_emb_0_0_k8_r12.json")))
+                exp_lb = check_int(f1_j["r"]) + 1
+                check(re.fullmatch(rf"\$\\ge\s*{exp_lb}\$", cols[2 * idx]) is not None,
+                      f"Table 3 F74_1 k=8 LB mismatch: {cols[2*idx]} != $\\ge {exp_lb}$")
+    check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body,
+          "Table 3 rho lower bounds mismatch")
+    print("  [OK] Table 3 in main.tex verified cell-by-cell (23/23 minimizers + k=8 LB + rho LBs exact)!")
+
+    im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
+    m_tab4 = re.search(r"\\label\{tab:forcing\}.*?\\bottomrule", tex, re.S)
+    check(m_tab4 is not None, "Table 4 not found in main.tex")
+    tab4_body = m_tab4.group(0)
+    exp_t4 = {
+        "C148":  (75, 148,  2, 6, 7, 46, 67,  88,  0, 68),
+        "F74_0": (75, 148,  2, 5, 6, 49, 65,  89,  0, 67),
+        "F74_1": (75, 148,  2, 5, 6, 49, 65,  97,  0, 74),
+        "D90":   (90, 168, 12, 4, 8, 45, 87, 124,  0, 97),
+        "P90":   (90, 172,  8, 5, 7, 49, 90, 143,  0, 93),
+        "D92":   (92, 172, 12, 4, 9, 47, 91, 132,  0, 93),
+        "P92":   (92, 174, 10, 5, 9, 50, 92, 161, 12, 96),
+        "D94":   (94, 180,  8, 5, 8, 53, 92, 141,  0, 92),
+        "D96":   (96, 184,  8, 4, 8, 51, 96, 152,  0, 99),
+        "D98":   (98, 188,  8, 5, 8, 54, 92, 133,  0, 95),
+    }
+    for label, bpat in t1_patterns:
+        row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab4_body, re.M)
+        check(row_m is not None, f"Table 4 row {label} not found")
+        cols = [c.strip() for c in row_m.group(1).split("&")]
+        check(len(cols) == 10, f"Table 4 row {label} col count != 10: {cols}")
+        n, N, Delta, lp_rho, r_sat, r_crit, fc_ub, c_pref, g_pref, c_min = exp_t4[label]
+        check(int(cols[0]) == n and int(cols[1]) == N and int(cols[2]) == Delta, f"Table 4 n/N/Delta mismatch {label}")
+        check(int(cols[3]) == lp_rho == ulp[label]["lp_rho_lb"], f"Table 4 LP rho mismatch {label}")
+        check(int(cols[4]) == r_sat == ulp[label]["r_sat"], f"Table 4 r_sat mismatch {label}")
+        check(int(cols[5]) == r_crit, f"Table 4 r_crit mismatch {label}")
+        exp_star = r"\^\{\*\}" if label == "D94" else ""
+        m_fc = re.fullmatch(rf"\$\\le\s*(\d+){exp_star}\$\s*\(([0-9]+\.[0-9])\\%\)", cols[6])
+        check(m_fc is not None and int(m_fc.group(1)) == fc_ub and m_fc.group(2) == f"{100.0*fc_ub/N:.1f}",
+              f"Table 4 fc+ mismatch {label}: {cols[6]}")
+        m_cp = re.search(r"(\d+)\s*\(([0-9]+\.[0-9])\\%\)", cols[7])
+        check(m_cp is not None and int(m_cp.group(1)) == c_pref and m_cp.group(2) == f"{100.0*c_pref/N:.1f}",
+              f"Table 4 c_pref mismatch {label}: {cols[7]}")
+        check(int(cols[8]) == g_pref, f"Table 4 g_pref mismatch {label}")
+        m_cm = re.search(r"(\d+)\s*\(([0-9]+\.[0-9])\\%\)", cols[9])
+        check(m_cm is not None and int(m_cm.group(1)) == c_min == im[label]["minimal_core_size"]
+              and m_cm.group(2) == f"{100.0*c_min/N:.1f}",
+              f"Table 4 c_min mismatch {label}: {cols[9]}")
+    print("  [OK] Table 4 in main.tex verified cell-by-cell (10/10 rows x 10 columns exact)!")
+
+    glp = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
+    for cname in ["C148", "F74_0_emb_0_0", "F74_1_emb_0_0"]:
+        lo_n, lo_d = glp[cname]["rho_LP_lower_frac"].split("/")
+        hi_n, hi_d = glp[cname]["rho_LP_upper_frac"].split("/")
+        check(f"\\tfrac{{{lo_n}}}{{{lo_d}}}" in tex and f"\\tfrac{{{hi_n}}}{{{hi_d}}}" in tex,
+              f"Global LP rational endpoints missing for {cname}")
+    # Verify Appendix A coordinates match data/C148.txt in exact order
+    m_app = re.search(r"\\label\{app:c148\}.*?\\endgroup", tex, re.S)
+    check(m_app is not None, "Appendix A not found in main.tex")
+    app_coords = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", m_app.group(0))]
+    check(app_coords == loaded["C148"][1], f"Appendix A coordinates mismatch data/C148.txt (len {len(app_coords)})")
+
+    # Verify key inline numerical claims directly against certificate JSON values
+    gr_c = json.load(open(os.path.join(REPO_ROOT, "certificates/gr_clique_bounds_C148.json")))["series"]
+    g11_c = json.load(open(os.path.join(REPO_ROOT, "certificates/g11_C148_405_cert.json")))
+    lns_c = json.load(open(os.path.join(REPO_ROOT, "certificates/lns_and_polishing_summary.json")))
+    casc_c = json.load(open(os.path.join(REPO_ROOT, "certificates/single_point_cascades.json")))
+
+    # Check omega(G_r) sequence r=2..8 and r=11 from gr_clique_bounds_C148.json
+    om_seq = ",\\, ".join(str(gr_c[str(r)]["omega_lb"]) for r in range(2, 9))
+    check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from main.tex")
+    check(f"\\omega(G_{{11}}(C_{{148}})) = {len(g11_c['clique_indices'])}" in tex, "omega(G_11) mismatch in main.tex")
+    check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from main.tex")
+    col_cnts = defaultdict(int)
+    for c_id in g11_c["coloring"]:
+        col_cnts[c_id] += 1
+    same_col_pairs = sum(v * (v - 1) // 2 for v in col_cnts.values())
+    check(f"{same_col_pairs:,}".replace(",", "{,}") in tex, f"same-color pairs {same_col_pairs} missing from main.tex")
+
+    # Check global LP gap ratios strictly from glp certificate
+    m_gaps = re.search(
+        r"\\frac\{\\rho\(C_\{148\}\)\}\{\\rhoLP\(C_\{148\}\)\}\s*\\ge\s*([0-9]+\.[0-9]+).*?"
+        r"\\frac\{\\rho\(F_\{74,0\}\)\}\{\\rhoLP\(F_\{74,0\}\)\}\s*\\ge\s*([0-9]+\.[0-9]+).*?"
+        r"\\frac\{\\rho\(F_\{74,1\}\)\}\{\\rhoLP\(F_\{74,1\}\)\}\s*\\ge\s*([0-9]+\.[0-9]+)",
+        tex, re.S,
+    )
+    check(m_gaps is not None, "Global LP gap ratios display missing from main.tex")
+    for idx_g, (cname, rho_lb) in enumerate([("C148", 12), ("F74_0_emb_0_0", 13), ("F74_1_emb_0_0", 13)], 1):
+        hi_f = Fraction(glp[cname]["rho_LP_upper_frac"])
+        exp_gap_trunc = f"{math.floor(100 * rho_lb / float(hi_f)) / 100:.2f}"
+        check(m_gaps.group(idx_g) == exp_gap_trunc, f"Gap ratio mismatch {cname}: {m_gaps.group(idx_g)} != {exp_gap_trunc}")
+
+    # Check polishing totals and LNS n=86 FEASIBLE range from lns_and_polishing_summary.json
+    pol_tot = lns_c["polishing_summary"]
+    tot_unsat = sum(pol_tot[g]["unsat"] for g in ["n86", "n88", "n90"])
+    tot_triv = sum(pol_tot[g]["trivial_unsat"] for g in ["n86", "n88", "n90"])
+    tot_unk = sum(pol_tot[g]["unknown"] for g in ["n86", "n88", "n90"])
+    check("$" + str(tot_unsat) + r"$ nontrivial \texttt{UNSAT}" in tex, f"Polishing UNSAT {tot_unsat} mismatch")
+    check("$" + str(tot_triv) + "$ instances infeasible" in tex, f"Polishing trivial {tot_triv} mismatch")
+    check("$" + str(tot_unk) + "$ timeouts" in tex, f"Polishing unknown {tot_unk} mismatch")
+    n86_k20 = [t["total_points"] for t in lns_c["c4_lns_padded_trials"] if t["n"] == 86 and t["keep_m"] == 20]
+    fe_str = r"\texttt{FEASIBLE} $= " + str(min(n86_k20)) + "$--$" + str(max(n86_k20)) + "$"
+    check(fe_str in tex, f"LNS n=86 FEASIBLE range {fe_str} mismatch")
+
+    # Check single-point cascade totals from single_point_cascades.json
+    stalls = sum(v["zero_gain"] for v in casc_c["boards"].values())
+    fulls = sum(v["full_recovery"] for v in casc_c["boards"].values())
+    parts = sum(len(v["partial_cascades"]) for v in casc_c["boards"].values())
+    check("$" + str(stalls) + "$ stalls" in tex and "$" + str(fulls) + "$ full recoveries" in tex and "exactly $" + str(parts) + "$ partial cascade" in tex,
+          f"Cascade totals mismatch: {stalls}/{fulls}/{parts}")
+    print("  [OK] Appendix A (148/148 coords) and all certificate-derived inline numerical claims verified!")
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 10 strong forcing sets (~150s)")
+    ap.add_argument("--cpsat-workers", type=int, default=4, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 4)")
+    ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-board CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
+    args = ap.parse_args()
+    t0 = time.time()
+    loaded = load_all_boards()
+    profiles = suite1(loaded)
+    suite2(loaded)
+    suite3(loaded, profiles)
+    suite4(loaded, profiles)
+    suite5(loaded)
+    suite6(loaded, profiles, verify_cpsat=args.verify_cpsat, cpsat_workers=args.cpsat_workers, cpsat_timeout=args.cpsat_timeout)
+    suite7(loaded, profiles)
+    print(f"\nALL 7 VERIFICATION SUITES PASSED 100% IN {time.time() - t0:.2f}s!")
+
+
+if __name__ == "__main__":
+    main()

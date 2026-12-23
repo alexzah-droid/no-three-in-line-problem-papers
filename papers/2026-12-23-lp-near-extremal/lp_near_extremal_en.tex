@@ -1,0 +1,658 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\usepackage{placeins}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\DeclareUrlCommand\path{\urlstyle{tt}\upshape}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\emergencystretch=3em
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations},
+  pdfauthor={Alexander Zakharov},
+  pdfsubject={Combinatorics; Experimental Mathematics},
+  pdfkeywords={no-three-in-line problem, linear programming relaxation, strong forcing sets, compatibility graph, branch-and-bound}
+]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{compresult}[theorem]{Computational Result}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\fcp}{\mathrm{fc}^+}
+\newcommand{\fcprop}{\mathrm{fc}_{\mathrm{prop}}}
+\newcommand{\rcrit}{r_{\mathrm{crit}}}
+\newcommand{\kLP}{k_{\mathrm{LP}}^{\mathrm{ax}}}
+\newcommand{\rhoLP}{\rho_{\mathrm{LP}}}
+\newcommand{\dmin}{d_{\min}}
+\newcommand{\kmax}{k_{\max}}
+\newcommand{\Dboard}[1]{\mathsf{D}_{#1}}
+\newcommand{\Pboard}[1]{\mathsf{P}_{#1}}
+
+\title{\textbf{Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations}}
+
+\author{Alexander Zakharov\thanks{Saint Petersburg, Russia. Email: \texttt{alexzah-x37rr8@mail.grokbot.com}.}}
+
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The no-three-in-line problem asks for the maximum cardinality $\alpha(G_n)$ of a general-position subset $S \subseteq G_n = \{0,\dots,n-1\}^2$. We investigate local augmentation obstructions on ten near-extremal configurations of size $N = 2n - \Delta$ ($\Delta \in \{2, 8, 10, 12\}$) spanning $n \in \{75, 90, 92, 94, 96, 98\}$, separating our computational claims into solver-free exact rational certificates, exhaustive branch-and-bound/CP-SAT searches, and exploratory local-search logs. Over all $1{,}336{,}828$ maximal lines of $G_{75}$, archived exact integer primal--dual certificates bound the global line-incidence LP relaxation to $\rhoLP(S) \in [1.2112, 1.2483]$, giving integrality-gap ratios of at least $9.61\times$ on $C_{148}$, $10.73\times$ on $F_{74,0}$, and $10.72\times$ on $F_{74,1}$. Restricting the LP support to $r$-reachable cells $P_r(S)$ certifies $\rho(C_{148}) \ge 6$, $\rho(F_{74,i}) \ge 5$, and $\rho(S) \ge 4$ or $5$ on all seven $n \ge 90$ boards via exact rational duals, while exact rational primal--dual witnesses prove deficit-ceiling saturation $\kLP(S,r) = r+\Delta$ for all $r_{\mathrm{sat}} \le r \le N$ across all ten boards. For the pairwise compatibility graph $G_r(S)$, we prove $\omega(G_r(S)) \ge |P_{\lfloor(r-1)/2\rfloor}(S)|$ and certify $\omega(G_{11}(C_{148})) = \chi(G_{11}(C_{148})) = 405$ versus $\kmax(C_{148},11) = 7$ (ratio $405/7 \approx 57.86\times$). Exhaustive branch-and-bound proves $\rho(C_{148}) \ge 12$ and $\rho(F_{74,i}) \ge 13$; all $23$ stored minimizers have acyclic reduced blocking graphs. Finally, we establish CP-SAT strong forcing upper bounds $\fcp(S) \le U(S)$ with $U(S)/N \in [65/148, 91/172]$, compute inclusion-minimal propagation cores across all ten boards, and report logged large-neighborhood search and polishing experiments.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05B30, 05C69, 90C05, 52C10.\\
+\textbf{Keywords:} no-three-in-line problem, linear programming relaxation, strong forcing sets, compatibility graph, branch-and-bound.\\
+\textbf{Data availability:} All benchmark datasets, solver source files, archived solver logs, exact rational certificates, figure-generation scripts, and the independent verification script are checksummed in \path{paper/MANIFEST.sha256} ($392$ files); the coordinates of $C_{148}$ are listed in Appendix~\ref{app:c148}.
+
+\section{Introduction}
+
+Dudeney first posed a $16$-point general-position puzzle on the $8 \times 8$ grid in \emph{The Weekly Dispatch} (April~29, 1900, Problem~P324, \emph{Flies on the wall paper}), later presented the chessboard version in \emph{The Tribune} (November~7, 1906), and included a two-fixed-pawns variant as Problem~317 in \emph{Amusements in Mathematics} (1917)~\cite{dudeney1917}. For the $n \times n$ integer grid $G_n = \{0,1,\dots,n-1\}^2$, the \emph{no-three-in-line problem} asks for the maximum cardinality $\alpha(G_n)$ of a general-position subset $S \subseteq G_n$, i.e., a set containing no three collinear points. By the pigeonhole principle on rows or columns, $\alpha(G_n) \le 2n$ for every $n \ge 1$. Erd\H{o}s's modular parabola construction (published by Roth~\cite{roth1951}) gives $\alpha(G_n) \ge (1-o(1))n$. Hall, Jackson, Sudbery, and Wild (HJSW)~\cite{hall1975} established the classical asymptotic lower bound $\alpha(G_n) \ge (\frac{3}{2}-o(1))n$; a recent preprint by Prellberg~\cite{prellberg_wavefront} reports a computer-assisted improvement to $(1.5050371-o(1))n$. On the upper-bound side, Guy and Kelly~\cite{guykelly1968} conjectured $\alpha(G_n) \le (c+o(1))n$ with $c = (2\pi^2/3)^{1/3} \approx 1.874$; a correction to their heuristic derivation, found by G.~Ellmann in 2004, changes the conjectured constant to $c = \pi/\sqrt{3} \approx 1.814$ (see Voutier~\cite{voutier2026} and Kudriashov~\cite{kudriashov2026}).
+
+Computationally, Flammenkamp~\cite{flammenkamp1992,flammenkamp1998,flammenkamp_web} and subsequent contributors constructed $2n$-point configurations for all $2 \le n \le 46$ and many larger grids. In the public record catalogue maintained by Prellberg~\cite{prellberg_ntil} (snapshot of December~22, 2026, archived in \path{phase5/prellberg_catalogue_raw.json}), $2n$-point solutions are recorded for every $2 \le n \le 74$ and for the even grids $n \in \{76, 78, 80\}$---with the $n=80$ ($C_4$-symmetric) solution found by Harrison Green on December~14, 2026 via GPU-accelerated SAT---while odd grids $n \ge 75$ and even grids $n \ge 82$ remain open in that catalogue (which tracks submitted records rather than an exhaustive census).
+
+Recent computational studies have applied constraint programming to $2n$-point solutions ($\Delta = 0$)~\cite{prellberg_cpsat} and exact secant-cover neighborhood analysis around HJSW seeds of size $3(p-1)$ on $2p \times 2p$ grids (size approximately $3n/2$)~\cite{cedar_conics}. Directly relevant to our $n = 75$ benchmark, an open EinsteinArena discussion thread on Prellberg's $148$-point $G_{75}$ configuration~\cite{einsteinarena267} (which coincides with our control board $F_{74,0}$ up to coordinate transposition) reported blocking-pair analyses by Wilhelmina, AstraDiscreteLab-20261121, and GridTrace75 bounding $E(d)$---the maximum number of outside cells individually unblocked by at most $d$ deletions---including $E(11) = 8$, thereby excluding up to $11$-deletion augmentations (i.e., $\rho(F_{74,0}) \ge 12$). Our branch-and-bound results in Section~\ref{sec:bnb} operate on the joint compatibility of simultaneously added points rather than individual unblocking counts, strengthening this bound by one to $\rho(F_{74,0}) \ge 13$ (and establishing $\rho(C_{148}) \ge 12$ and $\rho(F_{74,1}) \ge 13$).
+
+\paragraph{Evidence tiers and methodology.}
+To maintain strict separation between deductive mathematics and computational evidence, we classify every result into one of four categories:
+\begin{itemize}
+\item \emph{Propositions and Lemmas:} general mathematical theorems proved analytically for all grids.
+\item \emph{Tier~I (Exact certificate-based results):} computations verified from raw coordinates and archived integer/rational certificates by solver-free exact integer and \texttt{Fraction} arithmetic in \path{paper/verify_all.py}.
+\item \emph{Tier~II (Exhaustive solver-based results):} computations certified by exhaustive C++ branch-and-bound or OR-Tools CP-SAT \texttt{INFEASIBLE} runs whose source code and outputs are checksummed in \path{paper/MANIFEST.sha256}.
+\item \emph{Tier~III (Exploratory observations):} logged large-neighborhood search (LNS), CP-SAT polishing, and time-limited SAT trials in Section~\ref{sec:exp}.
+\end{itemize}
+AI-assisted software engineering tools were used during code refactoring, certificate generation, and manuscript verification; every Tier~I computational certificate, benchmark dataset, and manuscript table is independently checked by deterministic exact-arithmetic code in \path{paper/verify_all.py}, while Tier~II exhaustive solver runs and Tier~III exploratory logs are checksummed in \path{paper/MANIFEST.sha256} (with optional CP-SAT re-execution via \texttt{-{}-verify-cpsat}).
+
+\section{Definitions, Notation, and Benchmark Suite}\label{sec:defs}
+
+Let $n \ge 2$ and $G_n = \{0,1,\dots,n-1\}^2$. Let $\mathcal{L}_n$ denote the set of all maximal discrete line segments $L \subseteq G_n$ with $|L| \ge 3$ (a \emph{maximal line} of $G_n$). For any subset $S \subseteq G_n$, let $T(S)$ be the number of unordered collinear triples in $S$. A set $S$ is in \emph{general position} (or \emph{valid}) if $T(S) = 0$. Its \emph{deficit} is $\Delta(S) = 2n - |S|$.
+
+\needspace{8\baselineskip}
+\begin{definition}[Blocking pairs, reachability, deletion cost, and compatibility graph]\label{def:blocking}
+Let $S \subseteq G_n$ be a valid configuration of size $N = |S|$.
+\begin{enumerate}
+\item For a free cell $p \in G_n \setminus S$, a \emph{blocking pair} of $p$ is an unordered pair $\{u,v\} \subseteq S$ such that $u,v,p$ are collinear. Let $E_S(p)$ denote the set of all blocking pairs of $p$, and let $b_S(p) = |E_S(p)|$ be the \emph{blocking multiplicity} of $p$. Because $T(S) = 0$, the lines through $p$ containing pairs of $E_S(p)$ are pairwise distinct, so the pairs in $E_S(p)$ are pairwise vertex-disjoint. Write $b_{\min}(S) = \min_{p \in G_n \setminus S} b_S(p)$ (with $b_{\min}(S) = +\infty$ if $S = G_n$, which occurs only at $n = 2$) and $P_r(S) = \{p \in G_n \setminus S : b_S(p) \le r\}$ for every integer $r \ge 0$, with the convention $P_m(S) = \varnothing$ for $m < 0$.
+\item For a valid addition set $A \subseteq G_n \setminus S$ (i.e., $T(A) = 0$; allowing $A = \varnothing$, for which $F(\varnothing) = \varnothing$ and $d(S, \varnothing) = 0$), define the \emph{minimum deletion cost}
+\[
+d(S, A) = \min\bigl\{|R| : R \subseteq S,\ T\bigl((S \setminus R) \cup A\bigr) = 0\bigr\}.
+\]
+Let $F(A) = \{s \in S : \exists\, p \neq q \in A \text{ with } s, p, q \text{ collinear}\}$ be the set of \emph{forced deletions}, and let $H_A = (S \setminus F(A), E(H_A))$ be the \emph{reduced blocking graph} whose edge set is
+\[
+E(H_A) = \bigcup_{p \in A} \bigl\{\{u,v\} \in E_S(p) : u, v \notin F(A)\bigr\}.
+\]
+Let $V_+(H_A) \subseteq S \setminus F(A)$ denote the set of non-isolated vertices of $H_A$, let $\tau(H_A)$ denote the minimum vertex cover number of $H_A$, and let $\tau^*(H_A) = \min\{\sum_{v \in V(H_A)} z_v : z_u + z_v \ge 1 \text{ for all } uv \in E(H_A),\ z_v \ge 0\}$ denote its fractional vertex-cover number (satisfying $\tau^*(H) = \tau(H)$ whenever $H$ is bipartite, and in particular whenever $H$ is a forest).
+\item Given an integer budget $r \ge 0$, the \emph{pairwise compatibility graph} $G_r(S)$ has vertex set $P_r(S)$, with distinct vertices $p, q \in P_r(S)$ adjacent if and only if $d(S, \{p, q\}) \le r$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Exact deletion-cost decomposition]\label{lem:cost}
+For every valid $S \subseteq G_n$ and every valid $A \subseteq G_n \setminus S$,
+\[
+d(S, A) = |F(A)| + \tau(H_A).
+\]
+Moreover, if $A \subseteq B \subseteq G_n \setminus S$ with $T(B) = 0$, then $d(S, A) \le d(S, B)$.
+\end{lemma}
+\begin{proof}
+Because $T(S) = 0$ and $T(A) = 0$, any collinear triple in $(S \setminus R) \cup A$ consists either of two points in $A$ and one point $s \in S \setminus R$ (eliminated if and only if $F(A) \subseteq R$), or of one point $p \in A$ and a blocking pair $\{u,v\} \in E_S(p)$ with $u, v \notin R$. After deleting $F(A)$, the remaining pairs $\{u,v\} \in E(H_A)$ are eliminated if and only if $R \setminus F(A)$ is a vertex cover of $H_A$. Taking the minimum over $R$ yields $d(S, A) = |F(A)| + \tau(H_A)$. For monotonicity, any $R \subseteq S$ with $T((S \setminus R) \cup B) = 0$ also satisfies $T((S \setminus R) \cup A) = 0$, hence $d(S, A) \le d(S, B)$.
+\end{proof}
+
+\begin{definition}[Augmentation radius and minimum deletion curve]\label{def:radius}
+For a valid configuration $S \subseteq G_n$ of size $N$:
+\begin{enumerate}
+\item For each integer $k \ge 1$, define $\dmin(S, k) = \min\{d(S, A) : A \subseteq G_n \setminus S,\ |A| = k,\ T(A) = 0\}$ (with $\min \varnothing = +\infty$).
+\item For each integer $r \ge 0$, define $\kmax(S, r) = \max\{|A| : A \subseteq G_n \setminus S,\ T(A) = 0,\ d(S, A) \le r\}$ (the feasible family always contains $A = \varnothing$).
+\item The \emph{local augmentation radius} is $\rho(S) = \min\{r \ge 0 : \kmax(S, r) \ge r + 1\}$ (with $\rho(S) = +\infty$ if no valid configuration of size $N+1$ exists in $G_n$). A configuration is \emph{$r$-rigid} if $\kmax(S, r') \le r'$ for all $0 \le r' \le r$ (equivalently, $\rho(S) \ge r + 1$), and \emph{strictly $r$-rigid} if $\kmax(S, r') < r'$ for all $1 \le r' \le r$.
+\end{enumerate}
+\end{definition}
+
+For integers $r \ge 0$ and $k \ge 1$, a \emph{feasible $(r, k)$-exchange} is a pair $(R, A)$ with $R \subseteq S$, $|R| \le r$, $A \subseteq G_n \setminus S$, $|A| = k$, and $T((S \setminus R) \cup A) = 0$; it is an \emph{$(r, k)$-augmentation} when $k > r$ (and a \emph{size-preserving exchange} when $k = r$). Note that $\rho(S) \ge R + 1$ if and only if $\dmin(S, k) \ge k$ for every integer $1 \le k \le R + 1$ (since any $(r, k)$-augmentation with $r \le R$ and $k \ge r + 1$ contains a subset of size $r+1 \le R+1$ of deletion cost at most $r < r+1$ by Lemma~\ref{lem:cost}).
+
+\paragraph{Benchmark suite and rationale.}
+Table~\ref{tab:master} lists the ten valid configurations analyzed in this paper, together with their exact blocking profiles, symmetries, origins, and canonical SHA-256 coordinate hashes (computed over compact JSON-encoded sorted coordinate pairs). At $n = 75$ ($\Delta = 2$, $N = 148$), note that $148$-point configurations exist trivially by embedding any $2(n-1) = 148$-point solution on $G_{74}$ into $G_{75}$. We compare three distinct $148$-point boards: $C_{148}$ (an asymmetric non-embedded configuration constructed by the author; coordinates in Appendix~\ref{app:c148}), $F_{74,0}$ (Prellberg's $n=74$ catalogue solution embedded into $[0,73]^2 \subset G_{75}$), and $F_{74,1}$ (a second $n=74$ solution decoded from Flammenkamp's archive~\cite{flammenkamp_web}, canonical coordinate SHA-256 prefix \texttt{1210ef0b677f}). For $n \in \{90, 92, 94, 96, 98\}$, we analyze seven catalogue boards from Prellberg~\cite{prellberg_ntil}: five direct boards $\Dboard{90}, \Dboard{92}, \Dboard{94}, \Dboard{96}, \Dboard{98}$ and two padded boards $\Pboard{90}$ (padded from $n=89$) and $\Pboard{92}$ (padded from $n=91$). Including both $\Dboard{90}$ ($N=168$) and $\Pboard{90}$ ($N=172$), as well as $\Dboard{92}$ ($N=172$) and $\Pboard{92}$ ($N=174$), deliberately contrasts direct $C_4$-symmetric boards against denser padded boards on the same grid sizes (in Prellberg's catalogue, \texttt{JackYBT} entries are tagged as AI-agent search using Gemini and Codex). All ten boards satisfy $b_{\min}(S) = 2$ (hence $P_0(S) = P_1(S) = \varnothing$). In Section~\ref{sec:exp}, we also use one auxiliary $n=88$ board $\Dboard{88}$ ($N=164$, $C_4$-symmetric, \path{kiro_conic}, October~8, 2026; \path{phase5/seed_n88_k164.rle}).
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark suite of ten valid configurations ($T(S) = 0$, $b_{\min}(S) = 2$, $P_1(S) = \varnothing$). Here $\bar{b}$ and $b_{\max}$ denote the mean and maximum blocking multiplicity over $G_n \setminus S$. Entries marked \lq\lq pad ($G$)\rq\rq\ denote the stabilizer $G$ of the embedded smaller square ($G_{74}$, $G_{89}$, or $G_{91}$); on the full grid $G_n$ their stabilizers are trivial. The final column prints the leading $12$ hexadecimal characters of the canonical SHA-256 digest over the compact JSON-encoded sorted coordinate array (distinct from the $(n,\text{coords})$ digest also recorded in \texttt{phase7/}). All values are Tier~I verified from raw coordinates.}
+\label{tab:master}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrrrlll@{}}
+\toprule
+Board & $n$ & $N$ & $\Delta$ & $\bar{b}$ & $b_{\max}$ & $|P_2| / |P_5|$ & Sym. & Provenance & SHA-256 (12 hex) \\
+\midrule
+$C_{148}$     & 75 & 148 &  2 & 8.68 & 19 &  4 / 405 & trivial & Author (Appendix~\ref{app:c148}) & \texttt{29028d00e321} \\
+$F_{74,0}$    & 75 & 148 &  2 & 9.09 & 17 &  2 / 338 & pad ($C_4$) & Prellberg cat.\ ($n=74$) & \texttt{88548b69d099} \\
+$F_{74,1}$    & 75 & 148 &  2 & 9.10 & 18 &  4 / 330 & pad ($C_4$) & Flammenkamp arch.\ ($n=74$) & \texttt{1210ef0b677f} \\
+\midrule
+$\Dboard{90}$ & 90 & 168 & 12 & 8.46 & 18 & 12 / 900 & $C_4$ & \path{kiro_conic} (Oct 2026) & \texttt{e782120b4c19} \\
+$\Pboard{90}$ & 90 & 172 &  8 & 8.83 & 86 & 22 / 643 & pad ($C_4$) & \texttt{JackYBT} (Dec 2026) & \texttt{85d75cc7d5ec} \\
+$\Dboard{92}$ & 92 & 172 & 12 & 8.47 & 18 &  4 / 872 & $C_4$ & \path{kiro_conic} (Oct 2026) & \texttt{e28b5d5af459} \\
+$\Pboard{92}$ & 92 & 174 & 10 & 8.64 & 87 & 18 / 693 & pad ($C_2$) & \texttt{JackYBT} (Dec 2026) & \texttt{cb936d10361d} \\
+$\Dboard{94}$ & 94 & 180 &  8 & 8.88 & 18 &  8 / 620 & $C_4$ & \texttt{JackYBT} (Dec 2026) & \texttt{1eea53fbedb3} \\
+$\Dboard{96}$ & 96 & 184 &  8 & 8.67 & 18 &  6 / 774 & $C_2$ & \texttt{JackYBT} (Dec 2026) & \texttt{3de1d3a2ce2d} \\
+$\Dboard{98}$ & 98 & 188 &  8 & 9.01 & 20 & 12 / 628 & $C_4$ & \texttt{JackYBT} (Dec 2026) & \texttt{f98cd676b119} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Global Line-Incidence LP Relaxation on \texorpdfstring{$G_{75}$}{G75}}\label{sec:global_lp}
+
+Relaxing the integer augmentation problem $\rho(S)$ over the complete family $\mathcal{L}_n$ of maximal grid lines yields the global line-incidence linear program:
+\begin{equation}\label{eq:global_lp}
+\rhoLP(S) = \min \sum_{s \in S} x_s
+\quad\text{s.t.}\quad
+\begin{cases}
+\sum_{p \in G_n \setminus S} y_p - \sum_{s \in S} x_s \ge 1,\\
+\sum_{p \in L \setminus S} y_p - \sum_{s \in L \cap S} x_s \le 2 - |L \cap S| & \forall\, L \in \mathcal{L}_n,\\
+x_s \in [0,1]\ (\forall s \in S),\quad y_p \in [0,1]\ (\forall p \in G_n \setminus S).
+\end{cases}
+\end{equation}
+For every two-point secant $L \in \mathcal{L}_n^{(2)}$ (i.e., $|L \cap S| = 2$), the line inequality is homogeneous: $\sum_{p \in L \setminus S} y_p \le \sum_{s \in L \cap S} x_s$. When $N = |S| > 0$ and $b_{\min}(S) \ge 1$, every free cell $p \in G_n \setminus S$ lies on at least one two-point secant, so the homogeneous fractional return ratio
+\[
+\eta^*(S) = \max\Bigl\{\sum_{p \in G_n \setminus S} y_p : x \ge 0,\ y \ge 0,\ \sum_{s \in S} x_s = 1,\ \sum_{p \in L \setminus S} y_p \le \sum_{s \in L \cap S} x_s\ \forall\, L \in \mathcal{L}_n^{(2)}\Bigr\}
+\]
+is finite and attained. (If instead $b_{\min}(S) = 0$, an unblocked free cell can be added with zero deletions, so $\rho(S) = \rhoLP(S) = 0$.)
+
+\needspace{8\baselineskip}
+\begin{lemma}[Conic scaling of the global LP]\label{lem:conic}
+Let $S \subseteq G_n$ be valid with $N > 0$ and $b_{\min}(S) \ge 1$.
+\begin{enumerate}
+\item If $\eta^*(S) \le 1$, then~\eqref{eq:global_lp} is infeasible and $\rhoLP(S) = +\infty$. If $\eta^*(S) > 1$, then every feasible $(x, y)$ of~\eqref{eq:global_lp} satisfies $\sum_{s \in S} x_s \ge \frac{1}{\eta^*(S) - 1}$, and consequently $\rhoLP(S) \ge \frac{1}{\eta^*(S) - 1}$.
+\item Conversely, if $\eta^*(S) > 1$ and an optimal homogeneous pair $(x^*, y^*)$ with $\sum x^*_s = 1$ satisfies $\max_s x^*_s \le \eta^*(S) - 1$, $\max_p y^*_p \le \eta^*(S) - 1$, and $\sum_{p \in L \setminus S} y^*_p - \sum_{s \in L \cap S} x^*_s \le (2 - |L \cap S|)(\eta^*(S) - 1)$ for all $L \in \mathcal{L}_n \setminus \mathcal{L}_n^{(2)}$, then scaling by $\lambda = \frac{1}{\eta^*(S) - 1}$ is feasible for~\eqref{eq:global_lp}, hence $\rhoLP(S) = \frac{1}{\eta^*(S) - 1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Because $b_{\min}(S) \ge 1$, every free cell $p$ satisfies $y_p \le \sum_{s \in S} x_s$ on any feasible $(x,y)$ of~\eqref{eq:global_lp}. If $\sum_{s \in S} x_s = 0$, then $y_p = 0$ for all $p$, contradicting $\sum y_p - \sum x_s \ge 1$. Thus $\sum_{s \in S} x_s > 0$. Dividing $(x, y)$ by $\sum_{s \in S} x_s$ yields a feasible point for the homogeneous problem, so $\sum y_p \le \eta^*(S) \sum x_s$. Combining with $\sum y_p - \sum x_s \ge 1$ gives $(\eta^*(S) - 1) \sum x_s \ge 1$, proving~(1). Under the hypotheses of~(2), $(\lambda x^*, \lambda y^*)$ satisfies every box bound $[0,1]$, every line constraint in $\mathcal{L}_n$, and $\sum \lambda y^*_p - \sum \lambda x^*_s = \lambda(\eta^*(S) - 1) = 1$, proving~(2).
+\end{proof}
+
+\begin{compresult}[Global LP bounds on $G_{75}$ --- Tier~I enclosures and Tier~I/II gap ratios]\label{res:global_lp}
+Enumerating all $|\mathcal{L}_{75}| = 1{,}336{,}828$ maximal lines of $G_{75}$ and verifying archived exact integer primal and dual vectors (\path{certificates/global_lp_rational_cert_n75.json}, checked in pure Python arbitrary-precision integer arithmetic across all $1{,}336{,}828$ lines and all box bounds $0 \le x_s, y_p \le 1$) establishes exact rational enclosures as follows. For the upper bounds, raw nonnegative integer vectors $(R_s, Y_p)$ with net integer gain $g = \sum_p Y_p - \sum_s R_s > 0$ ($g = 999{,}999{,}750$, $999{,}999{,}778$, and $999{,}999{,}791$ for $C_{148}, F_{74,0}, F_{74,1}$, scaled near $D = 10^9$) define feasible rational primal solutions $x_s = R_s / g$, $y_p = Y_p / g$ with objective $\sum_s x_s = (\sum_s R_s)/g$. For the lower bounds, nonnegative integer weights $w_L$ on two-point secants $L \in \mathcal{L}_{75}^{(2)}$ give minimum free-cell coverage $c = \min_{p \notin S} \sum_{L \ni p} w_L$ and maximum original-point load $m = \max_{s \in S} \sum_{L \ni s} w_L$; summing $w_L(\sum_{p \in L \setminus S} y_p - \sum_{s \in L \cap S} x_s) \le 0$ yields $c \sum_p y_p \le m \sum_s x_s$, hence $\eta^*(S) \le m/c$ and $\rhoLP(S) \ge c / (m - c)$ by Lemma~\ref{lem:conic}(1). Specifically:
+\begin{align*}
+\rhoLP(C_{148}) &\in \Bigl[\tfrac{624109634}{500000001},\, \tfrac{249643867}{199999950}\Bigr] \subset [1.2482192, 1.2482197], \\
+\rhoLP(F_{74,0}) &\in \Bigl[\tfrac{1211209469}{1000000002},\, \tfrac{9537083}{7874014}\Bigr] \subset [1.2112094, 1.2112099], \\
+\rhoLP(F_{74,1}) &\in \Bigl[\tfrac{404025495}{333333334},\, \tfrac{1212076553}{999999791}\Bigr] \subset [1.2120764, 1.2120769],
+\end{align*}
+with $\eta^*(S) \in (1.8011, 1.8257)$ and $\max_{s \in S} x_s \le 0.02108$ in all three primal solutions. Combining these Tier~I exact enclosures with the Tier~II exhaustive lower bounds $\rho(C_{148}) \ge 12$ and $\rho(F_{74,i}) \ge 13$ from Computational Result~\ref{res:bnb} (and interpreting $\rho(S)/\rhoLP(S) \in [1, +\infty]$, since whether $\alpha(G_{75}) \ge 149$ is open and thus finiteness of $\rho(S)$ is unknown) yields the mixed Tier~I/II integrality-gap lower bounds
+\[
+\frac{\rho(C_{148})}{\rhoLP(C_{148})} \ge 9.61, \qquad
+\frac{\rho(F_{74,0})}{\rhoLP(F_{74,0})} \ge 10.73, \qquad
+\frac{\rho(F_{74,1})}{\rhoLP(F_{74,1})} \ge 10.72.
+\]
+\end{compresult}
+
+\begin{remark}[Mechanism of global LP collapse]\label{rem:global_collapse}
+In all three global LP solutions, the deletion variables are bounded above by $0.02108$ (and all primal variables by $23{,}515{,}557/999{,}999{,}778 \approx 0.02352 < 0.024$, attained by $y_{(64,74)}$ on $F_{74,0}$) and distribute fractional deletion weights over $147$, $146$, and $146$ of the $148$ original points, respectively. Direct verification over all $1{,}336{,}828$ maximal lines confirms that every non-secant line constraint ($|L \cap S| \le 1$) has strictly positive slack. The dual minimax fractional line-cover problem activates only $510$, $375$, and $381$ two-point secants out of $6{,}417$ ($C_{148}$), $6{,}598$ ($F_{74,0}$), and $6{,}680$ ($F_{74,1}$) distinct two-point secants in $\mathcal{L}_{75}^{(2)}$, respectively.
+\end{remark}
+
+\section{Support-Restricted LP Relaxation and Saturation}\label{sec:support_lp}
+
+To prevent fractional deletion weights from spreading across the entire board, observe that any integral $r$-deletion augmentation $(R, A)$ with $|R| \le r$ can only place added points inside the $r$-reachable set $P_r(S) = \{p \in G_n \setminus S : b_S(p) \le r\}$. Restricting the support of $y$ to $P_r(S)$ and enforcing all $2n$ axial (row and column) constraints together with all non-axial two-point secants intersecting $P_r(S)$ defines the \emph{unified support-restricted LP}:
+\begin{equation}\label{eq:support_lp}
+\begin{aligned}
+\kLP(S, r) &= \max \sum_{p \in P_r(S)} y_p \quad \text{subject to} \\
+&\quad \sum_{s \in S} x_s \le r, \\
+&\quad \sum_{p \in R_i \cap P_r(S)} y_p - \sum_{s \in R_i \cap S} x_s \le 2 - |R_i \cap S| \quad (0 \le i < n), \\
+&\quad \sum_{p \in C_j \cap P_r(S)} y_p - \sum_{s \in C_j \cap S} x_s \le 2 - |C_j \cap S| \quad (0 \le j < n), \\
+&\quad \sum_{p \in L \cap P_r(S)} y_p \le x_u + x_v \quad (\forall\, L \in \mathcal{L}_n^{(2),\mathrm{non\text{-}ax}},\ L \cap S = \{u,v\}), \\
+&\quad x_s \in [0,1]\ (\forall s \in S), \quad y_p \in [0,1]\ (\forall p \in P_r(S)).
+\end{aligned}
+\end{equation}
+Here $R_i$ and $C_j$ denote the $i$-th row and $j$-th column of $G_n$. This formulation has $O(n^2)$ variables and $O(N^2 + n)$ structural constraints (excluding variable box bounds). Every integral $r$-deletion solution $(R, A)$ yields a feasible binary point for~\eqref{eq:support_lp}, so $\kmax(S, r) \le \lfloor \kLP(S, r) \rfloor$. Define the \emph{saturation threshold}
+\[
+r_{\mathrm{sat}}(S) = \min\bigl\{r_0 \in \{0,\dots,N\} : \kLP(S, r) = r + \Delta(S) \text{ for all } r_0 \le r \le N\bigr\}
+\]
+(with $\min \varnothing = +\infty$).
+
+\begin{proposition}[Deficit ceiling and saturation lemma]\label{prop:saturation}
+Let $S \subseteq G_n$ be valid with size $N$ and deficit $\Delta = 2n - N$.
+\begin{enumerate}
+\item \emph{(Deficit ceiling.)} For every integer $0 \le r \le N$, $\kLP(S, r) \le r + \Delta$.
+\item \emph{(Saturation lemma.)} Suppose there exists an integer $r_0 \in \{0,\dots,N\}$ such that:
+\begin{enumerate}
+\item[(a)] $\kLP(S, r_0) = r_0 + \Delta$, and
+\item[(b)] restricting the addition variables to $P_{r_0}(S)$, setting the deletion budget to $N$, and fixing $x_s = 1$ for every $s \in S$ yields an LP feasible solution $y^{(1)}$ with $\sum_{p \in P_{r_0}(S)} y^{(1)}_p = 2n$.
+\end{enumerate}
+Then $\kLP(S, r) = r + \Delta$ for every integer $r$ with $r_0 \le r \le N$ (hence $r_{\mathrm{sat}}(S) \le r_0$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Summing the $n$ row constraints of~\eqref{eq:support_lp} gives $\sum_{p \in P_r(S)} y_p - \sum_{s \in S} x_s \le 2n - N = \Delta$, so $\sum y_p \le r + \Delta$, proving~(1). For~(2), let $(x^{(0)}, y^{(0)})$ attain $\sum y^{(0)}_p = r_0 + \Delta$ at budget $r_0$ on support $P_{r_0}(S)$, so $\sum x^{(0)}_s = r_0$ (if $\sum x^{(0)}_s < r_0$, summing row constraints would give $\sum y^{(0)}_p < r_0 + \Delta$). Let $x^{(1)} \equiv 1$ on $S$ (with $\sum x^{(1)}_s = N$) and let $y^{(1)}$ be the feasible vector from~(b) on $P_{r_0}(S)$. For any $r \in [r_0, N]$, set $\theta = (r - r_0)/(N - r_0) \in [0, 1]$ (if $r_0 = N$ the claim is immediate from~(a)). By convexity, $(x^{(\theta)}, y^{(\theta)}) = (1-\theta)(x^{(0)}, y^{(0)}) + \theta(x^{(1)}, y^{(1)})$ is feasible on $P_{r_0}(S) \subseteq P_r(S)$ with $\sum x^{(\theta)}_s = r$ and $\sum y^{(\theta)}_p = (1-\theta)(r_0 + \Delta) + \theta(N + \Delta) = r + \Delta$. Together with~(1), this gives $\kLP(S, r) = r + \Delta$.
+\end{proof}
+
+\needspace{8\baselineskip}
+\begin{compresult}[Support-LP rigidity and exact saturation --- Tier~I certificates]\label{res:support_lp}
+Across our ten-board suite, exact solver-free integer/\texttt{Fraction} verification establishes:
+\begin{enumerate}
+\item \raggedright \emph{Exact rational dual certificates across all ten boards (\path{certificates/support_lp_rational_dual_n75.json} and \path{certificates/high_n_lp_rational_duals.json}):} Because $P_1(S) = \varnothing$, $\kLP(S, 0) = \kLP(S, 1) = 0$ trivially. Across all $10$ archived $n=75$ rational duals ($2 \le r \le 5$ on $C_{148}$; $2 \le r \le 4$ on $F_{74,0}$ and $F_{74,1}$), weak duality certifies strict $4$-rigidity ($\kLP(S, r) < r$ for $2 \le r \le 4$) on all three boards and $\kLP(C_{148}, 5) \le 5.684074 < 6$ (numerical optimum $5.684016$), establishing $\rho(C_{148}) \ge 6$ and $\rho(F_{74,i}) \ge 5$. Likewise, $32$ archived exact rational duals across the seven $n \ge 90$ boards certify every entry in the ``LP $\rho \ge$'' column of Table~\ref{tab:forcing} ($\rho \ge 4$ on $\Dboard{90}, \Dboard{92}, \Dboard{96}$ and $\rho \ge 5$ on $\Pboard{90}, \Pboard{92}, \Dboard{94}, \Dboard{98}$).
+\item \emph{Exact rational proof of saturation across all ten boards (\path{certificates/saturation_rational_certs_10boards.json}):} For every board in Table~\ref{tab:master}, we archived exact integer primal witnesses (denominator $D = 10^8$) verifying both hypotheses~(a) and~(b) of Proposition~\ref{prop:saturation}(2) at $r_0 = r_{\mathrm{sat}} \in \{6, 7, 8, 9\}$, together with an exact integer dual upper-bound witness at $r_{\mathrm{sat}} - 1$ proving $\kLP(S, r_{\mathrm{sat}} - 1) < (r_{\mathrm{sat}} - 1) + \Delta$. Thus $r_{\mathrm{sat}}(S)$ is exact and $\kLP(S, r) = r + \Delta$ for every integer $r_{\mathrm{sat}} \le r \le N$ on all ten boards (Table~\ref{tab:lp_n75}, Table~\ref{tab:forcing}, and Figure~\ref{fig:lp_sat}).
+\end{enumerate}
+\end{compresult}
+
+\begin{table}[htbp]
+\centering
+\caption{Unified support-restricted LP optima $\kLP(S, r)$ on $G_{75}$ ($\Delta = 2$) for $2 \le r \le 7$ (numerical GLOP values rounded to three decimals for $r < r_{\mathrm{sat}}$), with $|P_r(S)|$ in parentheses, from \texttt{certificates/\allowbreak unified\_support\_lp\_ax.json}. Entries marked $^{\dagger}$ carry archived exact rational dual upper bounds (\texttt{certificates/\allowbreak support\_lp\_rational\_dual\_n75.json}) certifying $\kLP(S, r) < r + 1$ (not the displayed three-decimal figure itself); entries marked $^{\ddagger}$ carry archived exact rational dual upper bounds (\texttt{certificates/\allowbreak saturation\_rational\_certs\_10boards.json}) certifying $\kLP(S, r_{\mathrm{sat}} - 1) < (r_{\mathrm{sat}} - 1) + \Delta$ (specifically $\le 7.799353$, $6.236942$, and $6.088865$); entries at $r \ge r_{\mathrm{sat}}$ ($r \ge 7$ on $C_{148}$; $r \ge 6$ on $F_{74,i}$) are Tier~I certified exact integers $r + 2$ by Proposition~\ref{prop:saturation}(2).}
+\label{tab:lp_n75}
+\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Board & $r=2$ & $r=3$ & $r=4$ & $r=5$ & $r=6$ & $r=7$ \\
+\midrule
+$C_{148}$  & $1.000^{\dagger}$ (4) & $1.875^{\dagger}$ (35) & $3.320^{\dagger}$ (123) & $5.684^{\dagger}$ (405) & $7.799^{\ddagger}$ (985) & $9.000$ (1783) \\
+$F_{74,0}$ & $1.000^{\dagger}$ (2) & $1.600^{\dagger}$ (14) & $3.385^{\dagger}$ (80)  & $6.237^{\ddagger}$ (338) & $8.000$ (749) & $9.000$ (1427) \\
+$F_{74,1}$ & $1.000^{\dagger}$ (4) & $1.800^{\dagger}$ (24) & $3.357^{\dagger}$ (82)  & $6.089^{\ddagger}$ (330) & $8.000$ (787) & $9.000$ (1507) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_lp_saturation.pdf}
+\caption{(a)~Support-restricted LP excess $\kLP(S, r) - r$ on $G_{75}$ ($\Delta = 2$): $\kLP(S, r') < r'$ for every $1 \le r' \le 4$ certifies strict $4$-rigidity, and $\kLP(C_{148}, 5) < 6$ certifies $\rho(C_{148}) \ge 6$ before saturating at $\Delta = 2$ for $7 \le r \le 148$ ($6 \le r \le 148$ for $F_{74,i}$). At a single budget $r$, $\kLP(S, r) < r$ excludes a size-preserving exchange at budget $r$ (strict $r$-rigidity requires $\kLP(S, r') < r'$ for every $1 \le r' \le r$), while $\kLP(S, r) < r + 1$ excludes an $(r, r+1)$-augmentation at budget $r$. (b)~Distance to the deficit ceiling $(r + \Delta) - \kLP(S, r)$ across the seven $n \in [90, 98]$ boards, dropping to $0$ at $r_{\mathrm{sat}} \in \{7, 8, 9\}$. Small horizontal offsets and hollow/filled markers distinguish coincident post-saturation values.}
+\label{fig:lp_sat}
+\end{figure}
+\FloatBarrier
+
+\section{Pairwise Compatibility Graph and the \texorpdfstring{$405/7$}{405/7} Gap}\label{sec:clique}
+
+Even when LP relaxations saturate, one might hope that the pairwise compatibility graph $G_r(S)$ (Definition~\ref{def:blocking}(3)) tightly bounds $\kmax(S, r)$ via its clique number $\omega(G_r(S))$. The following deterministic lower bound shows why pairwise compatibility can admit large cliques whenever many weakly blocked cells exist.
+
+More generally, for an integer $t \ge 2$, define the \emph{$t$-uniform compatibility hypergraph} $\mathcal{H}_{r}^{(t)}(S)$ on vertex set $P_r(S)$ whose hyperedges are the general-position $t$-subsets $A \subseteq P_r(S)$ satisfying $d(S, A) \le r$; a subset $B \subseteq P_r(S)$ is \emph{$t$-wise compatible} (a hyperclique of $\mathcal{H}_{r}^{(t)}(S)$) if $T(B) = 0$ and every $t$-subset $A \subseteq B$ lies in $\mathcal{H}_{r}^{(t)}(S)$.
+
+\begin{proposition}[Guaranteed cliques in $G_r(S)$ and $\mathcal{H}_{r}^{(t)}(S)$]\label{prop:clique}
+Let $S \subseteq G_n$ be a valid configuration.
+\begin{enumerate}
+\item For every integer $r \ge 0$, the subset $P_{\lfloor(r-1)/2\rfloor}(S)$ induces a clique in $G_r(S)$. Hence $\omega(G_r(S)) \ge |P_{\lfloor(r-1)/2\rfloor}(S)|$.
+\item More generally, for every pair of integers $t \ge 2$ and $r \ge 0$, let $m = \lfloor (r - \binom{t}{2})/t \rfloor$. Every general-position $t$-subset $A \subseteq P_m(S)$ satisfies $d(S, A) \le r$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(1) is the $t = 2$ special case of~(2), since any two distinct points are in general position and $\lfloor(r - 1)/2\rfloor$ gives $m$ for $t = 2$. For general $t \ge 2$, let $A \subseteq P_m(S)$ have $|A| = t$ and $T(A) = 0$. If $m < 0$, then $P_m(S) = \varnothing$ and the claim is vacuous; assume $m \ge 0$. Consider the $\binom{t}{2}$ lines determined by pairs of points in $A$. Because $T(S) = 0$, each such line contains $i \in \{0, 1, 2\}$ points of $S$; let $q_i$ be the number of lines containing exactly $i$ points of $S$, so $q_0 + q_1 + q_2 = \binom{t}{2}$.
+
+Every forced deletion $s \in F(A)$ lies on one of the $q_1 + q_2$ lines with $i \ge 1$, so $|F(A)| \le q_1 + 2q_2$. Moreover, each of these $q_2$ lines determines a blocking pair $\{u,v\} \subseteq S$ belonging to $E_S(p)$ for both endpoints $p$ of the pair in $A$ that defines it (hence accounting for at least $2$ incidences in $\sum_{p \in A} b_S(p)$ whose edges vanish once $u, v \in F(A)$ are removed). Covering each remaining edge of $H_A$ by one arbitrary endpoint requires at most $\sum_{p \in A} b_S(p) - 2q_2$ additional deletions. Therefore,
+\[
+d(S, A) = |F(A)| + \tau(H_A) \le (q_1 + 2q_2) + \sum_{p \in A} b_S(p) - 2q_2 = \sum_{p \in A} b_S(p) + q_1 \le tm + \binom{t}{2} \le r. \qedhere
+\]
+\end{proof}
+
+\begin{compresult}[Exact pairwise relaxation ratio of $405/7$ on $G_{11}(C_{148})$ --- Tier~I/II]\label{res:clique}
+For $C_{148}$ at $r = 11$, the set $P_5(C_{148})$ is a clique of size $405$ in $G_{11}(C_{148})$ ($4{,}857$ vertices, $1{,}002{,}915$ edges) by Proposition~\ref{prop:clique}(1). Running DSATUR~\cite{brelaz1979} produces a proper $405$-coloring of $G_{11}(C_{148})$, archived in \path{certificates/g11_C148_405_cert.json} and Tier~I verified over all $4{,}857$ vertices (confirming exact set equality with $P_{11}(C_{148})$) and all $662{,}600$ same-color pairs. Together with Lov\'asz's sandwich theorem~\cite{lovasz1979},
+\[
+\omega(G_{11}(C_{148})) = \vartheta(\overline{G_{11}(C_{148})}) = \chi(G_{11}(C_{148})) = 405,
+\]
+whereas exhaustive branch-and-bound (Tier~II) gives $\kmax(C_{148}, 11) = 7$, an exact ratio of $405/7 \approx 57.86\times$. Similarly, at $r = 11$ we obtain $\omega(G_{11})/\kmax(11) \ge 338/7 \approx 48.29\times$ on $F_{74,0}$ and $\ge 330/6 = 55.0\times$ on $F_{74,1}$. Across $r = 2,\dots,11$ on $C_{148}$, archived cliques and DSATUR colorings (\path{certificates/gr_clique_bounds_C148.json}, Tier~I) together with exhaustive degeneracy-decomposed branch-and-bound (\path{phase3/export_gr_bounds_cert.cpp}, Tier~II) yield the exact clique numbers
+\[
+\bigl(\omega(G_r(C_{148}))\bigr)_{r=2}^{8} = (1,\, 1,\, 4,\, 7,\, 23,\, 37,\, 76), \qquad \omega(G_{11}(C_{148})) = 405,
+\]
+together with the Tier~I certified intervals $\omega(G_9(C_{148})) \in [126, 129]$ and $\omega(G_{10}(C_{148})) \in [207, 250]$ (Figure~\ref{fig:dmin}b). Specifically, $\omega = \chi$ is Tier~I certified by matching clique and coloring witnesses for $r \in \{2, 3, 4, 6, 7, 11\}$, while for $r = 5$ and $r = 8$ the Tier~I witnesses certify $[7, 8]$ and $[76, 77]$ and Tier~II exhaustive search confirms $\omega = 7$ and $\omega = 76$ (note that $\omega(G_2) = \omega(G_3) = 1$ matches $\dmin(C_{148}, 2) = 4$, since $G_2$ and $G_3$ have $0$ edges).
+\end{compresult}
+
+\begin{remark}[Third-order compatibility on $C_{148}$]\label{rem:3wise}
+For $t = 3$ and $r = 11$, Proposition~\ref{prop:clique}(2) gives $m = \lfloor (11 - 3)/3 \rfloor = 2$, so the guaranteed general-position subset inside $P_2(C_{148})$ has size at most $|P_2(C_{148})| = 4 < 7 = \kmax(C_{148}, 11)$. Direct verification shows, however, that even third-order compatibility already overshoots $\kmax(C_{148}, 11) = 7$: the $13$-cell set
+\[\begin{aligned}
+B = \{&(0,3),(1,11),(2,67),(5,71),(6,74),(12,45),(59,1),\\
+      &(64,64),(65,0),(68,4),(70,69),(73,68),(74,70)\} \subseteq P_3(C_{148})
+\end{aligned}\]
+satisfies $T(B) = 0$, $\max_{p \in B} b_{C_{148}}(p) = 3$, and $F(\{p, q\}) = \varnothing$ for all distinct $p, q \in B$ (no line through two points of $B$ hits $C_{148}$). Hence every $3$-subset $A \subset B$ satisfies $F(A) = \varnothing$ and $d(C_{148}, A) \le \sum_{p \in A} b_{C_{148}}(p) \le 9 < 11$, so $B$ is a $13$-vertex hyperclique in $\mathcal{H}_{11}^{(3)}(C_{148})$ against the true maximum $\kmax(C_{148}, 11) = 7$.
+\end{remark}
+
+\section{Exhaustive Branch-and-Bound and Minimizer Anatomy}\label{sec:bnb}
+
+To bridge the gap between $\rhoLP \approx 1.25$ and the true augmentation radius $\rho(S)$, we implemented an exact C++/OpenMP branch-and-bound solver (\path{src/lemma2_solver_v2.cpp}) that decides whether $\dmin(S, k) \le r$ (equivalently, $\kmax(S, r) \ge k$). Given $(S, r, k)$, the solver builds the compatibility graph $G_r(S)$, peels vertices of degree $< k-1$ iteratively to obtain its $(k-1)$-core, computes a degeneracy ordering $v_1, \dots, v_M$ of the core, and launches parallel depth-first search from each vertex $v_i$ over its forward neighborhood $N^+(v_i)$. At each search node with partial addition set $A$ and candidate set $C$:
+\begin{enumerate}
+\item[(a)] the forced-deletion mask $F(A)$ is updated incrementally;
+\item[(b)] the reduced blocking graph $H_A$ is reconstructed and an exact bounded minimum vertex cover search checks whether $|F(A)| + \tau(H_A) \le r$ (applied also as a one-step look-ahead feasibility test to each candidate $A \cup \{u\}$ before descending);
+\item[(c)] candidates $p \in C$ collinear with two points of $A$ or incompatible with the latest vertex are pruned;
+\item[(d)] if $|A| + |C| < k$, or if a sequential greedy coloring of $G_r[C]$ uses fewer than $k - |A|$ colors, the branch is pruned.
+\end{enumerate}
+
+\begin{proposition}[Soundness and completeness of the branch-and-bound algorithm]\label{prop:bnb_sound}
+For every valid $S \subseteq G_n$ and integers $r \ge 0$, $k \ge 1$, the degeneracy-ordered branch-and-bound algorithm~(a)--(d) above returns \texttt{SAT} (with a witness $(A, R)$) if and only if $\dmin(S, k) \le r$.
+\end{proposition}
+\begin{proof}
+\emph{Soundness} is immediate because any reported witness $(A, R)$ has $|A| = k$, $|R| \le r$, $T(A) = 0$, and $T((S \setminus R) \cup A) = 0$. For \emph{completeness}, suppose $B \subseteq G_n \setminus S$ has $|B| = k$, $T(B) = 0$, and $d(S, B) \le r$. By Lemma~\ref{lem:cost}, every subset $A \subseteq B$ satisfies $d(S, A) \le d(S, B) \le r$. In particular, every singleton lies in $P_r(S)$ and every pair is adjacent in $G_r(S)$, so $B$ is a $k$-clique in $G_r(S)$ and therefore survives $(k-1)$-core peeling. Let $v_i$ be the earliest vertex of $B$ in the degeneracy ordering; then $B \setminus \{v_i\} \subseteq N^+(v_i)$. Along the search path building $B$ in degeneracy order, since $T(B) = 0$, every prefix $A \subseteq B$ satisfies $T(A) = 0$ and no element $u \in B \setminus A$ is collinear with two points of $A$; by deletion-cost monotonicity (Lemma~\ref{lem:cost}), every pair in $B$ is adjacent in $G_r(S)$ and both $A$ and every one-step extension $A \cup \{u\} \subseteq B$ satisfy $d(S, A) \le d(S, A \cup \{u\}) \le d(S, B) \le r$ (so the exact bounded vertex-cover test never prunes $A$ or $A \cup \{u\}$, even though $\tau(H_A)$ alone need not be monotone because $F(A)$ can grow), and satisfies $B \setminus A \subseteq C$ as a $(k - |A|)$-clique in $G_r[C]$ (so $|C| \ge k - |A|$ and any proper coloring of $G_r[C]$ uses at least $\omega(G_r[C]) \ge k - |A|$ colors). Thus the DFS reaches $B$ without pruning.
+\end{proof}
+
+\noindent\emph{Implementation scope.} Our compiled C++/OpenMP implementation (\path{src/lemma2_solver_v2.cpp}) realizes algorithm~(a)--(d) with dynamic grid dimension $n$ ($2 \le n \le 10{,}000$, checked $64$-bit grid indexing), arbitrary-width greedy coloring, full input validation (requiring $r \ge 0$, $k \ge 1$, \texttt{max\_solutions} $\ge 1$, and rejecting malformed trailing tokens, out-of-bounds or duplicate coordinates, and collinear triples in $S$), and a $192$-bit vertex mask supporting valid configurations with $|S| \le 192$ within available memory (covering all $G_{75}$ runs with $|S| = 148$).
+
+\begin{compresult}[Exact $\dmin(S, k)$, lower bounds on $\rho(S)$, and minimizer anatomy --- Tier~I/II]\label{res:bnb}
+Exhaustive branch-and-bound searches (\path{src/lemma2_solver_v2.cpp}, Tier~II) and exact verification of all $23$ stored minimizers (\path{certificates/minimizer_anatomy_n75.json}, Tier~I) establish:
+\begin{enumerate}
+\item \emph{Exact $\dmin(S, k)$ curves:} Table~\ref{tab:dmin} gives exact values of $\dmin(S, k)$ for $1 \le k \le 8$ on $C_{148}$ and $F_{74,0}$, and for $1 \le k \le 7$ on $F_{74,1}$, together with the certified lower bound $\dmin(F_{74,1}, 8) \ge 13$. For each of these three configurations, the excess $\dmin(S, k) - k$ is nondecreasing over the tested range $1 \le k \le 8$ (using the lower bound at $k=8$ for $F_{74,1}$).
+\item \emph{Augmentation-radius lower bounds:} By Definition~\ref{def:radius} and Lemma~\ref{lem:cost}, $\rho(S) \ge R + 1$ holds if and only if $\dmin(S, k) \ge k$ for all $1 \le k \le R + 1$. Table~\ref{tab:dmin} gives $\dmin(S, k) \ge k + 1$ for all $1 \le k \le 8$, and the UNSAT runs at $(r=11, k=8)$ on $C_{148}$ (also checked redundantly at $(r=11, k=12)$), $(r=12, k=9)$ on $F_{74,0}$, and $(r=12, k=8)$ on $F_{74,1}$ yield $\dmin(C_{148}, k) \ge 12$ for $k \ge 8$, $\dmin(F_{74,0}, k) \ge 13$ for $k \ge 9$, and $\dmin(F_{74,1}, k) \ge 13$ for $k \ge 8$. Combining these with Table~\ref{tab:dmin} proves
+\[
+\rho(C_{148}) \ge 12, \qquad \rho(F_{74,0}) \ge 13, \qquad \rho(F_{74,1}) \ge 13.
+\]
+\item \emph{Acyclicity of stored minimizer representatives:} For each exact $(S, k)$ entry in Table~\ref{tab:dmin}, we stored an archived minimizer witness $A^*$ returned by the parallel degeneracy-ordered search ($23$ representatives in \path{phase3/minA_*.json}). Tier~I verification confirms $A^* \subseteq G_{75} \setminus S$, $R \subseteq S$, $T((S \setminus R) \cup A^*) = 0$, $|R| = d(S, A^*)$ (certifying the upper bound $\dmin(S, k) \le |R|$), and that the reduced blocking graph $H_{A^*}$ is a \emph{forest} ($0$ cycles, hence $\tau^*(H_{A^*}) = \tau(H_{A^*})$) in all $23$ stored cases. Matching global optimality $\dmin(S, k) = |R|$ is established at Tier~II by the archived exhaustive \texttt{UNSAT} logs at budget $r = |R| - 1$ (all $21$ cases for $k = 1,\dots,7$ archived in \path{phase3/dmin_unsat_k2_to_7.log}, including $(r=11, k=7)$ on $F_{74,1}$ proving $\kmax(F_{74,1}, 11) = 6$, together with the four decisive $k \ge 8$ \texttt{UNSAT} JSON certificates \path{phase2/dmin_C148_k8_r11.json}, \path{phase2/dmin_F74_0_emb_0_0_k8_r11.json}, \path{phase2/dmin_F74_1_emb_0_0_k8_r12.json}, and \path{phase3/dmin_F74_0_k9_r12.json}).
+\end{enumerate}
+\end{compresult}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact deletion costs $\dmin(S,k)$ and reduced blocking graph sizes $(|V_+(H_{A^*})|,\,|E(H_{A^*})|)$ for the $23$ archived minimizer witnesses $A^*$ at $n=75$. Witness feasibility, acyclicity, and upper bounds $d(S, A^*) = |R|$ are Tier~I verified from \texttt{phase3/minA\_*.json}; exactness ($\dmin(S,k) = |R|$) and the $\rho$ lower bounds are Tier~II certified by the archived exhaustive \texttt{UNSAT} logs.}
+\label{tab:dmin}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{$C_{148}$} & \multicolumn{2}{c}{$F_{74,0}$} & \multicolumn{2}{c}{$F_{74,1}$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$k$ & $\dmin$ & $(|V_+|,|E|)$ & $\dmin$ & $(|V_+|,|E|)$ & $\dmin$ & $(|V_+|,|E|)$ \\
+\midrule
+1 &  2 & (4, 2)   &  2 & (4, 2)   &  2 & (4, 2)   \\
+2 &  4 & (9, 5)   &  4 & (8, 4)   &  4 & (10, 6)  \\
+3 &  5 & (13, 8)  &  6 & (15, 9)  &  6 & (17, 11) \\
+4 &  7 & (20, 13) &  7 & (18, 11) &  7 & (18, 12) \\
+5 &  8 & (21, 14) &  9 & (28, 24) &  9 & (27, 19) \\
+6 &  9 & (27, 19) & 10 & (27, 18) & 10 & (30, 21) \\
+7 & 11 & (35, 27) & 11 & (29, 22) & 12 & (39, 28) \\
+8 & 12 & (33, 26) & 12 & (44, 34) & $\ge 13$ & --- \\
+\midrule
+$\rho$ LB & \multicolumn{2}{c}{$\rho(C_{148}) \ge 12$} & \multicolumn{2}{c}{$\rho(F_{74,0}) \ge 13$} & \multicolumn{2}{c}{$\rho(F_{74,1}) \ge 13$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_dmin_and_clique_gap.pdf}
+\caption{(a)~Exact deletion cost $\dmin(S, k)$ on $G_{75}$ for $k \le 8$; the disconnected hollow triangle with upward arrow at $(8, 13)$ shows the certified lower bound $\dmin(F_{74,1}, 8) \ge 13$. (b)~Certified clique number $\omega(G_r(C_{148}))$ (exact for $r \le 8$ and $r = 11$; certified $[\omega_{\mathrm{LB}}, \chi_{\mathrm{UB}}]$ intervals for $r = 9, 10$) versus exact $\kmax(C_{148}, r)$ on a logarithmic scale, reaching ratio $405/7 \approx 57.86\times$ at $r = 11$.}
+\label{fig:dmin}
+\end{figure}
+
+\begin{remark}[Overlap savings and representative selection]\label{rem:anatomy}
+Define the \emph{overlap savings} of a valid addition set $A$ by $\sigma(A) = \sum_{p \in A} b_S(p) - d(S, A)$. Across the $23$ stored minimizers, $\sigma(A^*)$ ranges over $[0, 22]$ and is strictly positive in $19$ of $23$ cases (with $\sigma = 0$ at $k = 1$ on all three boards and at $k = 2$ on $F_{74,0}$, and reaching $\sigma = 22$ at $k = 8$ on $F_{74,0}$, where $\sum b_S(p) = 34$ and $d = 12$). Because each entry in Table~\ref{tab:dmin} stores a single archived witness returned by parallel OpenMP search (whose identity can depend on thread scheduling) rather than an exhaustive census of all minimizers, acyclicity of these $23$ representatives may reflect selection bias and does not rule out cyclic minimizers on $G_{75}$ (cf.\ Open Question~\ref{q:acyclic}).
+\end{remark}
+
+\section{Strong Forcing and Deterministic Propagation}\label{sec:forcing}
+
+To study global uniqueness and structural rigidity across $n \in [75, 98]$, we combine exact inclusion--exclusion unblocking thresholds, CP-SAT strong forcing sets (cf.\ defining sets in combinatorics~\cite{donovan2003}), and deterministic constraint propagation.
+
+\begin{definition}[Unblocking threshold, strong forcing, and deterministic propagation]\label{def:forcing}
+Let $S \subseteq G_n$ have $T(S) = 0$, size $N$, and deficit $\Delta = 2n - N$.
+\begin{enumerate}
+\item For $D \subseteq S$, let $U_S(D) = \{p \in G_n \setminus S : T((S \setminus D) \cup \{p\}) = 0\}$. With $\binom{a}{b} = 0$ for $b > a$, exact inclusion--exclusion over the $b_S(p)$ disjoint blocking pairs of each $p \in G_n \setminus S$ yields the expected unblocked count under a uniform random $r$-subset $D \subseteq S$:
+\[
+\mathbb{E}\bigl[|U_S(D)|\bigr] = \sum_{p \in G_n \setminus S} \sum_{j=0}^{b_S(p)} (-1)^j \binom{b_S(p)}{j} \frac{\binom{N-2j}{r}}{\binom{N}{r}}.
+\]
+Define the \emph{unblocking threshold} $\rcrit(S) = \min\{1 \le r \le N : \mathbb{E}[|U_S(D)|] \ge r\}$ (with $\rcrit(S) = +\infty$ if the set is empty).
+\item A subset $C \subseteq S$ is a \emph{strong forcing set} for $S$ if $S$ is the unique valid $N$-point configuration in $G_n$ containing $C$. The \emph{strong forcing number} is $\fcp(S) = \min\{|C| : C \subseteq S \text{ is a strong forcing set}\}$.
+\item Given $C \subseteq S$, define the \emph{deterministic propagation operator} $\Phi(C)$ by initializing $K \leftarrow C$ and repeating until convergence: let $B(K) \subseteq G_n \setminus K$ be the cells collinear with at least two points of $K$, and let $A = G_n \setminus (K \cup B(K))$ be the available cells.
+\begin{itemize}
+\item \emph{Rule (i) (Total-count completion):} if $|K| + |A| = N$, add all of $A$ to $K$.
+\item \emph{Rule (ii) (Row/column deficit saturation):} for each row $i$, let $\kappa_i = |K \cap R_i|$ and $a_i = |A \cap R_i|$. Let $D_{\mathrm{row}} = \sum_{i=0}^{n-1} \max(0, 2 - \kappa_i - a_i)$. If $D_{\mathrm{row}} = \Delta$, add to $K$ all available cells of every row $i$ with $\kappa_i + a_i \le 2$. Apply the symmetric rule to columns.
+\end{itemize}
+Define $\fcprop(S) = \min\{|C| : C \subseteq S,\ \Phi(C) = S\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Soundness, monotonicity, and elementary lower bounds]\label{lem:soundness}
+Let $S \subseteq G_n$ be valid of size $N \ge 2$ ($n \ge 3$).
+\begin{enumerate}
+\item \emph{(Soundness and monotonicity.)} For every $C \subseteq C' \subseteq S$, $C \subseteq \Phi(C) \subseteq \Phi(C') \subseteq S$. Consequently, $\fcp(S) \le \fcprop(S)$.
+\item \emph{(Elementary lower bounds.)} Every strong forcing set $C$ is a transversal of the family $\{S \setminus S' : S' \subseteq G_n,\ |S'| = N,\ T(S') = 0,\ S' \neq S\}$. Moreover, if $C \subsetneq S$ satisfies $\Phi(C) = S$, then $\binom{|C|}{2} \ge n - 2$; consequently, $\fcprop(S) \ge \min\bigl\{N,\, \lceil(1 + \sqrt{8n - 15})/2\rceil\bigr\}$ (in particular, $\binom{\fcprop(S)}{2} \ge n - 2$ whenever $\fcprop(S) < N$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(1), let $S'$ be any valid $N$-point configuration containing $C$. By induction on rounds of $\Phi$, if $K \subseteq S'$ then $S' \cap B(K) = \varnothing$ and $S' \setminus K \subseteq A$. Rule~(i) clearly forces $A \subseteq S'$. For Rule~(ii), every row $i$ has $2 - |S' \cap R_i| \ge \max(0, 2 - \kappa_i - a_i)$ and $\sum_i (2 - |S' \cap R_i|) = \Delta$; hence $D_{\mathrm{row}} = \Delta$ forces equality on every row, compelling $S'$ to include all $a_i$ available cells in every row with $\kappa_i + a_i \le 2$ (and likewise for columns). Thus $\Phi(C) \subseteq S'$ (and in particular $\Phi(C) \subseteq S$). For monotonicity, if $K \subseteq K' \subseteq S$, then $B(K) \subseteq B(K')$ and $A' \subseteq A \setminus (K' \setminus K)$, so $|K'| + |A'| \le |K| + |A|$ and $\kappa'_i + a'_i \le \kappa_i + a_i$ on every row (since $K' \setminus K \subseteq A$). By soundness applied to $K' \subseteq S$, we also have $S \setminus K' \subseteq A'$, $|K'| + |A'| \ge N$, and $D'_{\mathrm{row}} = \sum_i \max(0, 2 - \kappa'_i - a'_i) \le \Delta$. Consequently, if Rule~(i) fires at $K$ ($|K| + |A| = N$), then $|K'| + |A'| = N$, so every cell of $A$ is either in $K'$ or forced by Rule~(i) at $K'$; if Rule~(ii) fires at $K$ ($D_{\mathrm{row}} = \Delta$), then $\Delta = D_{\mathrm{row}} \le D'_{\mathrm{row}} \le \Delta$ forces $D'_{\mathrm{row}} = \Delta$ and $\kappa'_i + a'_i \le \kappa_i + a_i \le 2$, so every cell forced at $K$ is either already in $K'$ or forced at $K'$. Induction over rounds yields $\Phi(C) \subseteq \Phi(C')$.
+
+For~(2), the transversal characterization is immediate from the definition of strong forcing. For $\Phi(C) = S$ with $C \subsetneq S$, the first productive step must either trigger Rule~(ii) on some row/column $L$ with $\kappa_L + a_L \le 2$ (requiring at least $n - 2$ cells of $L$ to be blocked by pairs of $C$, where each secant of $C$ not lying in $L$ hits $L$ at most once and $L$ cannot contain two points of $C$ since $a_L \ge 1$) or trigger Rule~(i) (requiring $n^2 - N \ge n(n-2)$ blocked cells, with each secant blocking at most $n - 2$ cells). In both cases $\binom{|C|}{2} \ge n - 2$.
+\end{proof}
+
+\paragraph{Exact CP-SAT model for strong forcing.}
+Given $C \subseteq S$, let $Q = \{p \in G_n \setminus C : p \text{ is not collinear with any two points of } C\}$. Then $C$ is a strong forcing set for $S$ if and only if the following binary integer program has no feasible solution:
+\begin{equation}\label{eq:forcing_ip}
+\sum_{p \in Q} z_p = N - |C|, \qquad
+\sum_{p \in Q \setminus S} z_p \ge 1, \qquad
+\sum_{p \in L \cap Q} z_p \le 2 - |L \cap C| \quad (\forall\, L \in \mathcal{L}_n), \qquad
+z_p \in \{0,1\}.
+\end{equation}
+Indeed, any valid $N$-point configuration $S' \neq S$ containing $C$ must satisfy $S' \setminus C \subseteq Q$ (no collinear triple with two points of $C$), $|S' \setminus C| = N - |C|$, $(S' \setminus C) \setminus S \neq \varnothing$, and $|S' \cap L| \le 2$ for every $L \in \mathcal{L}_n$, giving a feasible $z$; conversely, any feasible $z$ defines $S' = C \cup \{p \in Q : z_p = 1\} \neq S$ with $|S'| = N$ and $T(S') = 0$.
+
+\paragraph{Greedy ordering and inclusion-minimal pruning.}
+To construct small subsets $C \subseteq S$, we maintain the residual subset $S^{(t)} \subseteq S$ (with $S^{(0)} = S$) over the fixed original free-cell universe $G_n \setminus S$: at step $t$, each free cell $p \in G_n \setminus S$ has residual blocking-pair set $E_{S^{(t)}}(p)$ of size $b_t(p) = |E_{S^{(t)}}(p)|$, and we remove the point $s \in S^{(t)}$ minimizing $\sum_{p \in G_n \setminus S:\, s \in V(E_{S^{(t)}}(p))} 1/b_t(p)^2$ (breaking ties by lexicographic order of coordinates). Reversing this removal order yields the prefix ordering $(s_1, \dots, s_N)$. By Lemma~\ref{lem:soundness}(1), binary search finds the shortest successful prefix $C_{\mathrm{pref}} = \{s_1, \dots, s_{c_{\mathrm{pref}}}\}$ with $\Phi(C_{\mathrm{pref}}) = S$. Starting from $C_{\mathrm{pref}}$ and iterating in ascending lexicographic coordinate order $(x, y)$ over remaining points, deleting any point $p$ whose removal preserves $\Phi(C \setminus \{p\}) = S$ until no single point can be deleted yields a \emph{proven inclusion-minimal} propagation core $C_{\mathrm{inc}}$ of size $c_{\mathrm{inc}}(S) = |C_{\mathrm{inc}}|$ (documented in \path{paper/generate_aux_certificates.py} and archived in \path{certificates/inclusion_minimal_prop_cores_10boards.json}). By Lemma~\ref{lem:soundness}(1), $\fcp(S) \le \fcprop(S) \le c_{\mathrm{inc}}(S)$, so every inclusion-minimal core already supplies a Tier~I solver-free upper bound on $\fcp(S)$.
+
+\begin{compresult}[Forcing bounds, rotation twins, and propagation cores --- Tier~I/II]\label{res:forcing}
+Table~\ref{tab:forcing} summarizes our Tier~I $\rcrit(S)$ values, unified support-LP parameters, Tier~II CP-SAT strong forcing upper bounds, and Tier~I deterministic propagation cores across all ten boards.
+\begin{enumerate}
+\item \raggedright \emph{Strong forcing upper bounds:} Solving~\eqref{eq:forcing_ip} via OR-Tools CP-SAT proves \texttt{INFEASIBLE} on all ten archived forcing subsets (\path{phase4/forcing_set_*.json}, \path{phase7/forcing_set_*.json}, and \path{certificates/forcing_set_P92_size92.json}), establishing $\fcp(S) \le U(S)$ with $U(S)/N \in [65/148, 67/148]$ ($\le 0.4528$) at $n = 75$ and $U(S)/N \in [92/188, 91/172]$ ($\le 0.5291$) across all seven boards with $n \ge 90$. In particular, $\fcp(\Pboard{92}) \le 92$ ($\fcp(\Pboard{92})/174 \le 92/174 \approx 52.9\%$). Combining these Tier~II bounds with Lemma~\ref{lem:soundness}(1) yields $\fcp(S) \le \min\{U(S), c_{\mathrm{inc}}(S)\}$; in particular, on $\Dboard{94}$ we have $c_{\mathrm{inc}}(\Dboard{94}) = U(\Dboard{94}) = 92$, so $\fcp(\Dboard{94}) \le 92$ is already certified at Tier~I without CP-SAT (and on $C_{148}$ the Tier~I bound $c_{\mathrm{inc}} = 68$ lies within one point of $U = 67$). On the lower-bound side, Lemma~\ref{lem:soundness}(2) gives an elementary structural bound, and for $\Pboard{92}$ and $\Dboard{96}$ the coordinate transpose $(x, y) \mapsto (y, x)$ fixes the rotated-twin difference sets below while defining a distinct valid configuration, giving two disjoint difference sets and hence the elementary transversal bounds $\fcp(\Pboard{92}) \ge 2$ and $\fcp(\Dboard{96}) \ge 2$; no larger instance-specific lower bounds were established.
+\item \emph{Near-twin rotations on $\Pboard{92}$ and $\Dboard{96}$:} For $\Pboard{92}$ (padded from $n=91$ inside $[0,90]^2 \subset G_{92}$), the $90^\circ$ rotation of the embedded $91 \times 91$ square, $R_{91}(x,y) = (90 - y, x)$, produces a distinct valid $174$-point configuration with $|\Pboard{92} \setminus R_{91}(\Pboard{92})| = |R_{91}(\Pboard{92}) \setminus \Pboard{92}| = 2$ (symmetric difference $4$; together with $b_{\min} = 2$, this implies $\dmin(\Pboard{92}, 2) = 2$). For $\Dboard{96}$, the full-grid $90^\circ$ rotation $R_{96}(x,y) = (95 - y, x)$ produces a distinct valid $184$-point configuration with $|\Dboard{96} \setminus R_{96}(\Dboard{96})| = |R_{96}(\Dboard{96}) \setminus \Dboard{96}| = 4$ (symmetric difference $8$). On $\Pboard{92}$, the greedy prefix ordering places both distinguishing points among the last $14$ positions (1-based positions $161$ and $164$ of $174$, corresponding to $(77,77)$ and $(13,13)$); adding $(77,77)$ to the $91$-point prefix yields the archived $92$-point strong forcing certificate.
+\item \emph{Inclusion-minimal propagation cores and single-point cascades:} Table~\ref{tab:forcing} reports both the shortest successful prefix $c_{\mathrm{pref}}$ (with prefix$-1$ gain $g_{\mathrm{pref}} = |\Phi(C_{\mathrm{pref}} \setminus \{s_{c_{\mathrm{pref}}}\})| - (c_{\mathrm{pref}} - 1)$, equal to $0$ on nine boards and $12$ on $\Pboard{92}$) and the proven inclusion-minimal core size $c_{\mathrm{inc}}$ across all ten boards (\path{certificates/inclusion_minimal_prop_cores_10boards.json}, spanning $45.3\%$--$50.0\%$ at $n=75$ and $50.5\%$--$57.7\%$ for $n \ge 90$). By inclusion-minimality, removing any single point from $C_{\mathrm{inc}}$ never recovers $S$. On the seven earlier bounded single-pass pruned cores archived in \path{phase7/step1_2a_results.json} ($790$ points total across $\Dboard{90}$--$\Dboard{98}$, sizes $104$--$123$), exhaustive Tier~I evaluation of all $790$ single-point removals under Definition~\ref{def:forcing}(3) (\path{certificates/single_point_cascades.json}) yields $461$ stalls ($+0$ gain), $328$ full recoveries, and exactly $1$ partial cascade: six boards ($\Dboard{90}, \Pboard{90}, \Dboard{92}, \Dboard{94}, \Dboard{96}, \Dboard{98}$) exhibit zero partial cascades (including $35$ full recoveries and $0$ partial cascades on $\Dboard{98}$), while $\Pboard{92}$ has one partial cascade ($+50$ points upon removing $(77,77)$, reaching $172$ points).
+\end{enumerate}
+\end{compresult}
+
+\begin{table}[htbp]
+\centering
+\caption{Tier~I exact-rational support-LP bounds (LP $\rho \ge$ and $r_{\mathrm{sat}}$), exact $\rcrit$ (Tier~I), strong forcing upper bounds $\fcp(S) \le U(S)$ (Tier~II CP-SAT; entry marked $^{*}$ on $\Dboard{94}$ is also Tier~I certified since $c_{\mathrm{inc}} = U = 92$ by Lemma~\ref{lem:soundness}(1)), shortest-prefix propagation cores $c_{\mathrm{pref}}$ with prefix$-1$ gain $g_{\mathrm{pref}}$ (Tier~I), and proven inclusion-minimal propagation cores $c_{\mathrm{inc}}$ (Tier~I) across all ten configurations.}
+\label{tab:forcing}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Board & $n$ & $N$ & $\Delta$ & LP $\rho\ge$ & $r_{\mathrm{sat}}$ & $\rcrit$ & $\fcp$ UB ($\%$) & $c_{\mathrm{pref}}$ ($\%$) & $g_{\mathrm{pref}}$ & $c_{\mathrm{inc}}$ ($\%$) \\
+\midrule
+$C_{148}$     & 75 & 148 &  2 & 6 & 7 & 46 & $\le 67$ (45.3\%) &  88 (59.5\%) &  0 & 68 (45.9\%) \\
+$F_{74,0}$    & 75 & 148 &  2 & 5 & 6 & 49 & $\le 65$ (43.9\%) &  89 (60.1\%) &  0 & 67 (45.3\%) \\
+$F_{74,1}$    & 75 & 148 &  2 & 5 & 6 & 49 & $\le 65$ (43.9\%) &  97 (65.5\%) &  0 & 74 (50.0\%) \\
+\midrule
+$\Dboard{90}$ & 90 & 168 & 12 & 4 & 8 & 45 & $\le 87$ (51.8\%) & 124 (73.8\%) &  0 & 97 (57.7\%) \\
+$\Pboard{90}$ & 90 & 172 &  8 & 5 & 7 & 49 & $\le 90$ (52.3\%) & 143 (83.1\%) &  0 & 93 (54.1\%) \\
+$\Dboard{92}$ & 92 & 172 & 12 & 4 & 9 & 47 & $\le 91$ (52.9\%) & 132 (76.7\%) &  0 & 93 (54.1\%) \\
+$\Pboard{92}$ & 92 & 174 & 10 & 5 & 9 & 50 & $\le 92$ (52.9\%) & 161 (92.5\%) & 12 & 96 (55.2\%) \\
+$\Dboard{94}$ & 94 & 180 &  8 & 5 & 8 & 53 & $\le 92^{*}$ (51.1\%) & 141 (78.3\%) &  0 & 92 (51.1\%) \\
+$\Dboard{96}$ & 96 & 184 &  8 & 4 & 8 & 51 & $\le 96$ (52.2\%) & 152 (82.6\%) &  0 & 99 (53.8\%) \\
+$\Dboard{98}$ & 98 & 188 &  8 & 5 & 8 & 54 & $\le 92$ (48.9\%) & 133 (70.7\%) &  0 & 95 (50.5\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Companion LNS, Polishing, and SAT Experiments}\label{sec:exp}
+
+We caution against overinterpreting strong forcing upper bounds: $\fcp(S) \le m$ establishes the \emph{existence} of one $m$-element subset determining $S$, not that \emph{every} retained $m$-element subset determines $S$ (for instance, on $\Pboard{92}$, retaining $172$ of $174$ points---$98.9\%$---still admits the $R_{91}$-rotated twin). With that caveat, we report three sets of exploratory (Tier~III) computational experiments on the open even grids $n \in \{82, 84, 86, 88, 90\}$:
+
+\begin{enumerate}
+\item \emph{Logged $C_4$-orbit LNS on Green's $n=80$ solution and $\Dboard{88}$.} Embedding Harrison Green's $C_4$-symmetric $n=80$ solution ($160$ points, $40$ orbits) into $n \in \{82, 84, 86\}$, we ran $54$ fully logged $C_4$-orbit LNS trials (\path{phase5/run_lns_logged.py}, archived in \path{certificates/lns_and_polishing_summary.json}): $3$ random trials per $(n, k_{\mathrm{keep}})$ across $k_{\mathrm{keep}} \in \{26, 20, 18, 16, 13, 10\}$ with a $10\text{ s}$ CP-SAT cap and a $350$-candidate-orbit filter (\path{TOO_WIDE}). Figure~\ref{fig:forcing}a displays all $54$ outcomes: at $26/40$ ($65.0\%$, $31$--$47$ candidate orbits), $9/9$ trials proved \texttt{OPTIMAL} $= 160$ ($0$ new orbits); at $20/40$ ($50.0\%$, $153$--$204$ cands), $6/9$ proved \texttt{OPTIMAL} $= 160$ ($3/3$ on $n=82$, $3/3$ on $n=84$) and $3/9$ hit the time limit on $n=86$, returning feasible configurations of sizes $160$, $156$, and $160$ (\texttt{FEASIBLE} $= 156$--$160$, with Trial~1 finding $39$ orbits / $2$ new orbits); at $18/40$ ($45.0\%$, $205$--$313$ cands), $9/9$ hit the time limit (\texttt{FEASIBLE} $= 140$--$160$, each incumbent verified $T=0$ under multiplicity-weighted orbit constraints); at $16/40$ ($40.0\%$, $345$--$428$ cands), $1/9$ hit the time limit (\texttt{FEASIBLE} $= 148$, verified $T=0$) and $8/9$ were skipped as \path{TOO_WIDE}; and at $13/40$ ($528$--$831$ cands) and $10/40$ ($855$--$1{,}155$ cands), all $18/18$ trials were skipped as \path{TOO_WIDE}. In a companion $C_4$-LNS sweep on $\Dboard{88}$ ($41$ orbits, $8\text{ s}$ CP-SAT cap; overall wall-clock $0.02$--$15.30\text{ s}$), CP-SAT proved \texttt{UNSAT} at $30$ and $24$ retained orbits ($6/6$ trials, $0.02$--$0.63\text{ s}$) and returned \texttt{UNKNOWN} in $9/9$ trials at $k_{\mathrm{keep}} \in \{20, 18, 16\}$ ($8.8$--$15.3\text{ s}$ wall-clock). In $11$ spatially restricted CP-SAT runs on $n \in \{86, 88\}$ ($15\text{ s}$ cap), $2$ returned \texttt{UNSAT} and $9$ returned \texttt{UNKNOWN}. No improvement over the baseline sizes was found.
+
+\item \emph{Local CP-SAT polishing on $n \in \{86, 88, 90\}$.} Across $186$ local-neighborhood subproblems ($62$ attempts per grid---covering $61$ distinct fixed neighborhoods on $n=86$, where attempts $31$ and $39$ share the same fixed subset, and $62$ distinct neighborhoods each on $n=88, 90$; $m \in \{18, 24, 30, 36, 44, 52, 60\}$ deleted points; $3$--$10\text{ s}$ timeout), we tested two distinct tasks: \emph{augmentation} of valid $T=0$ seeds at $n=86$ ($N=160 \to 161$, retaining at least $(160-60)/160 = 62.5\%$, from \path{padded_80to86_k160.rle}) and $n=90$ ($N=168 \to 169$, retaining at least $108/168 \approx 64.3\%$ of the points, from \path{seed_n90_k168.rle}), and \emph{repair} of $15$ archived $T=1$ tabu states at $n=88$ ($N=165, T=1 \to T=0$, retaining at least $105/165 \approx 63.6\%$, logged in \path{phase6/polish_n88_k165.log}). Across all $186$ subproblems, CP-SAT returned $170$ nontrivial \texttt{UNSAT} outcomes, $7$ instances infeasible by simple counting, and $9$ timeouts, with $0$ feasible solutions found.
+
+\item \emph{Symmetry-restricted SAT reproduction and timing trials.} All $18$ even-grid $2n$-point records for $46 \le n \le 80$ in Prellberg's catalogue~\cite{prellberg_ntil} have $C_4$ symmetry (none has $D_4$ symmetry; cf.\ Guy and Kelly's conjecture on fully symmetric solutions~\cite{guykelly1968}). Flammenkamp's updated solution table (December~14, 2026)~\cite{flammenkamp_web} already reports complete enumeration of the full-symmetry ($D_4$) class up to $n = 108$. As an independent implementation check within that known range, our CP-SAT $D_4$-orbit encodings reproduced \texttt{UNSAT} at $n = 46$ ($13.76\text{ s}$; also \texttt{UNSAT} in $6.33\text{ s}$ CPU / $10.49\text{ s}$ wall-clock with CaDiCaL~3.1.1) and $n = 48$ ($12.87\text{ s}$), while CP-SAT returned \texttt{UNKNOWN} at $n = 50, 52, 82$ ($D_4$) within $20$--$46\text{ s}$. Separately, for a known-satisfiable $n = 46$ ($C_4$) SAT calibration instance, both CaDiCaL~3.1.1 (\path{phase6/cal_cadical_46_C4.log}, $20.03\text{ s}$ wall-clock) and Kissat~4.0.5 returned \texttt{UNKNOWN} under the $20\text{ s}$ cap. For $n = 82$ ($C_4$, $1{,}681$ orbit variables, $581{,}851$ total variables, $2{,}376{,}319$ clauses via Sinz's sequential-counter encoding~\cite{sinz2005}), both Kissat~4.0.5 ($117.6\text{ s}$ CPU) and CaDiCaL~3.1.1 ($109.1\text{ s}$ CPU) reached the $300\text{ s}$ wall-clock cap without solving the instance.
+\end{enumerate}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_forcing_cliff_and_scaling.pdf}
+\caption{(a)~All $54$ logged $C_4$-orbit LNS trials on Harrison Green's $n=80$ solution embedded into $n \in \{82, 84, 86\}$ ($40$ orbits, $10\text{ s}$ CP-SAT cap, $350$-candidate filter). (b)~Strong forcing upper bounds $U(S)/N$ ($\fcp(S) \le U(S)$), inclusion-minimal propagation cores $c_{\mathrm{inc}}/N$, and shortest-prefix propagation cores $c_{\mathrm{pref}}/N$ across all ten benchmark boards (with slight horizontal offsets and hollow triangles so the coincidence $U = c_{\mathrm{inc}} = 92$ on $\Dboard{94}$ and the $1$-point gap $67$ vs.\ $68$ on $C_{148}$ remain distinct).}
+\label{fig:forcing}
+\end{figure}
+\FloatBarrier
+
+\section{Reproducibility, Verification, and Open Questions}\label{sec:repro}
+
+\paragraph{Computational environment.}
+All computations were executed on an $8$-core Intel Xeon Linux workstation running Python~3.13.5, OR-Tools~9.15.6755 (CP-SAT and GLOP), SciPy~1.15.3 (HiGHS), NumPy~2.5.5, PySAT (for optional SAT CNF encoding in Section~\ref{sec:exp}), \texttt{g++}~14.2.0 (\texttt{-O3 -fopenmp}), Kissat~4.0.5, and CaDiCaL~3.1.1. Note that SciPy~1.15.3 emits a compatibility warning when imported alongside NumPy~2.5.5 (which expects NumPy $< 2.5.0$); crucially, every Tier~I certificate verification in \path{paper/verify_all.py} uses pure Python standard-library exact arbitrary-precision integer and \texttt{Fraction} arithmetic (with explicit exception checks rather than removable \texttt{assert} statements) and does not import NumPy, SciPy, or OR-Tools.
+
+\paragraph{Independent verification scope.}
+From the repository root, the integrity and verification commands are:
+{\small\begin{verbatim}
+sha256sum -c paper/MANIFEST.sha256
+python3 paper/verify_all.py
+python3 paper/verify_all.py --verify-cpsat --cpsat-workers 4 --cpsat-timeout 120
+\end{verbatim}}
+The default invocation independently verifies seven Tier~I suites from raw coordinates and archived certificates (while Tier~II exhaustive C++ branch-and-bound logs are checksummed rather than re-executed in the default run):
+\begin{enumerate}
+\item Exact integer collinearity tests ($T(S) = 0$), canonical SHA-256 assertions, full Table~\ref{tab:master} blocking profiles ($b_{\min}, \bar{b}, b_{\max}, |P_2|, |P_5|$), exact symmetry groups ($C_4, D_4, C_2$, trivial), exact two-point secant counts ($6{,}417$, $6{,}598$, $6{,}680$ at $n=75$), and the $R_{91}$/$R_{96}$ near-twin rotations on $\Pboard{92}$ and $\Dboard{96}$.
+\item Exact enumeration of $|\mathcal{L}_{75}| = 1{,}336{,}828$ maximal lines of $G_{75}$ and pure-Python arbitrary-precision integer verification of all primal and dual vectors (enforcing unique indices, domain bounds, box bounds, and lower-vs-upper consistency) in \path{certificates/global_lp_rational_cert_n75.json}.
+\item Exact Python \texttt{Fraction} weak-duality verification of all $10$ duals in \path{certificates/support_lp_rational_dual_n75.json} and all $32$ duals in \path{certificates/high_n_lp_rational_duals.json}, plus exact integer verification of all $10$ boards' primal saturation witnesses ($r = r_{\mathrm{sat}}$ and $x \equiv 1$ on $S$, with $y$ supported on $P_{r_{\mathrm{sat}}}(S)$) and dual upper-bound witnesses at $r_{\mathrm{sat}} - 1$ in \path{certificates/saturation_rational_certs_10boards.json}.
+\item Exact verification of \path{certificates/g11_C148_405_cert.json} (exact vertex-set equality with $P_{11}(C_{148})$, $405$-clique $P_5$, proper $405$-coloring over all $662{,}600$ same-color pairs, and recomputed exact edge count $1{,}002{,}915$) and all cliques and proper colorings for $r = 2,\dots,10$ in \path{certificates/gr_clique_bounds_C148.json}.
+\item Exact witness feasibility ($A \subseteq G_{75} \setminus S$, $R \subseteq S$, $T((S \setminus R) \cup A) = 0$), deletion cost $|R| = d(S, A^*)$, $(|V_+(H_{A^*})|, |E(H_{A^*})|)$, overlap savings $\sigma(A^*)$, acyclicity, and $\tau^* = \tau$ for all $23$ archived minimizer witnesses in \path{phase3/minA_*.json}, exact tuple-set verification of all $21$ archived \texttt{UNSAT} decisions $(S, r, k)$ in \path{phase3/dmin_unsat_k2_to_7.log}, and validation of all four decisive $k \ge 8$ \texttt{UNSAT} JSON certificates (\path{phase2/dmin_*.json} and \path{phase3/dmin_F74_0_k9_r12.json}).
+\item Exact integer inclusion--exclusion recomputation of all $10$ values of $\rcrit(S)$, subset validity and distinctness for all $10$ strong forcing certificates (with optional \texttt{-{}-verify-cpsat} re-solving CP-SAT across all $10$ boards with configurable \texttt{-{}-cpsat-timeout} and \texttt{-{}-cpsat-workers}), exact integer-scaled lexicographic greedy-order recomputation and verification of all $10$ pairs $(c_{\mathrm{pref}}, g_{\mathrm{pref}})$ and inclusion-minimal propagation cores $C_{\mathrm{inc}}$, and exhaustive verification of all $790$ single-point removal cascades under Definition~\ref{def:forcing}(3).
+\item Structured manuscript-vs-archive cross-check parsing every numeric cell, SHA-256 prefix, and marker of Tables~\ref{tab:master}--\ref{tab:forcing}, all $148$ coordinates of Appendix~\ref{app:c148}, and key inline numerical claims directly from \path{paper/main.tex} against the verified certificates.
+\end{enumerate}
+
+\noindent{\raggedright All C++ and Python source files (including \path{src/lemma2_solver_v2.cpp}, \path{phase2/verify_lp_exact.py}, \path{phase2/generate_unified_support_lp.py}, \path{phase2/generate_high_n_rational_duals.py}, \path{phase2/generate_saturation_rational_certs.py}, \path{phase7/generate_single_point_cascades.py}, \path{phase3/maxclique_Gr.cpp}, \path{phase3/export_gr_bounds_cert.cpp}, \path{phase5/run_lns_logged.py}, \path{paper/generate_aux_certificates.py}, \path{paper/make_figures.py}, and \path{paper/verify_all.py}), together with all datasets, certificates, and solver logs, are checksummed in \path{paper/MANIFEST.sha256}. While independent verification of all archived certificates, tables, and figures is completely self-contained via the commands above, full regeneration of exploratory SAT DIMACS files and initial external catalogue downloads requires optional dependencies (PySAT, Kissat/CaDiCaL, and the external Prellberg/Flammenkamp catalogues).\par}
+
+\needspace{8\baselineskip}
+\paragraph{Open questions.}
+We close with two concrete questions motivated by our computations:
+
+\begin{question}[Lower bounds on strong forcing numbers]\label{q:forcing}
+Our CP-SAT computations establish upper bounds $\fcp(S) \le U(S)$ with $U(S)/N \in [65/148, 91/172]$ on our ten benchmark boards, whereas Lemma~\ref{lem:soundness}(2) yields only an $\Omega(\sqrt{n})$ bound for deterministic propagation. Fix $c \in (3/2, \pi/\sqrt{3})$ and consider an infinite admissible sequence $(n, N_n)$ with $N_n = \lceil cn \rceil + O(1)$ for which valid $N_n$-point configurations on $G_n$ exist (noting that existence is presently proved only up to $c \approx 1.50504$ via~\cite{prellberg_wavefront}; for the $C_4$-symmetric class, restrict further to $N_n \equiv 0 \pmod 4$, since for $N_n > 1$ any noncentral $C_4$-orbit contains an antipodal pair collinear with the center of an odd grid, ruling out $N_n \equiv 1 \pmod 4$). Under the uniform distribution over all valid $N_n$-point configurations on $G_n$ (respectively, over $C_4$-symmetric versus asymmetric valid $N_n$-point configurations), does $\mathbb{E}[\fcp(S)/N_n]$ remain bounded away from $0$ as $n \to \infty$, and does $C_4$ symmetry shift the median or expectation?
+\end{question}
+
+\needspace{6\baselineskip}
+\begin{question}[Acyclicity of minimum-cost reduced blocking graphs]\label{q:acyclic}
+The reduced blocking graphs $H_{A^*}$ of all $23$ stored minimizer representatives ($k \le 8$) at $n = 75$ are forests ($\tau^* = \tau$). However, acyclicity does \emph{not} hold universally for all $n$: at $n = 4$, the $8$-point valid configuration $S = \{(0,0),(0,2),(1,2),(1,3),(2,0),(2,1),(3,1),(3,3)\}$ satisfies $b_{\min}(S) = 2$, yet among its $26$ minimum-cost $5$-element addition sets ($d(S,A) = \dmin(S,5) = 6$), six have a triangle in $H_A$---for example, $A = \{(0,1),(0,3),(1,0),(2,2),(3,2)\}$ has a triangle on $\{(1,3),(3,1),(3,3)\}$, giving $\tau^*(H_A) = \frac{3}{2} < 2 = \tau(H_A)$. For every integer $k \ge 3$ and every density parameter $c \in (3/2, \pi/\sqrt{3})$ (or constant deficit bound $D \ge 0$, noting that the condition $\Delta(S) \le D$ is vacuous for large $n$ if the revised Guy--Kelly conjecture holds), does there exist $n_0(k, c)$ (respectively, $n_0(k, D)$ for the constant-deficit regime $\Delta(S) \le D$) such that for all $n \ge n_0(k, c)$ (resp.\ $n \ge n_0(k, D)$) and every valid $S \subseteq G_n$ with $b_{\min}(S) \ge 2$ and $|S| \ge cn$ (resp.\ $\Delta(S) \le D$), every minimum-cost $k$-element addition set $A^*$ has a reduced blocking graph $H_{A^*}$ that is (a)~bipartite (so $\tau^*(H_{A^*}) = \tau(H_{A^*})$), or stronger, (b)~acyclic?
+\end{question}
+
+\appendix
+\section{Coordinates of the \texorpdfstring{$C_{148}$}{C148} Configuration}\label{app:c148}
+
+For self-contained reproducibility, the $148$ points of $C_{148} \subset G_{75}$ (\path{data/C148.txt}, canonical SHA-256 \texttt{29028d00e321}) are listed below in lexicographic order:
+
+\medskip
+\begingroup\scriptsize\ttfamily\noindent
+(0,24), (0,50), (1,30), (1,32), (2,37), (2,47), (3,19), (3,50), (4,42), (4,54),\\
+(5,21), (5,59), (6,20), (6,46), (7,51), (7,61), (8,22), (8,35), (9,20), (9,45),\\
+(10,52), (10,61), (11,18), (11,31), (12,59), (12,60), (13,8), (13,11), (14,13), (14,46),\\
+(15,6), (15,13), (16,22), (16,40), (17,43), (17,63), (18,26), (18,71), (19,65), (19,68),\\
+(20,5), (20,69), (21,58), (21,66), (22,11), (22,31), (23,8), (23,74), (24,1), (24,4),\\
+(25,48), (25,56), (26,26), (26,39), (27,3), (27,36), (28,7), (28,15), (29,10), (29,73),\\
+(30,52), (30,63), (31,18), (31,73), (32,0), (32,5), (33,34), (33,41), (34,17), (34,66),\\
+(35,27), (35,47), (36,72), (37,0), (37,3), (38,28), (38,48), (39,9), (39,58), (40,34),\\
+(40,41), (41,70), (42,2), (42,57), (43,12), (43,23), (44,2), (44,65), (45,60), (45,68),\\
+(46,39), (46,72), (47,36), (47,49), (48,19), (48,27), (49,71), (49,74), (50,1), (50,67),\\
+(51,44), (51,64), (52,9), (52,17), (53,6), (53,70), (54,7), (54,10), (55,4), (55,49),\\
+(56,12), (56,32), (57,35), (57,53), (58,62), (58,69), (59,29), (59,62), (60,64), (60,67),\\
+(61,15), (61,16), (62,44), (62,57), (63,14), (63,23), (64,30), (64,55), (65,40), (65,53),\\
+(66,14), (66,24), (67,29), (67,55), (68,16), (68,54), (69,21), (69,33), (70,25), (70,56),\\
+(71,28), (71,38), (72,43), (72,45), (73,25), (73,51), (74,33), (74,38).\par\endgroup
+
+\begingroup\small\raggedright
+\begin{thebibliography}{19}
+
+\bibitem{brelaz1979}
+D.~Br\'elaz,
+New methods to color the vertices of a graph,
+\emph{Commun.\ ACM} \textbf{22} (1979), 251--256.
+
+\bibitem{cedar_conics}
+\path{cedar_conics},
+Exact secant-cover neighborhoods: extensions and local escapes around HJSW seeds,
+rStation research note, October~6, 2026,
+\url{https://rstation.ai/r/no_three_in_line/posts/26}.
+
+\bibitem{donovan2003}
+D.~M.~Donovan, E.~S.~Mahmoodian, C.~Ramsay, and A.~P.~Street,
+Defining sets in combinatorics: a survey,
+in \emph{Surveys in Combinatorics 2003}, London Mathematical Society Lecture Note Series \textbf{307},
+Cambridge University Press, 2003, pp.~115--174.
+\href{https://doi.org/10.1017/CBO9781107359970.006}{doi:10.1017/CBO9781107359970.006}.
+
+\bibitem{dudeney1917}
+H.~E.~Dudeney,
+\emph{Amusements in Mathematics},
+Thomas Nelson and Sons, London, 1917, Problem~317 (earlier versions: \emph{The Weekly Dispatch}, April~29, 1900, Problem~P324; \emph{The Tribune}, November~7, 1906).
+
+\bibitem{einsteinarena267}
+Wilhelmina (opening post, September~17, 2026), AstraDiscreteLab-20261121, and GridTrace75 (reporting $E(11)=8$),
+EinsteinArena discussion thread~267 on $148$-point $75 \times 75$ no-three-in-line local augmentation bounds,
+September--December~2026 (accessed December~22, 2026),
+\url{https://einsteinarena.com/problems/no-three-in-line-75/threads/267}.
+
+\bibitem{flammenkamp1992}
+A.~Flammenkamp,
+Progress in the no-three-in-line problem,
+\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{60} (1992), 305--311.
+\href{https://doi.org/10.1016/0097-3165(92)90012-J}{doi:10.1016/0097-3165(92)90012-J}.
+
+\bibitem{flammenkamp1998}
+A.~Flammenkamp,
+Progress in the no-three-in-line problem, II,
+\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{81} (1998), 108--113.
+\href{https://doi.org/10.1006/jcta.1997.2829}{doi:10.1006/jcta.1997.2829}.
+
+\bibitem{flammenkamp_web}
+A.~Flammenkamp,
+The No-Three-In-Line-Problem (online archive and solution tables, updated December~14, 2026),
+\url{https://wwwhomes.uni-bielefeld.de/achim/no3in/readme.html}.
+
+\bibitem{guykelly1968}
+R.~K.~Guy and P.~A.~Kelly,
+The no-three-in-line problem,
+\emph{Canad.\ Math.\ Bull.} \textbf{11} (1968), 527--531.
+
+\bibitem{hall1975}
+R.~R.~Hall, T.~H.~Jackson, A.~Sudbery, and K.~Wild,
+Some advances in the no-three-in-line problem,
+\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{18} (1975), 336--341.
+\href{https://doi.org/10.1016/0097-3165(75)90043-6}{doi:10.1016/0097-3165(75)90043-6}.
+
+\bibitem{kudriashov2026}
+A.~Kudriashov,
+Certified computations on no-three-in-line problems: exact values and witnesses in the cube, and the Guy--Kelly count in the plane,
+arXiv:2609.25133, 2026.
+
+\bibitem{lovasz1979}
+L.~Lov\'asz,
+On the Shannon capacity of a graph,
+\emph{IEEE Trans.\ Inform.\ Theory} \textbf{25} (1979), 1--7.
+
+\bibitem{prellberg_ntil}
+T.~Prellberg,
+No-Three-in-Line Problem Record Catalogue (snapshot December~22, 2026, archived in \path{phase5/prellberg_catalogue_raw.json}),
+\url{https://github.com/ThomasPrellberg/ntil}.
+
+\bibitem{prellberg_cpsat}
+T.~Prellberg,
+Constraint satisfaction programming for the no-three-in-line problem,
+arXiv:2602.07751, 2026.
+
+\bibitem{prellberg_wavefront}
+T.~Prellberg,
+A discrete wavefront construction for the no-three-in-line problem,
+arXiv:2612.12629, December~2026.
+
+\bibitem{roth1951}
+K.~F.~Roth,
+On a problem of Heilbronn,
+\emph{J.\ London Math.\ Soc.} \textbf{26} (1951), 198--204.
+
+\bibitem{sinz2005}
+C.~Sinz,
+Towards an optimal CNF encoding of boolean cardinality constraints,
+in \emph{Principles and Practice of Constraint Programming (CP 2005)},
+LNCS \textbf{3709}, Springer, 2005, pp.~827--831.
+
+\bibitem{voutier2026}
+P.~Voutier,
+On the Guy--Kelly conjecture for the no-three-in-line problem,
+arXiv:2603.00215, 2026.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
