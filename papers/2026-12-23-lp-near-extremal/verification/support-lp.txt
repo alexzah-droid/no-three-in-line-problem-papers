@@ -17,15 +17,25 @@
 === SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===
   [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!
   [OK] All 32 exact rational duals verified for n >= 90 (Table 6 LP rho >= 4/5 from rational inequalities)!
+  [OK] C148: all lines at 7 and N, 600 endpoint sites in P8.
   [OK] C148 : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=7.799353 < 8)
+  [OK] F74_0: all lines at 6 and N, 571 endpoint sites in P7.
   [OK] F74_0: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.236942 < 7)
+  [OK] F74_1: all lines at 6 and N, 600 endpoint sites in P7.
   [OK] F74_1: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.088865 < 7)
+  [OK] D90: all lines at 8 and N, 720 endpoint sites in P8.
   [OK] D90  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=17.542161 < 19)
+  [OK] P90: all lines at 7 and N, 720 endpoint sites in P7.
   [OK] P90  : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=11.913838 < 14)
+  [OK] D92: all lines at 9 and N, 736 endpoint sites in P9.
   [OK] D92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=19.546812 < 20)
+  [OK] P92: all lines at 9 and N, 736 endpoint sites in P9.
   [OK] P92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=17.356712 < 18)
+  [OK] D94: all lines at 8 and N, 752 endpoint sites in P8.
   [OK] D94  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.778852 < 15)
+  [OK] D96: all lines at 8 and N, 768 endpoint sites in P8.
   [OK] D96  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.503068 < 15)
+  [OK] D98: all lines at 8 and N, 784 endpoint sites in P8.
   [OK] D98  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.549076 < 15)
 C148 0 0 0.00000000
 C148 1 0 0.00000000

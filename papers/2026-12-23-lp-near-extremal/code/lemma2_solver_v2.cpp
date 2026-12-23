@@ -326,7 +326,6 @@ int main(int argc, char** argv) {
                 return 2;
             }
             out << "{\n"
-                << "  \"coords_file\": \"" << coords_file << "\",\n"
                 << "  \"grid_n\": " << N << ",\n"
                 << "  \"r\": " << r << ",\n"
                 << "  \"target_k\": " << target_k << ",\n"

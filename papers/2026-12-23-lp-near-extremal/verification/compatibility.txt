@@ -1,0 +1,6 @@
+7 [169, 0] f027f07e61ca25305c208f6d42831dae7a2c90883e57466bd6a7ec2741befd0a
+6 [13309, 228, 0] 1a9e4ca5cf84fb3734269d225d3fb91073a87777c49dcc6c421a617556c1fd34
+5 [368955, 32156, 3003, 181, 4, 0] d91244706868c6cae30a17fb2f73cd39470c4d50ea0d4fdca83ae6b06f498942
+  [OK] Four nine-sets pass every five-point test.
+  [OK] 228 seven-sets pass the six-point test, 59 fail jointly.
+  [OK] 169 seven-sets: 164 forests, 4 cyclic bipartite, 1 nonbipartite.

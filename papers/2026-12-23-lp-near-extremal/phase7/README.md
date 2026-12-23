@@ -11,7 +11,7 @@ Use [unified_support_lp_ax.json](../certificates/unified_support_lp_ax.json) for
 - The RLE row fixes y and the column fixes x. Board indices in deletion orders refer to the lexicographically sorted (x,y) list, starting at zero.
 - For `support_lp_rational_dual_n75.json` the rows of the inequality matrix start with the budget, then fixed y and fixed x (empty constraints omitted), then active non-axial secants. Variables are deletions followed by insertions.
 - For `high_n_lp_rational_duals.json` the order is fixed x, fixed y, budget, active secants. Variables are insertions followed by deletions. In `saturation_rational_certs_10boards.json` the historical names `alpha_row` and `alpha_col` index fixed x and fixed y respectively.
-- The [final cores](../certificates/inclusion_minimal_prop_cores_10boards.json) are reconstructed by suite 6. The earlier series of 790 removal trials concerns other subsets. Use the final 879 trials for Table 6.
+- The [prefix-derived cores](../certificates/inclusion_minimal_prop_cores_10boards.json) are reconstructed by suite 6. The earlier series of 790 removal trials concerns other subsets. Use these 879 trials for Table 6. The [six cyclic orders](../certificates/cyclic_cores.json) start from the whole board and are checked separately.
 
 ## Source for the overlap bound
 

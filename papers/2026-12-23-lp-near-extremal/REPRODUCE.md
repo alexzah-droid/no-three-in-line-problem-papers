@@ -4,6 +4,12 @@ Run these commands from `papers/2026-12-23-lp-near-extremal` in a clean checkout
 
 Reference environment: macOS 26.7.3, x86-64, Intel Core i5-1038NG7, 16 GiB RAM, Python 3.9.6, Apple Clang 21.0.0, Tectonic 0.17.0. The solver and plot dependencies have different NumPy requirements. See the [environment versions](verification/environment.txt). The default checks and packaging need only the Python standard library.
 
+## Snapshot and manifest
+
+Run the integrity check in any clean checkout using its own manifest. A manuscript cannot contain the digest of a manifest that includes its own final bytes. The data and code snapshot therefore precedes the commit inserting the link and digest. The final manifest also covers the updated TeX, PDF and snapshot instructions. All calculation inputs and verification programs are identical between these two commits.
+
+For the previous version, the printed digest belongs to `28b8986a72202b0533ed3fa5e32c975db0eb9125`. The reviewed merge `607c24d` has a different manifest because the TeX and PDF changed to cite that snapshot.
+
 ## Integrity, geometry and tables
 
 ~~~sh
@@ -12,26 +18,29 @@ sha256sum -c MANIFEST.sha256
 python3 -I -B code/verify_rle.py --exhaustive
 python3 -I -B code/verify_all.py
 python3 -I -B code/check_symmetry.py
+python3 -I -B code/check_archive.py
 python3 -I -B code/test_records.py
 ~~~
 
-On macOS use `shasum -a 256 -c MANIFEST.sha256`. Compare with [RLE output](verification/rle.txt) and [seven verification suites](verification/checks.txt). The RLE decoder reads the square, rule-free format of these data. The negative controls reject ten malformed records and two mutations of the LP summary. On 180 small graphs (seed 23), the clique search, peeling, neighborhood coloring and maximal-clique generator are compared with direct enumeration for six thresholds each. File hashes cover raw bytes. Table 1 hashes cover canonical coordinates as defined in the [README](README.md).
+On macOS use `shasum -a 256 -c MANIFEST.sha256`. Compare with [RLE output](verification/rle.txt) and [seven verification suites](verification/checks.txt). The RLE decoder reads the square, rule-free format of these data. The negative controls reject ten malformed records and two mutations of the LP summary. They also reject negative or non-integer color labels, a changed deletion index in the text, and a changed plot prefix. Twenty-four subset joins are compared with direct enumeration. On 180 small graphs (seed 23), the clique search, peeling, neighborhood coloring and maximal-clique generator are compared with direct enumeration for six thresholds each. File hashes cover raw bytes. Table 1 hashes cover canonical coordinates as defined in the [README](README.md).
 
 1. The ten boards must pass direction and exhaustive determinant tests. The main checker rebuilds blocking multiplicities, symmetries and rotation examples.
 2. Global LP bounds are checked on 1,336,828 maximal lines for each of the three boards of side 75.
-3. Support LP certificates give exact exclusions and saturation thresholds. At each threshold two primal solutions and a strict dual bound at the preceding budget suffice.
-4. The graph checker verifies cliques and proper colorings, branches over color classes for budgets five, eight and nine, tests the 286 triples of B and enumerates the example on the four-by-four grid.
-5. The checker verifies 23 forest representatives and two cyclic witnesses, including an alternative optimum on C148. It recomputes all subset costs in the displayed comparison and checks the 32-point example. The latter is constructed by greedy insertion on `P4` ordered by blocking count plus 1.25 times a uniform variate (Python `Random(23)`, lexicographic input). Check a triple against every previously chosen pair before accepting a point. The search statuses are compared with the required cases, input digests and sizes.
-6. Suite 6 checks the ten supplied subsets for membership and cardinality, reconstructs the propagation cores from integer-scaled greedy scores and lexicographic pruning, and recomputes all 879 final removals and 790 historical trials. Uniqueness requires the separate CP-SAT replay.
+3. Support LP certificates give exact exclusions and saturation thresholds. For both support models, check the threshold primal and the strict upper bound at the preceding budget. For the all-line endpoint with all original points deleted, each triple in [the certificate](certificates/full_line_endpoints.json) encodes `[x,y,4*weight]`. The checker groups positive sites by primitive direction, adds the mass at the first site, and uses integer arithmetic throughout. The older endpoints at budget N apply only to the axial and secant model.
+4. The graph checker verifies cliques and proper colorings, branches over color classes for budgets five, eight and nine, checks the cover and graph digest at ten, tests the 286 triples of B and enumerates the example on the four-by-four grid.
+5. The checker verifies 23 forest representatives and two cyclic witnesses, including an alternative optimum on C148. It recomputes all subset costs in the displayed comparison and checks the 32-point example. The latter is constructed by greedy insertion on `P4` ordered by blocking count plus 1.25 times a uniform variate (Python `Random(23)`, lexicographic input). Check a triple against every previously chosen pair before accepting a point. The search statuses are compared with the required cases, input digests and sizes. The suite also checks all four nine-set witnesses, all 228 seven-sets passing the six-point test, the costs and graph types of the 169 feasible seven-sets, and the absence of an eight-set made from those seven-sets. Completeness requires the replays below.
+6. Suite 6 checks the ten supplied subsets for membership and cardinality, reconstructs the propagation cores from integer-scaled greedy scores and lexicographic pruning, and recomputes all 879 prefix-core removals and 790 historical trials. It separately prunes the full boards in six cyclic orders, checks every point of the resulting cores for necessity and compares all gains in lexicographic point order. Uniqueness requires the separate CP-SAT replay.
 7. The checker compares all six tables, the C148 appendix and selected inline claims to the data. Numerical entries in Table 2 are compared to stored rounded values. Table 6 consumes the bounds proved in suite 3 and the subset and propagation statistics from suite 6. Table 1 checks numbers, symmetry and coordinate digests. Provenance is checked separately.
 
-For the budget-nine upper bound, [the clique checker](code/clique_bounds.py) peels a supergraph using the matching lower bound before calculating exact adjacency on the surviving vertices. A 127-clique cannot lose any of its members at either stage. The recursive search allows at most two skipped classes among 129. At budget ten, the same method starts at minimum degree 216. Two rounds of greedy neighborhood coloring leave exactly the 405 points of P5. For the cover, number the 282 five-blocker cells in lexicographic order from zero. Enumerate the 955 maximal cliques of the incompatibility graph as increasing tuples, sort the tuples lexicographically and take the 109 indices indicated by `cover_hex` (least significant bit first). The field `chi_ub` refers only to the original whole-graph coloring. The field `omega_ub` gives the stronger clique bound. The old search counters in this certificate are historical.
+For the budget-nine upper bound, [the clique checker](code/clique_bounds.py) peels a supergraph using the matching lower bound before calculating exact adjacency on the surviving vertices. A 127-clique cannot lose any of its members at either stage. The recursive search allows at most two skipped classes among 129. At budget ten, the same method starts at minimum degree 216. Two rounds of greedy neighborhood coloring leave exactly the 405 points of P5. For the cover, number the 282 five-blocker cells in lexicographic order from zero. Enumerate the 955 maximal cliques of the incompatibility graph as increasing tuples, sort the tuples lexicographically and take the 109 indices indicated by `cover_hex` (least significant bit first). The field `chi_ub` refers only to the original whole-graph coloring. The field `cover_ub` is 232. The field `omega_ub` is 216 and requires the independent-set exclusion below. The old search counters in this certificate are historical.
 
 The original discovery scripts for the fixed CP-SAT subsets, LP certificates, cliques and colorings are unavailable. In particular, `U` gives the size of one supplied subset. There is no reproducible claim about the cost of discovering that subset, its minimality or the generation order of the stored coloring.
 
 The [overlap check](code/check_symmetry.py) enumerates the eight square isometries, forms all 24 seeds at side 75 and compares all 276 pairs. On sides 90 and 92 it maximizes intersection with a symmetry image of the supplied padded board. It also validates two improved cropped witnesses from P90 and the supplied side-95 record. Use [the recorded output](verification/overlap.txt) for comparison.
 
 For the optional provenance check, pass the path to `data/records.json` from either catalogue checkout to `code/check_symmetry.py` as its only argument. The checker compares the coordinates rather than relying on filenames. The side-95 board and the historical side-80 seed are also checked. These raw catalogue files are external.
+
+Without an external input, `check_archive.py` reproduces both original records byte for byte from the stored points. The bytes are the symmetry character followed by the two sorted y symbols for each ascending x, with no trailing newline. The individual digests come from the full historical snapshot. This verifies the encoding and round trip without certifying the positions or the rest of the archive.
 
 For the archive provenance check, use the uncompressed [all_known_solutions](https://wwwhomes.uni-bielefeld.de/achim/no3in/download/all_known_solutions) snapshot identified in [README.md](README.md#provenance). The online archive can change. Run `python3 -I -B code/check_archive.py /path/to/all_known_solutions`. After authenticating the exact bytes, the script skips the initial symmetry character on lines 431023 and 431024. Each subsequent pair of symbols gives the two y values in the next column, starting with x = 0. Both records must match all 148 points. See [the recorded checks](verification/provenance.txt).
 
@@ -50,7 +59,7 @@ cmp "$OUT/bnb.json" verification/bnb.json
 "$OUT/solver" data/C148.txt 4 2 1 "$OUT/positive.json" 75
 ~~~
 
-The first command builds the serial solver. CLI parameters and coordinate tokens must be whole decimal integers in the signed 32-bit range. The regression compares all 72 decisions on the four-by-four example with direct enumeration and validates returned witnesses. The [additional controls](verification/regression.txt) exercise all three 64-bit words on C148, using five shuffles from Python Random(23). At budget four, an independent direction grouping and edge-endpoint search enumerates the feasible pairs and checks every candidate triple whose pairs passed. It gives SAT for two and UNSAT for three. Eight malformed coordinate inputs and five malformed arguments must be rejected. Two serial jobs run distinct exclusion cases. The final command is a positive control and must return SAT. The solver arguments are coordinate file, deletion budget, target size, maximum number of solutions, output file and grid side. No random seed is used. A greedy matching gives a lower bound before the exact cover search. The [replay records](verification/bnb.json) include input SHA-256 digests and counters. All 99 searches must return UNSAT. The [timings](verification/timings.txt) are separate, in completion order (board, k, r, status, nodes, elapsed seconds). They include graph construction. Small-support and empty-core exits have zero search nodes. Timing and execution order can vary. The following lists give budgets for successive target sizes beginning with one.
+The first command builds the serial solver. CLI parameters and coordinate tokens must be whole decimal integers in the signed 32-bit range. The regression compares all 72 decisions on the four-by-four example with direct enumeration and validates returned witnesses. The [additional controls](verification/regression.txt) exercise all three 64-bit words on C148, using five shuffles from Python Random(23). At budget four, an independent direction grouping and edge-endpoint search enumerates the feasible pairs and checks every candidate triple whose pairs passed. It gives SAT for two and UNSAT for three. The final permutation also tests the three larger exclusions (6,4), (7,5) and (8,6). These are regression checks. A path containing both a quote and a backslash must yield valid JSON even on the early empty-support exit. Eight malformed coordinate inputs and five malformed arguments must be rejected. Two serial jobs run distinct exclusion cases. The final command is a positive control and must return SAT. The solver arguments are coordinate file, deletion budget, target size, maximum number of solutions, output file and grid side. No random seed is used. A greedy matching gives a lower bound before the exact cover search. The [replay records](verification/bnb.json) include input SHA-256 digests and counters. All 99 searches must return UNSAT. The [timings](verification/timings.txt) are separate, in completion order (board, k, r, status, nodes, elapsed seconds). They include graph construction. Small-support and empty-core exits have zero search nodes. Timing and execution order can vary. The following lists give budgets for successive target sizes beginning with one.
 
 | Input in data/ | Budgets in target-size order |
 |---|---|
@@ -64,37 +73,59 @@ Each of the 24 exact entries has a feasible witness of cost d and an exclusion a
 
 The executable accepts valid inputs with 2 to 192 points and side 2 to 10,000, subject to memory. Use the default serial build to reproduce counters. The historical log [k = 1 through 7](phase3/dmin_unsat_k1_to_7.txt) is retained separately.
 
-The distributed and tested C++ source has SHA-256 `f3daef1e121aea75ea72dd587507949a553758f8f1d2d77d31ebf8f081eb4acf`. Nodes count roots surviving the forward-degree test and attempted extensions. Lookahead checks and cover recursion are excluded. The totals below sum individual elapsed times. With two jobs the sum exceeds wall time.
+The distributed and tested C++ source has SHA-256 `9f0edf57410c7136d9c00f52d485588a4bc41ecf55ce9c4c2c4f5a743fba497b`. Nodes count roots surviving the forward-degree test and attempted extensions. Lookahead checks and cover recursion are excluded. The totals below sum individual elapsed times. With two jobs the sum exceeds wall time.
 
 | Board | Cases | Nodes | Summed seconds |
 |---|---:|---:|---:|
-| C148 | 8 | 7,755,249 | 127.84 |
-| F74_0 | 9 | 12,918,497 | 276.82 |
-| F74_1 | 8 | 18,800,643 | 354.55 |
-| D90 | 10 | 3,458,722 | 45.26 |
-| P90 | 11 | 9,611,380 | 115.89 |
-| D92 | 10 | 1,933,789 | 33.12 |
-| P92 | 11 | 8,059,512 | 109.32 |
-| D94 | 11 | 2,593,192 | 51.48 |
-| D96 | 10 | 2,409,483 | 36.57 |
-| D98 | 11 | 8,938,684 | 113.39 |
+| C148 | 8 | 7,755,249 | 155.02 |
+| F74_0 | 9 | 12,918,497 | 299.06 |
+| F74_1 | 8 | 18,800,643 | 387.73 |
+| D90 | 10 | 3,458,722 | 64.90 |
+| P90 | 11 | 9,611,380 | 159.80 |
+| D92 | 10 | 1,933,789 | 42.07 |
+| P92 | 11 | 8,059,512 | 153.10 |
+| D94 | 11 | 2,593,192 | 67.55 |
+| D96 | 10 | 2,409,483 | 43.27 |
+| D98 | 11 | 8,938,684 | 153.19 |
+
+## Repeat the largest compatibility tests
+
+Use the serial solver from the preceding section. Reserve about 60 MiB of temporary disk and allow for Python memory when parsing the five-point list. Use a fresh output directory for each replay.
+
+~~~sh
+for k in 7 6 5; do
+  "$OUT/solver" data/C148.txt 11 "$k" 400000 "$OUT/$k.json" 75 || exit 1
+done
+python3 -I -B code/compatibility.py "$OUT" "$OUT/compatibility.json"
+cmp "$OUT/compatibility.json" certificates/compatibility.json
+c++ -O3 -std=c++17 code/mis.cpp -o "$OUT/mis"
+python3 -I -B code/replay_mis.py "$OUT/mis" > "$OUT/mis.txt"
+cmp "$OUT/mis.txt" verification/mis.txt
+~~~
+
+Each serial run explores every surviving branch until exhaustion or 400,000 solutions. The respective totals 169, 13,309 and 368,955 stay below that cap. The checker verifies every deletion set by grouping old points along primitive directions through each insertion and testing every new pair and triple. It rejects duplicate insertion sets. Each initial family is hashed as sorted rows of sorted decimal cell IDs `75*x+y`, with single spaces and a terminating LF on each row. For each order t, `counts` runs from size t through the first empty level. The [replay output](verification/compatibility.txt) gives the counts and digests. The 169 seven-sets are minimizers by the separate (10,7) exclusion.
+
+For the independent-set replay, number five-blocker cells lexicographically from zero. The hashed ASCII input starts with `282 1246 94`, then one incompatible pair `i j` per line in sorted order with i < j, each line LF-terminated. Suite 4 and the replay reconstruct these edges independently. The executable uses single-threaded branching with no timeout or randomization. Before testing this graph, the driver checks both sides of the optimum on 1,440 small random graphs (seed 23) and on paths and cycles spanning word boundaries. The required result is UNSAT for 94. The supplied 216-clique exhibits 93 independent vertices.
 
 ## Repeat the numerical LP and strong forcing tests
 
 ~~~sh
 python3 -m venv "$OUT/solve"
 "$OUT/solve/bin/python" -m pip install -r requirements-solvers.txt -c constraints-solvers.txt
+"$OUT/solve/bin/python" -I -B code/full_lines.py "$OUT/endpoints.json"
 "$OUT/solve/bin/python" -I -B code/replay_lp.py
 "$OUT/solve/bin/python" -I -B code/compare_lines.py
 "$OUT/solve/bin/python" -I -B code/compare_cpsat.py
 "$OUT/solve/bin/python" -I -B code/replay_forcing.py --workers 1 --timeout 600
 ~~~
 
+The optional endpoint generator uses one CP-SAT worker, seed 1 and linearization level 2. At side 75 allow support through the threshold plus one and elsewhere use the threshold itself. Each axial line must sum to eight quarter units. Cells have cap one, except on F74_0 where cells on an axis with fewer than eight available positions have cap two. A nonaxial line can violate the bound only if its total cap exceeds eight. The generator and the independent integer check of the stored vectors require feasibility only. Different feasible vectors may be returned.
+
 [Support LP output](verification/support-lp.txt) covers ten boards and budgets zero through ten. Each row gives the board, budget, support size and objective. The replay first recomputes the exact certificates and requires agreement on both the LP radius lower bound and saturation threshold before using the shortcut. Empty supports give zero. After certified saturation the objective is the row bound. Elsewhere GLOP solves the reconstructed model. The checker requires absolute agreement within 0.00001 and identical rounding to three decimals.
 
 The [line comparison](verification/line-comparison.txt) separates omitted constraints until no positive-site line exceeds two by more than 1e-8. It includes every positive insertion weight and reports the maximum reconstructed excess in the final solution. At P92, r = 3, it also reconstructs both primal and dual vectors using rational arithmetic and checks all lines exactly. The [generic baseline](verification/baseline.txt) independently builds binary line constraints for three smaller C148 exclusions. It uses one CP-SAT worker, seed 1 and a 30-second solve limit per case. Times are solver time and total time including setup, in seconds. UNKNOWN is inconclusive.
 
-[CP-SAT output](verification/forcing.txt) must show INFEASIBLE ten times for the alternative-completion model. The runs use seed 1, linearization level 2 and a per-board time limit in seconds. Use one worker, especially on D94 where additional workers can increase the runtime. Increase the timeout if a run returns UNKNOWN. An inconclusive solve fails the replay. The tested subset sizes are upper bounds. The propagation core gives the stronger bound of 64 on F74_0.
+[CP-SAT output](verification/forcing.txt) must show INFEASIBLE ten times for the alternative-completion model. The runs use seed 1, linearization level 2 and a per-board time limit in seconds. Use one worker, especially on D94 where additional workers can increase the runtime. Increase the timeout if a run returns UNKNOWN. An inconclusive solve fails the replay. The tested subset sizes are upper bounds. The prefix core gives the stronger bound of 64 on F74_0. For the alternative orders, run `python3 -I -B code/cyclic_cores.py "$OUT/cyclic.json"` and compare against `certificates/cyclic_cores.json`. Indices start at zero in sorted coordinates and wrap once. These six orders are fixed examples, without a claim of optimality.
 
 ## Figures and historical data
 
@@ -108,7 +139,7 @@ cp -R certificates code phase2 phase4 phase7 "$OUT/plots/"
 SOURCE_DATE_EPOCH=1797984000 MPLCONFIGDIR="$OUT/mpl" "$OUT/plot/bin/python" -B "$OUT/plots/code/make_figures.py"
 ~~~
 
-The two constraints files pin transitive packages from the reference macOS environments. The reproduction targets are numerical and visual agreement. Byte comparisons apply to the supplied files and deterministic serial replay records. Font and backend versions can affect output bytes. Figure 3 uses only the forcing and propagation data. Run `python3 -I -B code/check_orbits.py` for the separate historical checks described in the data dictionary. See the [data dictionary](phase7/README.md#historical-search) for their scope.
+The two constraints files pin transitive packages from the reference macOS environments. The reproduction targets are numerical and visual agreement. Byte comparisons apply to the supplied files and deterministic serial replay records. Font and backend versions can affect output bytes. Figure 3 reads prefix lengths from the same `c_pref` fields verified against the reconstructed order. The figure and Table 6 retain the prefix heuristic, separate from the six direct pruning examples. Run `python3 -I -B code/check_orbits.py` for the separate historical checks described in the data dictionary. See the [data dictionary](phase7/README.md#historical-search) for their scope.
 
 ## Build the English PDF and source bundle
 
@@ -122,4 +153,4 @@ tar -xf "$OUT/lp_near_extremal_arxiv.tar.gz" -C "$OUT/src"
 )
 ~~~
 
-The expected output has 15 pages, six tables, three figures and no unresolved references. The bibliography is embedded. The archive has exactly four members. The PDF of the full paper, [submission metadata](arxiv/metadata.txt), PNG previews, code and search records stay outside the source archive. Tectonic uses its default v33 bundle. After the first build, add `--only-cached` to build offline. The source also supports pdfLaTeX with the listed packages. Different engines may change pagination. The packager refuses to overwrite an existing file.
+The expected output has 16 pages, six tables, three figures and no unresolved references. The bibliography is embedded. The archive has exactly four members. The PDF of the full paper, [submission metadata](arxiv/metadata.txt), PNG previews, code and search records stay outside the source archive. Tectonic uses its default v33 bundle. After the first build, add `--only-cached` to build offline. The source also supports pdfLaTeX with the listed packages. Different engines may change pagination. The packager refuses to overwrite an existing file.

@@ -34,14 +34,11 @@ ulp = json.load(open(os.path.join(REPO_ROOT, "certificates/unified_support_lp_ax
 gr_cert = json.load(open(os.path.join(REPO_ROOT, "certificates/gr_clique_bounds_C148.json")))
 min_anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
 incl_min = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))
-p4_perc = json.load(open(os.path.join(REPO_ROOT, "phase4/percolation_thresholds.json")))
-s12 = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
-
 examples = json.load(open(os.path.join(REPO_ROOT, "certificates/local_examples.json")))
 min_anat["F74_1"]["8"] = {"d": len(examples["F74_1"]["R"])}
 
-# Verify exact-search completion flags for r=2..9 and r=11 before plotting as exact
-for r_ex in [2, 3, 4, 5, 6, 7, 8, 9, 11]:
+# Verify exact-search completion flags for r=2..11 before plotting as exact
+for r_ex in range(2,12):
     rec = gr_cert["series"][str(r_ex)]
     assert rec.get("exact") is True, f"gr_clique_bounds_C148.json r={r_ex} is not marked exact!"
 
@@ -71,7 +68,7 @@ def save(fig,stem):
     plt.close(fig)
 
 colors = ["#174b7a","#b44321","#16765f"]
-names = [r"$C_{148}$",r"$F_{74,0}$",r"$F_{74,1}$"]
+names = [r"$C_{148}$",r"$F_{74{,}0}$",r"$F_{74{,}1}$"]
 keys = ["C148","F74_0","F74_1"]
 
 # Stop at first saturation. Separate the seven larger boards vertically.
@@ -114,20 +111,17 @@ a.set(xticks=ks,xlabel=r"Insertions $k$",ylabel=r"Minimum deletions",title=r"(a)
 a.legend(ncol=2,loc="upper center",bbox_to_anchor=(.5,-.22),frameon=False)
 rs=np.arange(2,12)
 joint=[max(k for k in ks if min_anat["C148"][str(k)]["d"]<=r) for r in rs]
-b.plot(rs-.10,joint,"o-",ms=4,lw=1,color=colors[0],label="Joint")
+b.plot(rs-.18,joint,"o-",ms=4,lw=1,color=colors[0],label="Joint")
 b.plot(rs,rs+ulp["C148"]["Delta"],"--",lw=1,color="#333333",label="Row bound")
 series=gr_cert["series"]
-b.plot(rs[:8]+.10,[series[str(r)]["omega_lb"] for r in rs[:8]],"s-",ms=3.6,lw=1,color=colors[1],label="Clique")
-b.annotate("126",xy=(9.1,126),xytext=(5.4,126),fontsize=8.5,
-           arrowprops=dict(arrowstyle="-",lw=.55))
-lo,hi=(series["10"][k] for k in ("omega_lb","omega_ub"))
-b.plot([10,10],[lo,hi],marker="_",lw=1.8,color=colors[1])
-b.annotate(f"[{lo}, {hi}]",xy=(10,(lo+hi)/2),xytext=(4.6,360),fontsize=8.5,
-           arrowprops=dict(arrowstyle="-",lw=.55))
+b.plot(rs+.18,[series[str(r)]["omega_lb"] for r in rs],"s-",ms=3.6,lw=1,color=colors[1],label="Clique")
+for r,x,y in [(9,5.25,92),(10,6.1,315)]:
+    value=series[str(r)]["omega_lb"]
+    b.annotate(str(value),xy=(r+.18,value),xytext=(x,y),fontsize=8.5,
+               arrowprops=dict(arrowstyle="-",lw=.55))
 omega=series["11"]["omega_lb"]
-b.scatter([11],[omega],marker="s",color=colors[1],s=15)
 for y,ink in [(omega,colors[1]),(joint[-1],colors[0]),(11+ulp["C148"]["Delta"],"black")]:
-    b.text(11.28,y,str(y),va="center",color=ink,fontsize=8.5)
+    b.text(11.48,y,str(y),va="center",color=ink,fontsize=8.5)
 b.set(yscale="log",xticks=rs,xlim=(1.5,12.85),ylim=(.75,750),title=r"(b) Bounds on $C_{148}$",xlabel=r"Budget $r$",ylabel="Set size (log scale)")
 b.legend(ncol=2,loc="upper center",bbox_to_anchor=(.5,-.22),frameon=False,columnspacing=1.1,handlelength=1.4)
 for ax in (a,b):
@@ -136,23 +130,11 @@ save(fig,"fig2_dmin_and_clique_gap")
 
 fig,ax2=plt.subplots(figsize=(6.1,2.3))
 fig.subplots_adjust(left=.10,right=.99,top=.96,bottom=.25)
-board_specs = [
-    ("C148",  r"$C_{148}$",         p4_perc["C148"]["fc_prop_upper"]),
-    ("F74_0", r"$F_{74,0}$",        p4_perc["F74_0_emb_0_0"]["fc_prop_upper"]),
-    ("F74_1", r"$F_{74,1}$",        p4_perc["F74_1_emb_0_0"]["fc_prop_upper"]),
-    ("D90",   r"$\mathsf{D}_{90}$", s12["n90_k168_direct"]["percolation_rowcol"]["prefix_ub"]),
-    ("P90",   r"$\mathsf{P}_{90}$", s12["n90_k172_pad89"]["percolation_rowcol"]["prefix_ub"]),
-    ("D92",   r"$\mathsf{D}_{92}$", s12["n92_k172_direct"]["percolation_rowcol"]["prefix_ub"]),
-    ("P92",   r"$\mathsf{P}_{92}$", s12["n92_k174_pad91"]["percolation_rowcol"]["prefix_ub"]),
-    ("D94",   r"$\mathsf{D}_{94}$", s12["n94_k180_direct"]["percolation_rowcol"]["prefix_ub"]),
-    ("D96",   r"$\mathsf{D}_{96}$", s12["n96_k184_direct"]["percolation_rowcol"]["prefix_ub"]),
-    ("D98",   r"$\mathsf{D}_{98}$", s12["n98_k188_direct"]["percolation_rowcol"]["prefix_ub"]),
-]
-
+board_specs = list(zip(keys,names)) + [(k,rf"$\mathsf{{{k[0]}}}_{{{k[1:]}}}$") for k in large]
 xb = np.arange(len(board_specs), dtype=float)
-fc_pct   = [100.0 * forcing_ub[k] / ulp[k]["N"] for k, _, _ in board_specs]
-min_pct  = [100.0 * incl_min["boards"][k]["minimal_core_size"] / ulp[k]["N"] for k, _, _ in board_specs]
-pref_pct = [100.0 * pref / ulp[k]["N"] for k, _, pref in board_specs]
+fc_pct   = [100.0 * forcing_ub[k] / ulp[k]["N"] for k, _ in board_specs]
+min_pct  = [100.0 * incl_min["boards"][k]["minimal_core_size"] / ulp[k]["N"] for k, _ in board_specs]
+pref_pct = [100.0 * incl_min["boards"][k]["c_pref"] / ulp[k]["N"] for k, _ in board_specs]
 
 ax2.set_axisbelow(True)
 ax2.grid(True, axis="y")
@@ -165,7 +147,7 @@ ax2.scatter(xb + 0.14, min_pct,  facecolors="none", edgecolors="#2e7d32", marker
 ax2.scatter(xb - 0.14, fc_pct,   color="#1f5aa6", marker="o", s=26, zorder=4, label=r"Tested subset $U/N$")
 
 ax2.set_xticks(xb)
-ax2.set_xticklabels([lbl for _, lbl, _ in board_specs], fontsize=9)
+ax2.set_xticklabels([lbl for _, lbl in board_specs], fontsize=9)
 ax2.set_ylabel(r"Fraction of $N$ (%)")
 
 ax2.set_ylim(38, 98)

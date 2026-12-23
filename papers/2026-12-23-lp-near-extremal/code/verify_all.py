@@ -612,6 +612,9 @@ def suite3(loaded, profiles):
 
     # 3B. Exact rational saturation certificates across ALL 10 boards
     sat_data = json.load(open(os.path.join(REPO_ROOT, "certificates/saturation_rational_certs_10boards.json")))["boards"]
+    full = runpy.run_path(str(Path(__file__).with_name("full_lines.py")))
+    endpoints = json.loads(Path(REPO_ROOT,"certificates/full_line_endpoints.json").read_text())
+    check(set(endpoints)==set(sat_data)==set(loaded))
     check(len(sat_data) == 10)
     for label, _, _, _, n, N, *_ in BOARDS:
         S_pts = loaded[label][1]
@@ -680,6 +683,8 @@ def suite3(loaded, profiles):
         for u, v, cells in non_ax_secs:
             s_val = sum(y_map.get(p, 0) for p in cells)
             check(s_val <= x_int[u] + x_int[v])
+
+        full["verify"](label,n,S_pts,b_grid,r_sat,D,x_int,y_map,endpoints[label])
 
         # Verify primal at x === 1 on P_{r_sat}
         y1_map = {}
@@ -841,7 +846,8 @@ def suite4(loaded, profiles):
     colors = g11["coloring"]
     check(len(verts) == len(set(verts)) == len(P11_true) == 4857)
     check(set(verts) == P11_true, "Vertex set mismatch with P_11(C_148)!")
-    check(len(colors) == 4857 and min(colors) >= 0 and len(set(colors)) == 405)
+    bounds = runpy.run_path(str(Path(__file__).with_name("clique_bounds.py")))
+    bounds["check_colors"](colors,len(verts),405)
     clique_pts = {verts[i] for i in g11["clique_indices"]} if "clique_indices" in g11 else {tuple(p) for p in g11["clique_vertices"]}
     check(clique_pts == P5_true and len(clique_pts) == 405)
     # Verify proper coloring across all 662,600 same-color pairs
@@ -923,7 +929,7 @@ def suite4(loaded, profiles):
             for j in range(i + 1, len(cq)):
                 check(pair_cost(cq[i], cq[j], r) <= r, f"Invalid clique edge at r={r}!")
         # Verify proper coloring
-        check(len(cs) == len(vs) and len(set(cs)) == entry["chi_ub"])
+        bounds["check_colors"](cs,len(vs),entry["chi_ub"])
         by_c = defaultdict(list)
         for p, c in zip(vs, cs):
             by_c[c].append(p)
@@ -935,7 +941,7 @@ def suite4(loaded, profiles):
                 for j in range(i + 1, len(vlist)):
                     check(pair_cost(vlist[i], vlist[j], r) > r, f"Invalid coloring at r={r}!")
         if r in (9,10):
-            runpy.run_path(str(Path(__file__).with_name("clique_bounds.py")))["verify"](
+            bounds["verify"](
                 r, entry, ep, masks, pair_cost)
     print("  [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!")
 
@@ -1060,6 +1066,8 @@ def suite5(loaded):
     check(cnt == 23)
     examples = runpy.run_path(str(Path(__file__).with_name("local_checks.py")))
     examples["validate"](loaded)
+    census = json.loads(Path(REPO_ROOT,"certificates/compatibility.json").read_text())
+    runpy.run_path(str(Path(__file__).with_name("compatibility.py")))["verify"](census,set(loaded["C148"][1]))
     tex = Path(REPO_ROOT,"lp_near_extremal_en.tex").read_text()
     rec = json.loads(Path(REPO_ROOT,"certificates/local_examples.json").read_text())
     for key,start,end in [("Q",r"\label{eq:quad}",r"\end{equation}"),
@@ -1116,6 +1124,10 @@ def suite5(loaded):
         check(j["grid_n"] == loaded[label][0] and j["result"] == "UNSAT" and j["solutions"] == [])
     print(f"  [OK] {len(replay)} archived exclusions: cases, input digests and recorded statuses checked.")
     print("  [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.")
+
+
+def check_prefix(record,reconstructed):
+    check(check_int(record["c_pref"])==reconstructed, "plotted prefix length mismatch")
 
 
 def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=1, cpsat_timeout=120.0):
@@ -1355,6 +1367,7 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=1, cpsat_timeout=
             check(drop_ord == arch_ord, f"{label}: archived drop_order deviates from exact lexicographic greedy order!")
         pref_ord = [S_pts[i] for i in reversed(drop_ord)]
         fk_c, _ = deterministic_propagate(n, N, pref_ord[:exp_cp], pl, rule_le2=True)
+        check_prefix(im[label],exp_cp)
         check(fk_c == S_set, f"{label}: prefix {exp_cp} failed recovery")
         fk_m1, _ = deterministic_propagate(n, N, pref_ord[:exp_cp - 1], pl, rule_le2=True)
         check(len(fk_m1) < N, f"{label}: prefix {exp_cp - 1} unexpectedly recovered full board")
@@ -1373,6 +1386,12 @@ def suite6(loaded, profiles, verify_cpsat=False, cpsat_workers=1, cpsat_timeout=
         arch_core = sorted(tuple(p) for p in im[label]["core_pts"])
         check(pruned == arch_core, f"{label}: reconstructed ascending-lexicographic core (len {len(pruned)}) != archived core (len {len(arch_core)})!")
     print("  [OK] All 10 exact integer-scaled lexicographic greedy orders, (c_pref, g_pref), and deterministic ascending-lexicographic C_inc reconstructions verified!")
+
+    cyclic = runpy.run_path(str(Path(__file__).with_name("cyclic_cores.py")))
+    rebuilt = cyclic["reconstruct"](loaded,deterministic_propagate,pl_cache)
+    check(rebuilt==json.loads(Path(REPO_ROOT,"certificates/cyclic_cores.json").read_text()))
+    check(all(x["size"]<im[k]["minimal_core_size"] for k,x in rebuilt.items()))
+    print("  [OK] Six cyclic orders, cores and all single deletions verified.")
 
     # 6D. Exhaustive 790 single-point removal cascades on the 7 archived single-pass pruned cores
     s12 = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
@@ -1563,11 +1582,14 @@ def suite7(loaded, profiles, proved, stats):
     archived = json.loads(Path(REPO_ROOT,"verification/bnb.json").read_text())
     check({key:x[0] for key,x in times.items()} ==
           {(Path(z['input']).stem,z['r'],z['target_k']):z.get('nodes',0) for z in archived})
+    rejected = {(Path(z['input']).stem,z['r'],z['target_k']):z.get('prune_mvc',0) for z in archived}
+    check(sum(z.get('prune_color',0) for z in archived)==1579 and '1,579' in tex)
+    check(sum(z.get('nodes',0) for z in archived)==76479151 and '76,479,151' in tex)
     timing_body = tex.split(r"\label{tab:times}")[1].split(r"\bottomrule")[0]
     for name,math_name,r,k in [('C148','C_{148}',11,8),('F74_0_emb_0_0','F_{74,0}',11,8),
                                 ('F74_0_emb_0_0','F_{74,0}',12,9),('F74_1_emb_0_0','F_{74,1}',12,8)]:
         nodes,seconds = times[name,r,k]
-        check(f'$'+math_name+f'$ & $({r},{k})$ & {nodes:,} & {seconds:.1f}'+r'\\' in timing_body, name)
+        check(f'$'+math_name+f'$ & $({r},{k})$ & {nodes:,} & {rejected[name,r,k]:,} & {seconds:.1f}'+r'\\' in timing_body, name)
     print("  [OK] Table 3 subset counts, Table 5 runtimes and 99 archived node counts.")
 
 
@@ -1581,6 +1603,8 @@ def suite7(loaded, profiles, proved, stats):
     m_app = re.search(r"\\label\{app:c148\}.*?\\endgroup", tex, re.S)
     check(m_app is not None, "Appendix A not found in lp_near_extremal_en.tex")
     app_coords = [(int(a), int(b)) for a, b in re.findall(r"\((\d+),(\d+)\)", m_app.group(0))]
+    starts = [int(x) for x in re.findall(r"\\makebox\[2\.2em\]\[r\]\{(\d+)\}",m_app.group(0))]
+    check(starts==list(range(1,149,9)), "Appendix A row numbering")
     check(app_coords == loaded["C148"][1], f"Appendix A coordinates mismatch data/C148.txt (len {len(app_coords)})")
 
     # Verify key inline numerical claims directly against certificate JSON values
@@ -1593,7 +1617,7 @@ def suite7(loaded, profiles, proved, stats):
     check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from lp_near_extremal_en.tex")
     check(r"\omega(\Gamma_{11}(C_{148}))=\chi(\Gamma_{11}(C_{148}))=405" in tex
           and len(g11_c['clique_indices'])==405, 'omega at eleven')
-    check(r"216\le\omega(\Gamma_{10}(C_{148}))\le232" in tex, 'bounds at ten')
+    check(r"\omega(\Gamma_{10}(C_{148}))=216" in tex, 'bounds at ten')
     check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from lp_near_extremal_en.tex")
     col_cnts = defaultdict(int)
     for c_id in g11_c["coloring"]:
@@ -1634,6 +1658,18 @@ def suite7(loaded, profiles, proved, stats):
     tot_triv = sum(pol_tot[g]["trivial_unsat"] for g in ["n86", "n88", "n90"])
     tot_unk = sum(pol_tot[g]["unknown"] for g in ["n86", "n88", "n90"])
     check((tot_unsat,tot_triv,tot_unk)==(170, 7, 9))
+    census = json.loads(Path(REPO_ROOT,"certificates/compatibility.json").read_text())
+    for t in (5,6,7):
+        counts = census[str(t)]["counts"]
+        check(',\\, '.join(f'{z:,}'.replace(',', '{,}') for z in counts) in tex, 'test counts')
+    check(r'(M_5,M_6,M_7)=(9,7,7)' in tex and r'228-169=59' in tex)
+    check('164 forests, four cyclic bipartite graphs and one nonbipartite graph' in tex)
+    witness = tex.split(r'\label{eq:nine}')[1].split(r'\end{equation}')[0]
+    check([[int(a),int(b)] for a,b in re.findall(r"\((\d+),(\d+)\)",witness)]
+          ==[[1,11],[3,61],[5,43],[5,71],[9,11],[10,65],[12,45],[21,42],[63,10]])
+    cyclic = json.loads(Path(REPO_ROOT,"certificates/cyclic_cores.json").read_text())
+    for name in ('start','size'):
+        check(','.join(str(cyclic[k][name]) for k in ('C148','F74_1','D90','P92','D94','D96')) in tex)
     check("805 stalls" in tex and "74 partial cascades" in tex and "879 single" in tex)
     metadata = Path(REPO_ROOT,"arxiv/metadata.txt").read_text()
     abstract = tex.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
@@ -1657,7 +1693,8 @@ def main():
     suite7(loaded, profiles, proved, stats)
     print(f"\nSeven suites completed in {time.time()-t0:.2f}s.")
     print("Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.")
-    print("Checked against stored records: exclusion statuses, numerical LP table and historical summaries.")
+    print("Stored records only: exclusions, numerical LP table, historical summaries,")
+    print("budget-ten independent-set exclusion and completeness of the t-set families.")
     print("Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT " +
           ("10/10 INFEASIBLE" if args.verify_cpsat else "NOT RUN"))
 
