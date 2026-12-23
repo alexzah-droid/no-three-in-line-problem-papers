@@ -1551,7 +1551,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D90.txt",
     "grid_n": 90,
     "input": "data/D90.txt",
     "r": 1,
@@ -1563,7 +1562,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/P90.txt",
     "grid_n": 90,
     "input": "data/P90.txt",
     "r": 1,
@@ -1575,7 +1573,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D92.txt",
     "grid_n": 92,
     "input": "data/D92.txt",
     "r": 1,
@@ -1587,7 +1584,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/P92.txt",
     "grid_n": 92,
     "input": "data/P92.txt",
     "r": 1,
@@ -1599,7 +1595,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D94.txt",
     "grid_n": 94,
     "input": "data/D94.txt",
     "r": 1,
@@ -1611,7 +1606,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D96.txt",
     "grid_n": 96,
     "input": "data/D96.txt",
     "r": 1,
@@ -1623,7 +1617,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D98.txt",
     "grid_n": 98,
     "input": "data/D98.txt",
     "r": 1,
@@ -1635,7 +1628,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/C148.txt",
     "grid_n": 75,
     "input": "data/C148.txt",
     "r": 1,
@@ -1647,7 +1639,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/F74_0_emb_0_0.txt",
     "grid_n": 75,
     "input": "data/F74_0_emb_0_0.txt",
     "r": 1,
@@ -1659,7 +1650,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/F74_1_emb_0_0.txt",
     "grid_n": 75,
     "input": "data/F74_1_emb_0_0.txt",
     "r": 1,
@@ -1671,7 +1661,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D90.txt",
     "grid_n": 90,
     "input": "data/D90.txt",
     "r": 0,
@@ -1683,7 +1672,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/P90.txt",
     "grid_n": 90,
     "input": "data/P90.txt",
     "r": 0,
@@ -1695,7 +1683,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D92.txt",
     "grid_n": 92,
     "input": "data/D92.txt",
     "r": 0,
@@ -1707,7 +1694,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/P92.txt",
     "grid_n": 92,
     "input": "data/P92.txt",
     "r": 0,
@@ -1719,7 +1705,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D94.txt",
     "grid_n": 94,
     "input": "data/D94.txt",
     "r": 0,
@@ -1731,7 +1716,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D96.txt",
     "grid_n": 96,
     "input": "data/D96.txt",
     "r": 0,
@@ -1743,7 +1727,6 @@
   },
   {
     "Pr_size": 0,
-    "coords_file": "data/D98.txt",
     "grid_n": 98,
     "input": "data/D98.txt",
     "r": 0,

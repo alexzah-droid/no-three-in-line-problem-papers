@@ -1,6 +1,6 @@
 r k support status solve_seconds total_seconds
-4 3 123 INFEASIBLE 2.479 3.149
-6 4 985 UNKNOWN 30.015 32.753
+4 3 123 INFEASIBLE 2.893 3.704
+6 4 985 UNKNOWN 30.070 33.200
 Inconclusive at this time limit.
-7 5 1783 UNKNOWN 30.065 40.571
+7 5 1783 UNKNOWN 30.060 42.276
 Inconclusive at this time limit.

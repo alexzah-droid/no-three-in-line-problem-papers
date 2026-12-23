@@ -117,3 +117,18 @@ with tempfile.TemporaryDirectory() as work:
                           capture_output=True).returncode!=2 or dst.exists():
             raise ValueError(arg)
     print('Rejected eight malformed coordinate files and five invalid arguments.')
+
+    # These three larger exclusion decisions are regression cases, not
+    # comparisons against a second search. Use the last shuffled order.
+    unusual = Path(work,'a"b\\c.txt')
+    unusual.write_text(''.join(f'{x} {y}\n' for x,y in old))
+    for r,k in [(0,1),(6,4),(7,5),(8,6)]:
+        subprocess.run([sys.argv[1],str(unusual),str(r),str(k),'1',str(dst),'75'],
+                       check=True,stdout=subprocess.DEVNULL)
+        data = json.loads(dst.read_text())
+        dst.unlink()
+        if (data['r'],data['target_k'],data['result'],data['solutions'])!=(r,k,'UNSAT',[]):
+            raise ValueError(data)
+        if not r and (data['reason']!='P_r_too_small' or 'coords_file' in data):
+            raise ValueError(data)
+    print('C148: JSON round trip with quote and backslash, exclusions (6,4), (7,5), (8,6).')

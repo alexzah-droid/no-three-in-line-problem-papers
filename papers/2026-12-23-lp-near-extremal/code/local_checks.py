@@ -81,6 +81,12 @@ def matching_size(edges):
         count += 1
     return count
 
+def check_deletions(tex,indices):
+    block = re.findall(r'\\begin\{gathered\}(.+?)\\end\{gathered\}',tex,re.S)
+    require(len(block)==1)
+    seq = ''.join(block[0].replace(r'\\','').split())
+    require(seq==','.join(map(str,indices))+'.')
+
 def validate(boards):
     tex = (ROOT/'lp_near_extremal_en.tex').read_text()
     witness_text = tex.split('Cyclic optimal witnesses]')[1].split(r"\end{proof}")[0]
@@ -130,6 +136,7 @@ def validate(boards):
             require(shared==({(44,65)} if key=='Q' else set()))
             if key=='Q':
                 indices = records['Q_deletions_one_based']
+                check_deletions(tex,indices)
                 removed = {sorted(S)[i-1] for i in indices}
                 require(len(removed)==len(indices)==23 and min(indices)>=1)
                 require(not any(col(*t) for t in combinations((S-removed)|set(A),3)))

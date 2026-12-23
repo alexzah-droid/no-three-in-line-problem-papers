@@ -63,3 +63,45 @@ for n in range(1,10):
                               for i in t))
             count += 1
 print(count,'clique threshold checks on 180 small graphs agree with direct enumeration.')
+
+# Distinct dictionary keys -1 and 128 alias the same list slot.
+import json
+root = Path(__file__).resolve().parents[1]
+def cert(name):
+    return json.loads((root/'certificates'/name).read_text())
+
+entry = cert('gr_clique_bounds_C148.json')['series']['9']
+cs = entry['colors']
+graph['check_colors'](cs,len(cs),129)
+# Permute two colors onto -1 and 128 without changing the dictionary partition.
+bad = [{124:-1,86:128,128:86}.get(c,c) for c in cs]
+check(len(set(bad))==len(set(cs))==129)
+reject(graph['check_colors'],bad,len(cs),129)
+reject(graph['check_colors'],[False,1],2,2)
+reject(graph['check_colors'],[0,1.0],2,2)
+indices = cert('local_examples.json')['Q_deletions_one_based']
+tex = (root/'lp_near_extremal_en.tex').read_text()
+compare = runpy.run_path(str(root/'code/local_checks.py'))['check_deletions']
+compare(tex,indices)
+reject(compare,tex.replace('4,12,20,21,22,28,','5,12,20,21,22,28,'),indices)
+record = cert('inclusion_minimal_prop_cores_10boards.json')['boards']['C148']
+checks['check_prefix'](record,88)
+reject(checks['check_prefix'],dict(record,c_pref=89),88)
+print('Rejected aliased and non-integer colors, a printed index mutation and a plot prefix mutation.')
+
+# All compatible subsets must be found once, even with missing faces.
+join = runpy.run_path(str(root/'code/compatibility.py'))['extend']
+for t in range(2,8):
+    for density in (0.25,0.5,0.95,1):
+        faces = {f for f in combinations(range(10),t) if rng.random()<density}
+        expected = [a for a in combinations(range(10),t+1) if set(combinations(a,t))<=faces]
+        check(sorted(join(faces))==expected)
+print('24 subset joins agree with direct enumeration.')
+
+# The only overloaded line here is a descending nonaxial line. The total
+# mass, box constraints and every row and column capacity remain exact.
+full = runpy.run_path(str(root/'code/full_lines.py'))
+witness = {(0,2):1,(1,1):1,(2,0):1,(0,1):1,(1,0):1,(2,2):1}
+reject(full['check_lines'],witness,1,3)
+full['check_lines']({p:1 for p in [(0,0),(0,1),(1,0),(1,2),(2,1),(2,2)]},1,3)
+print('All-line check distinguishes equal axial totals with and without a diagonal violation.')
