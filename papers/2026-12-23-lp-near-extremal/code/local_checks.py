@@ -82,7 +82,8 @@ def matching_size(edges):
     return count
 
 def check_deletions(tex,indices):
-    block = re.findall(r'\\begin\{gathered\}(.+?)\\end\{gathered\}',tex,re.S)
+    proof = tex.partition(r'\label{eq:quad}')[2].partition(r'\end{proof}')[0]
+    block = re.findall(r'\\begin\{gathered\}(.+?)\\end\{gathered\}',proof,re.S)
     require(len(block)==1)
     seq = ''.join(block[0].replace(r'\\','').split())
     require(seq==','.join(map(str,indices))+'.')

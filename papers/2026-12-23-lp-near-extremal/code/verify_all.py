@@ -1108,33 +1108,39 @@ def suite5(loaded):
     check(found_unsat_tuples == expected_unsat_tuples,
           f"UNSAT tuple-set mismatch: missing={expected_unsat_tuples - found_unsat_tuples}, extra={found_unsat_tuples - expected_unsat_tuples}")
 
-    decisive_k8_9 = [
-        ("phase2/dmin_C148_k8_r11.json", 11, 8),
-        ("phase2/dmin_F74_0_emb_0_0_k8_r11.json", 11, 8),
-        ("phase2/dmin_F74_1_emb_0_0_k8_r12.json", 12, 8),
-        ("phase3/dmin_F74_0_k9_r12.json", 12, 9),
-    ]
-    for rel_j, exp_r, exp_k in decisive_k8_9:
-        dj = json.load(open(os.path.join(REPO_ROOT, rel_j)))
-        check(dj.get("result") == "UNSAT" and check_int(dj.get("r")) == exp_r and check_int(dj.get("target_k")) == exp_k,
-              f"Decisive UNSAT JSON mismatch in {rel_j}: {dj}")
+    decisive_k8_9 = {
+        ("C148", 11, 8): "phase2/dmin_C148_k8_r11.json",
+        ("F74_0_emb_0_0", 11, 8): "phase2/dmin_F74_0_emb_0_0_k8_r11.json",
+        ("F74_1_emb_0_0", 12, 8): "phase2/dmin_F74_1_emb_0_0_k8_r12.json",
+        ("C148", 12, 9): "phase3/dmin_C148_k9_r12.json",
+        ("F74_0_emb_0_0", 12, 9): "phase3/dmin_F74_0_k9_r12.json",
+    }
     savings = [row["savings"] for board in anat.values() for row in board.values()]
     check(sum(v > 0 for v in savings) == 19 and max(savings) == anat["F74_0"]["8"]["savings"] == 22)
     replay = json.load(open(os.path.join(REPO_ROOT, "verification/bnb.json")))
-    expected = expected_unsat_tuples | {("C148",11,8), ("F74_0_emb_0_0",11,8),
-                                        ("F74_1_emb_0_0",12,8), ("F74_0_emb_0_0",12,9)}
-    large = runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"]
-    for label,bound in large.items():
+    expected = expected_unsat_tuples | set(decisive_k8_9)
+    driver = runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))
+    for label,bound in driver["LARGE"].items():
         expected.update((label,r,r+1) for r in range(bound))
         check(Path(REPO_ROOT,"data",label+".txt").read_text() ==
               "".join(f"{x} {y}\n" for x,y in sorted(loaded[label][1])))
-    check(len(replay) == len(expected) == 99 and {(j["input"], j["r"], j["target_k"]) for j in replay}
-          == {("data/"+b+".txt",r,k) for b,r,k in expected})
+    planned = {(name,r,k) for name,rs in driver["BUDGETS"].items() for k,r in enumerate(rs,1)}
+    check(len(replay) == len(expected) == 100 and planned == expected, "Exclusion schedule mismatch")
+    check({(j["input"], j["r"], j["target_k"]) for j in replay}
+          == {("data/"+b+".txt",r,k) for b,r,k in expected}, "Archived case mismatch")
     for j in replay:
         with open(os.path.join(REPO_ROOT,j["input"]), "rb") as f:
             check(hashlib.sha256(f.read()).hexdigest() == j["sha256"])
-        label = Path(j["input"]).stem.split("_emb")[0]
-        check(j["grid_n"] == loaded[label][0] and j["result"] == "UNSAT" and j["solutions"] == [])
+        name = Path(j["input"]).stem
+        check(j["grid_n"] == loaded[name.split("_emb")[0]][0] and j["result"] == "UNSAT" and j["solutions"] == [])
+        key = (name, check_int(j["r"]), check_int(j["target_k"]))
+        if key in decisive_k8_9:
+            raw = json.loads(Path(REPO_ROOT, decisive_k8_9[key]).read_text())
+            # Historical runs can have different timings. All search counters must match.
+            raw.pop("elapsed_sec")
+            check(all(type(v) is int for k,v in raw.items() if k not in ("result", "solutions")))
+            check(raw == {k:v for k,v in j.items() if k not in ("input", "grid_n", "sha256")},
+                  f"Decisive UNSAT JSON mismatch in {decisive_k8_9[key]}")
     print(f"  [OK] {len(replay)} archived exclusions: cases, input digests and recorded statuses checked.")
     print("  [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.")
 
@@ -1580,7 +1586,7 @@ def suite7(loaded, profiles, proved, stats):
         _,edges = t_graph(tuple(map(tuple,entry['A'])))
         n_vertices = len(set(v for e in edges for v in e))
         check(cols[6:]==[str(entry['d']), f'({n_vertices}, {len(edges)})'],f'T148 cost row {k}')
-    check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body and r"\rho(T_{148}) \ge 13" in tab3_body,
+    check(r"\rho(C_{148}) \ge 13" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body and r"\rho(T_{148}) \ge 13" in tab3_body,
           "Table 4 rho lower bounds mismatch")
     print("  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (32 witness costs and graph sizes, stated radius bounds)!")
 
@@ -1588,8 +1594,10 @@ def suite7(loaded, profiles, proved, stats):
     m_tab4 = re.search(r"\\label\{tab:forcing\}.*?\\bottomrule", tex, re.S)
     check(m_tab4 is not None, "Table 6 not found in lp_near_extremal_en.tex")
     tab4_body = m_tab4.group(0)
+    radii = dict.fromkeys(("C148", "F74_0", "F74_1", "T148"), 13)
+    radii.update(runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"])
     im['T148'] = dict(minimal_core_size=t_core['prefix']['size'],single_pt_partial_count=t_core['prefix']['partial'])
-    stats = dict(stats,T148=(t_core['rcrit'],t_core['best']['size'],t_core['c_pref'],t_core['g_pref'],t_core['prefix']['size']))
+    stats = dict(stats,T148=(t_core['rcrit'],t_core['forcing']['size'],t_core['c_pref'],t_core['g_pref'],t_core['prefix']['size']))
     for label, bpat in t1_patterns:
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab4_body, re.M)
         check(row_m is not None, f"Table 6 row {label} not found")
@@ -1601,9 +1609,6 @@ def suite7(loaded, profiles, proved, stats):
         crit,U,pref,gain,inc = stats[label]
         check(lp==ulp[label]["lp_rho_lb"] and sat==ulp[label]["r_sat"])
         check(inc==im[label]["minimal_core_size"])
-        radii = {"C148":12, "F74_0":13, "F74_1":13}
-        radii['T148'] = 13
-        radii.update(runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"])
         check(cols[-1]==(str(cyclic[label]["size"]) if label in cyclic else "--"), label)
         check(list(map(int,cols[:-1]))==[n,N,delta,lp,radii[label],sat,crit,U,pref,gain,inc,
                                    im[label]["single_pt_partial_count"]],label)
@@ -1617,9 +1622,9 @@ def suite7(loaded, profiles, proved, stats):
         counts = [sum(v for d,v in hist[str(t)].items() if int(d)<=11) for t in range(3,8)]
         check('$'+name+'$&'+'&'.join(map(str,counts))+r'\\' in rows, name)
     check(r'$\binom{13}{t}$&'+'&'.join(str(math.comb(13,t)) for t in range(3,8))+r'\\' in rows)
-    # Timings describe this run only. Match all case identifiers and node counts.
+    # Timings combine three batches. Match all case identifiers and node counts.
     events = Path(REPO_ROOT,"verification/timings.txt").read_text().splitlines()
-    check(len(events)==100 and events[-1]=='All 99 exclusion searches returned UNSAT.')
+    check(len(events)==101 and events[-1]=='All 100 exclusion searches returned UNSAT.')
     t_events = (base/'timings.txt').read_text().splitlines()
     check(len(t_events)==9)
     times = {}
@@ -1629,19 +1634,29 @@ def suite7(loaded, profiles, proved, stats):
         check(result=='UNSAT' and key not in times and 0<=float(seconds)<math.inf)
         times[key] = (int(nodes),float(seconds))
     archived = json.loads(Path(REPO_ROOT,"verification/bnb.json").read_text())
+    # The new C148 case comes first in replay order and last in the timing log.
+    added = ('C148',12,9)
+    historical = [z for z in archived if (Path(z['input']).stem,z['r'],z['target_k']) != added]
+    check(len(historical)==99)
+    check(sum(z.get('prune_color',0) for z in historical)==1579 and '1,579' in tex)
+    check(sum(z.get('nodes',0) for z in historical)==76479151 and '76,479,151' in tex)
+    check(times[added][1]==json.loads(Path(REPO_ROOT,"phase3/dmin_C148_k9_r12.json").read_text())["elapsed_sec"])
     archived += [dict(z,input='T148.txt') for z in json.loads((base/'exclusions.json').read_text())['records']]
     check({key:x[0] for key,x in times.items()} ==
           {(Path(z['input']).stem,z['r'],z['target_k']):z.get('nodes',0) for z in archived})
     rejected = {(Path(z['input']).stem,z['r'],z['target_k']):z.get('prune_mvc',0) for z in archived}
-    check(sum(z.get('prune_color',0) for z in archived[:99])==1579 and '1,579' in tex)
-    check(sum(z.get('nodes',0) for z in archived[:99])==76479151 and '76,479,151' in tex)
+    check(len(archived)==len(times)==109)
+    for counter in ('nodes', 'prune_color'):
+        total = sum(check_int(z.get(counter,0)) for z in archived)
+        check(f'{total:,}' in tex, f'Missing total for {counter}: {total:,}')
     timing_body = tex.split(r"\label{tab:times}")[1].split(r"\bottomrule")[0]
-    for name,math_name,r,k in [('C148','C_{148}',11,8),('F74_0_emb_0_0','F_{74,0}',11,8),
+    for name,math_name,r,k in [('C148','C_{148}',11,8),('C148','C_{148}',12,9),
+                                ('F74_0_emb_0_0','F_{74,0}',11,8),
                                 ('F74_0_emb_0_0','F_{74,0}',12,9),('F74_1_emb_0_0','F_{74,1}',12,8),
                                 ('T148','T_{148}',12,9)]:
         nodes,seconds = times[name,r,k]
         check(f'$'+math_name+f'$ & $({r},{k})$ & {nodes:,} & {rejected[name,r,k]:,} & {seconds:.1f}'+r'\\' in timing_body, name)
-    print("  [OK] Table 3 subset counts, Table 5 runtimes and 108 archived node counts.")
+    print("  [OK] Table 3 subset counts, Table 5 runtimes and 109 archived node counts.")
 
 
     glp = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
@@ -1684,7 +1699,8 @@ def suite7(loaded, profiles, proved, stats):
         tex, re.S,
     )
     check(m_gaps is not None, "Global LP gap ratios display missing from lp_near_extremal_en.tex")
-    for idx_g, (cname, rho_lb) in enumerate([("C148", 12), ("F74_0_emb_0_0", 13), ("F74_1_emb_0_0", 13)], 1):
+    for idx_g, cname in enumerate(["C148", "F74_0_emb_0_0", "F74_1_emb_0_0"], 1):
+        rho_lb = radii[cname.split("_emb")[0]]
         hi_f = Fraction(glp[cname]["rho_LP_upper_frac"])
         hundredths = 100*rho_lb*hi_f.denominator//hi_f.numerator
         exp_gap_trunc = f"{hundredths//100}.{hundredths%100:02d}"
@@ -1731,7 +1747,14 @@ def suite7(loaded, profiles, proved, stats):
     check(r'(M_3,M_4,M_5,M_6,M_7)=(13,10,7,7,7)' in tex, 'T148 tests')
     check(r'\omega(\Gamma_{11}(T_{148}))=\chi(\Gamma_{11}(T_{148}))=444' in tex)
     check('26 excluded neighborhoods' in tex and '325 pairs' in tex)
-    check('62 points' in tex and '25 synchronous rounds' in tex)
+    seed = t_core['forcing']
+    core = t_core['best']
+    check(f"{core['size']} points" in tex and
+          f"{len(core['round_sizes'])} synchronous rounds" in tex, 'T148 propagation')
+    removed = ' and '.join(f'$({x},{y})$' for x,y in seed['removed'])
+    check(f"Removing {removed} leaves a set of {seed['size']} points." in ' '.join(tex.split()),
+          'T148 smaller forcing set')
+    check(r'\fcp(T_{148})\le' + str(seed['size']) in ''.join(tex.split()), 'T148 forcing bound')
     for t in (4,5,6,7):
         row = t_local['11']['tests'][str(t)]['counts']
         if t==4:
@@ -1742,12 +1765,21 @@ def suite7(loaded, profiles, proved, stats):
     check(abstract.split()==metadata.split("Abstract\n")[1].split(),"Abstract mismatch")
     print("  [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.")
 
+def run_thomas(script, verify_cpsat, workers, timeout):
+    cmd = [sys.executable, '-I', '-B', str(Path(REPO_ROOT, 'thomas', script))]
+    if verify_cpsat:
+        cmd.extend(['--cp-sat', '--cpsat-workers', str(workers), '--cpsat-timeout', str(timeout)])
+    subprocess.run(cmd, check=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 11 strong forcing sets (time depends on hardware)")
+    ap.add_argument("--verify-cpsat", action="store_true", help="Re-solve 12 alternative-completion models on 11 boards, including both T148 seeds")
     ap.add_argument("--cpsat-workers", type=int, default=1, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 1)")
-    ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-board CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
+    ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-solve CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
     args = ap.parse_args()
+    if args.cpsat_workers < 1 or not (math.isfinite(args.cpsat_timeout) and args.cpsat_timeout > 0):
+        ap.error("expected a positive worker count and positive finite timeout")
     t0 = time.time()
     loaded = load_all_boards()
     profiles = suite1(loaded)
@@ -1757,15 +1789,13 @@ def main():
     suite5(loaded)
     stats = suite6(loaded, profiles, verify_cpsat=args.verify_cpsat, cpsat_workers=args.cpsat_workers, cpsat_timeout=args.cpsat_timeout)
     suite7(loaded, profiles, proved, stats)
-    subprocess.run([sys.executable,'-I','-B',str(Path(REPO_ROOT,'thomas/verify.py'))],check=True)
-    if args.verify_cpsat:
-        subprocess.run([sys.executable,'-I','-B','core.py','--cp-sat'],cwd=Path(REPO_ROOT,'thomas'),check=True)
+    run_thomas('verify.py', args.verify_cpsat, args.cpsat_workers, args.cpsat_timeout)
     print(f"\nSeven suites and T148 checks completed in {time.time()-t0:.2f}s.")
     print("Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.")
     print("Stored records only: exclusions, numerical LP table, historical summaries,")
     print("budget-ten independent-set exclusion and completeness of the t-set families.")
     print("Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT " +
-          ("11/11 INFEASIBLE" if args.verify_cpsat else "NOT RUN"))
+          ("12/12 INFEASIBLE on 11 boards" if args.verify_cpsat else "NOT RUN"))
 
 
 if __name__ == "__main__":

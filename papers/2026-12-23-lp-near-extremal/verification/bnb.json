@@ -1,5 +1,25 @@
 [
   {
+    "Pr_size": 5122,
+    "compat_edges": 1986547,
+    "core_size": 4841,
+    "grid_n": 75,
+    "input": "data/C148.txt",
+    "max_fwd_deg": 956,
+    "nodes": 33340069,
+    "prune_F": 0,
+    "prune_cand_size": 33340066,
+    "prune_collinear": 4276552,
+    "prune_color": 11,
+    "prune_mvc": 1830041265,
+    "r": 12,
+    "result": "UNSAT",
+    "sha256": "1ba8df732bfb26855b43a136d5295625ff7d229322ef2265de7d7f2c2d4451e7",
+    "solutions": [],
+    "target_k": 9,
+    "total_pairs": 13114881
+  },
+  {
     "Pr_size": 4979,
     "compat_edges": 1373087,
     "core_size": 4436,

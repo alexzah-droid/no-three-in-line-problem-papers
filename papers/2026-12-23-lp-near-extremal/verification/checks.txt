@@ -1,3 +1,31 @@
+T148: nine exclusion records checked for provenance, support and status
+{'sha256': '09ecc04d526c9fb3c6d6d0cf48f15de28dccdff6a54d08f9031c8cee965827b5', 'overlaps': {'C148': [3, 7], 'F74_0': [5, 6], 'F74_1': [8, 6]}, 'blockers': {3: 44, 4: 124, 5: 276, 6: 524, 7: 852, 8: 840, 9: 900, 10: 696, 11: 524, 12: 352, 13: 164, 14: 112, 15: 40, 16: 20, 17: 4, 18: 4, 74: 1}, 'mean': 8.712433814131824, 'singletons': [[24, 50], [24, 50]]}
+verified clique and colors 444
+7 [24, 0] {11: 24}
+T148: geometry, insertion witnesses, 29 reduced graphs and subset examples verified
+sevens multiplicity Counter({8: 8, 16: 4, 2: 4, 1: 4, 4: 4}) exchanges 156 triangle sets 4
+eights multiplicity Counter({8: 4, 1: 1}) exchanges 33 triangle sets 0
+r  |P_r|  k_ax = k_all
+0 0 0
+1 0 0
+2 0 0
+3 44 2
+4 168 19/5
+5 444 418405/70476
+6 968 8
+7 1820 9
+8 2660 10
+9 3560 11
+10 4256 12
+r_sat = r_sat_all = 6, endpoint r = 148 on P7
+global 1418248306496/1144149661023 1.2395653775118236 active X/Y/W 144 396 520
+rcrit, c_pref, g_pref 46 109 0
+prefix 67 13 6 [5, 1, 2, 2, 2, 3, 4, 3, 3, 9, 18, 27, 2]
+cyclic 65 22 16 [2, 3, 2, 4, 4, 4, 2, 4, 2, 3, 5, 1, 11, 14, 22]
+best 62 15 11 [2, 2, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 1, 5, 4, 3, 3, 6, 3, 8, 19, 10]
+T148 seed 60 closure 62 added [[24, 69], [50, 5]]
+T148 uniqueness solver not run. The 60-point bound requires --cp-sat.
+T148 certificates passed. Search completeness requires the separate replays.
 
 === SUITE 1: Coordinates, T(S)=0, SHA-256, Table 1 Profiles & Near-Twin Rotations ===
   [OK] C148 : n=75, N=148, sha=29028d00e321, b_mean=8.68, b_max=19, |P2|=4, |P5|=405
@@ -63,7 +91,7 @@ T: all 4960 triples cost at most 11
   [OK] 228 seven-sets pass the six-point test, 59 fail jointly.
   [OK] 169 seven-sets: 164 forests, 4 cyclic bipartite, 1 nonbipartite.
 54 retained sets and candidate counts, 28 valid incumbents. D88: 15 rows counted only. No optimality replay.
-  [OK] 99 archived exclusions: cases, input digests and recorded statuses checked.
+  [OK] 100 archived exclusions: cases, input digests and recorded statuses checked.
   [OK] 24 attainable entries, two explicit cycles. Optimality requires exclusion replay.
 
 === SUITE 6: thresholds, proposed forcing sets, propagation and removal trials ===
@@ -86,36 +114,10 @@ T: all 4960 triples cost at most 11
   [OK] Table 2: 24 entries agree with stored numerical values, support sizes and markers.
   [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (32 witness costs and graph sizes, stated radius bounds)!
   [OK] Table 6: eleven rows, including cyclic cores and partial counts.
-  [OK] Table 3 subset counts, Table 5 runtimes and 108 archived node counts.
+  [OK] Table 3 subset counts, Table 5 runtimes and 109 archived node counts.
   [OK] Appendix A (148/148 coords), metadata abstract and selected inline numbers verified.
-T148: nine exclusion records checked for provenance, support and status
-{'sha256': '09ecc04d526c9fb3c6d6d0cf48f15de28dccdff6a54d08f9031c8cee965827b5', 'overlaps': {'C148': [3, 7], 'F74_0': [5, 6], 'F74_1': [8, 6]}, 'blockers': {3: 44, 4: 124, 5: 276, 6: 524, 7: 852, 8: 840, 9: 900, 10: 696, 11: 524, 12: 352, 13: 164, 14: 112, 15: 40, 16: 20, 17: 4, 18: 4, 74: 1}, 'mean': 8.712433814131824, 'singletons': [[24, 50], [24, 50]]}
-verified clique and colors 444
-7 [24, 0] {11: 24}
-T148: geometry, insertion witnesses, 29 reduced graphs and subset examples verified
-sevens multiplicity Counter({8: 8, 16: 4, 2: 4, 1: 4, 4: 4}) exchanges 156 triangle sets 4
-eights multiplicity Counter({8: 4, 1: 1}) exchanges 33 triangle sets 0
-r  |P_r|  k_ax = k_all
-0 0 0
-1 0 0
-2 0 0
-3 44 2
-4 168 19/5
-5 444 418405/70476
-6 968 8
-7 1820 9
-8 2660 10
-9 3560 11
-10 4256 12
-r_sat = r_sat_all = 6, endpoint r = 148 on P7
-global 1418248306496/1144149661023 1.2395653775118236 active X/Y/W 144 396 520
-rcrit, c_pref, g_pref 46 109 0
-prefix 67 13 6 [5, 1, 2, 2, 2, 3, 4, 3, 3, 9, 18, 27, 2]
-cyclic 65 22 16 [2, 3, 2, 4, 4, 4, 2, 4, 2, 3, 5, 1, 11, 14, 22]
-best 62 15 11 [2, 2, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 1, 5, 4, 3, 3, 6, 3, 8, 19, 10]
-T148 certificates passed. Search completeness requires the separate replays.
 
-Seven suites and T148 checks completed in 410.65s.
+Seven suites and T148 checks completed in 249.26s.
 Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.
 Stored records only: exclusions, numerical LP table, historical summaries,
 budget-ten independent-set exclusion and completeness of the t-set families.

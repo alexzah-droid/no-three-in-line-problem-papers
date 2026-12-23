@@ -13,7 +13,7 @@ python3 -I -B verify.py
 - [local.py](local.py) checks all 529,396 original triples, rotation and reflection overlaps, the blocker histogram, the witnesses in [local.json](local.json) and the [444-color certificate](colors.json). Each pair inside a color class needs more than 11 deletions. Every pair among the 444 cells with at most five blockers needs at most 11.
 - [structure.py](structure.py) enumerates all minimum deletion sets for each of the 24 listed sevens and five listed eights. The [records](structure.json) give 156 and 33 exchanges respectively. The rotation-invariant eight has a unique minimum deletion set, consisting of the middle vertices of 12 disjoint two-edge paths.
 - [thomas_lp.py](thomas_lp.py) checks [rational primal and dual certificates](thomas_lp.json) with integer arithmetic. Both support models have optima 0 through budget 2, then 2, 19/5, 418405/70476 and 8. The endpoint at budget 148 uses 600 sites of weight 1/4 in the budget-seven support. Interpolating from budget six gives r + 2 at every integer budget from six through 148. The global fractional cost is 1418248306496/1144149661023. Use `verify.py --exhaustive` to enumerate all 1,336,828 maximal lines of length at least three for this global witness as well.
-- [core.py](core.py) recomputes the unblocking threshold 46, the first recovering prefix of length 109 and its pruned core of size 67. Cyclic pruning from index 143 gives 65. The [62-point core](core.json) forces the other 86 points in 25 rounds given the final size 148. Removing any one point from any of the three cores prevents complete propagation. Minimum cardinality remains open.
+- [core.py](core.py) recomputes the unblocking threshold 46, the first recovering prefix of length 109 and its pruned core of size 67. Cyclic pruning from index 143 gives 65. The [62-point core](core.json) forces the other 86 points in 25 rounds given the final size 148. Removing any one point from any of these three cores prevents complete propagation. The `forcing` record removes (55,46) and (74,43) from the 62-point core. Starting with the remaining 60 points, propagation adds (24,69) and (50,5) and stops. Uniqueness for this smaller set requires the CP-SAT replay below. Both minimum sizes remain open.
 
 These checks establish feasibility of the examples, verify the LP bounds and inspect search metadata. Exclusions and counts of *all* feasible insertion sets require the following replays.
 
@@ -70,7 +70,7 @@ cmp core.json "$OUT/core.json"
 For the remaining commands set `PY` to the Python executable in the [solver environment](../REPRODUCE.md) with OR-Tools 9.15.6755.
 
 ```sh
-"$PY" -I -B core.py --cp-sat
+"$PY" -I -B core.py --cp-sat --cpsat-workers 1 --cpsat-timeout 600
 "$PY" -I -B thomas_lp.py --generate "$OUT/thomas_lp.json"
 "$PY" -I -B thomas_lp.py --verify "$OUT/thomas_lp.json" --exhaustive
 "$PY" -I -B local.py .. "$OUT" --generate
@@ -78,4 +78,6 @@ python3 -I -B structure.py --generate "$OUT/structure.json"
 cmp structure.json "$OUT/structure.json"
 ```
 
-The alternative-completion model uses 801 candidates and explicit row and column deficits, each family summing to two. Expect INFEASIBLE for the 62-point seed. A preliminary run without explicit deficit variables returned UNKNOWN at 120 seconds. CP-SAT uses one worker and seed 1, with linearization level 2 for completion and endpoint construction. GLOP selects a basis on rotation orbits. Rational elimination then recovers primal and dual vectors on the full board. The color generator uses CP-SAT for six-blocker sites and greedy extension thereafter. Bases, endpoints and colorings may vary. Each generated witness is checked before writing.
+The alternative-completion model uses explicit row and column deficits, each family summing to two. Expect `CP-SAT 62 801 INFEASIBLE` and `CP-SAT 60 875 INFEASIBLE`. The middle number counts candidate cells. For the 60-point set, an alternative completion would have to select 88 cells, including at least one of the 787 candidates outside T148. The two exclusions certify uniqueness without assuming symmetry. The 62-point core is inclusion-minimal for propagation and contains a smaller strong forcing set. A preliminary run on the 62-point core without explicit deficit variables returned UNKNOWN at 120 seconds.
+
+Run `"$PY" -I -B verify.py --verify-cpsat --cpsat-workers 1 --cpsat-timeout 600` to include both solves in the certificate checks. The time limit applies separately to each solve. The documented runs use one worker and seed 1, with linearization level 2 for completion and endpoint construction. GLOP selects a basis on rotation orbits. Rational elimination then recovers primal and dual vectors on the full board. The color generator uses CP-SAT for six-blocker sites and greedy extension thereafter. Bases, endpoints and colorings may vary. Each generated witness is checked before writing.
