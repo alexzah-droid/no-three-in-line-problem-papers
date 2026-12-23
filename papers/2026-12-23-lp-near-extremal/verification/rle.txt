@@ -1,7 +1,8 @@
-Verifying 10 RLE configurations in data ...
+Verifying 11 RLE configurations ...
   [PASS] C148   n=75  N=148  Delta= 2  T=0 (GCD+O(N^3))  sha256=29028d00e321  (C148_n75_k148.rle)
   [PASS] F74_0  n=75  N=148  Delta= 2  T=0 (GCD+O(N^3))  sha256=88548b69d099  (F74_0_n75_k148.rle)
   [PASS] F74_1  n=75  N=148  Delta= 2  T=0 (GCD+O(N^3))  sha256=1210ef0b677f  (F74_1_n75_k148.rle)
+  [PASS] T148   n=75  N=148  Delta= 2  T=0 (GCD+O(N^3))  sha256=09ecc04d526c  (T148.rle)
   [PASS] D90    n=90  N=168  Delta=12  T=0 (GCD+O(N^3))  sha256=e782120b4c19  (D90_n90_k168.rle)
   [PASS] P90    n=90  N=172  Delta= 8  T=0 (GCD+O(N^3))  sha256=85d75cc7d5ec  (P90_n90_k172.rle)
   [PASS] D92    n=92  N=172  Delta=12  T=0 (GCD+O(N^3))  sha256=e28b5d5af459  (D92_n92_k172.rle)
@@ -9,4 +10,4 @@ Verifying 10 RLE configurations in data ...
   [PASS] D94    n=94  N=180  Delta= 8  T=0 (GCD+O(N^3))  sha256=1eea53fbedb3  (D94_n94_k180.rle)
   [PASS] D96    n=96  N=184  Delta= 8  T=0 (GCD+O(N^3))  sha256=3de1d3a2ce2d  (D96_n96_k184.rle)
   [PASS] D98    n=98  N=188  Delta= 8  T=0 (GCD+O(N^3))  sha256=f98cd676b119  (D98_n98_k188.rle)
-ALL 10/10 CONFIGURATIONS VERIFIED (T = 0).
+ALL 11/11 CONFIGURATIONS VERIFIED (T = 0).

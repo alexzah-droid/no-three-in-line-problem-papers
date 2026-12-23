@@ -2,7 +2,7 @@
   "board": "C148",
   "n": 75,
   "N": 148,
-  "description": "Certified clique lower bounds and DSATUR proper-coloring upper bounds for G_r(C148), r=2..11. Exact for r=2..11 with the independent-set replay at ten. At r=10 the cover indexes sorted maximal incompatible tuples on the lexicographic five-blocker layer (bit zero first). The nodes fields describe the original searches only.",
+  "description": "Certified clique lower bounds and DSATUR proper-coloring upper bounds for Gamma_r(C148), r=2..11. Exact for r=2..11 with the independent-set replay at ten. At r=10 the cover indexes sorted maximal incompatible tuples on the lexicographic five-blocker layer (bit zero first). The nodes fields describe the original searches only.",
   "series": {
     "2": {
       "r": 2,

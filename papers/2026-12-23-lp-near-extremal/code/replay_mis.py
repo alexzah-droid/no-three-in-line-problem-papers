@@ -21,6 +21,22 @@ def run(binary, data):
                           check=True).stdout.splitlines()
 
 
+def terminal_records(binary):
+    # A complete record may end immediately after the final digit.
+    for data,expected in [('', []), (' \n\t', []), ('1 0 1', ['SAT 1']),
+                          ('2 1 1\n0 1', ['SAT 1']), ('1 0 1\n \t', ['SAT 1'])]:
+        if run(binary,data)!=expected:
+            raise ValueError(('clean EOF',data))
+    # No trailing newline. Overflow and a lone sign can set both eofbit and failbit.
+    tails = ('9999999999999', '-', '1 0', '1 0 9999999999999', '2 1 1\n0', '2 1 1\n0 9999999999999')
+    for prefix,expected in [('', []), ('1 0 1\n', ['SAT 1'])]:
+        for tail in tails:
+            proc = subprocess.run([binary],input=prefix+tail,text=True,capture_output=True)
+            if proc.returncode!=2 or proc.stdout.splitlines()!=expected:
+                raise ValueError(('malformed final record',prefix+tail,proc))
+    print('Accepted 5 clean endings and rejected 12 malformed final records.',flush=True)
+
+
 def regression(binary):
     rng = Random(23)
     cases = []
@@ -47,6 +63,7 @@ def regression(binary):
     if [row.split()[0] for row in run(binary,''.join(cases))]!=answers:
         raise ValueError('independent-set regression failed')
     print(len(cases),'independent-set decisions checked',flush=True)
+    terminal_records(binary)
 
 
 def rebuild():

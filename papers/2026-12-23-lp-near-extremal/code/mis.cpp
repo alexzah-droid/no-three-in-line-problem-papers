@@ -124,8 +124,11 @@ struct Graph {
 
 int main() {
     int n,m,k;
-    while (std::cin>>n) {
-        if (!(std::cin>>m>>k) || n<0 || n>limit || m<0 || k<0) return 2;
+    for (;;) {
+        // Check for clean EOF first. An overflowing final integer also sets eofbit.
+        std::cin >> std::ws;
+        if (std::cin.eof() && !std::cin.bad()) return 0;
+        if (!(std::cin>>n>>m>>k) || n<0 || n>limit || m<0 || k<0) return 2;
         Graph g{};
         Set live;
         for (int i=0; i<n; ++i) live.add(i);
@@ -139,5 +142,4 @@ int main() {
         bool found=g.possible(live,k);
         std::cout << (found?"SAT":"UNSAT") << ' ' << calls << std::endl;
     }
-    return std::cin.eof()?0:2;
 }

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Standalone zero-dependency exact-integer verifier for the 10 near-extremal
+Standalone zero-dependency exact-integer verifier for the 11 near-extremal
 no-three-in-line configurations analyzed in:
   "Local Augmentation and Linear Programming for Near-Extremal No-Three-in-Line Configurations"
   by Aleksandr Zakharov (December 23, 2026).
 
-Verifies for every RLE file in ../data/:
+Verifies for every RLE file in ../data/ and ../thomas/:
   1. Valid Life/ntil RLE header (x = n, y = n) and exact grid size n.
   2. Exact point count N, deficit Delta = 2n - N, coordinate bounds, and distinctness.
   3. Zero collinear triples T(S) = 0 via exact integer GCD reduced-direction check
@@ -29,6 +29,7 @@ EXPECTED_BOARDS = [
     ("C148",  "C148_n75_k148.rle",  75, 148, 2,  "29028d00e321"),
     ("F74_0", "F74_0_n75_k148.rle", 75, 148, 2,  "88548b69d099"),
     ("F74_1", "F74_1_n75_k148.rle", 75, 148, 2,  "1210ef0b677f"),
+    ("T148",  "T148.rle",           75, 148, 2,  "09ecc04d526c"),
     ("D90",   "D90_n90_k168.rle",   90, 168, 12, "e782120b4c19"),
     ("P90",   "P90_n90_k172.rle",   90, 172, 8,  "85d75cc7d5ec"),
     ("D92",   "D92_n92_k172.rle",   92, 172, 12, "e28b5d5af459"),
@@ -135,17 +136,16 @@ def verify_t0_exhaustive(pts, label):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Verify all 10 near-extremal RLE configurations.")
+    parser = argparse.ArgumentParser(description="Verify all 11 near-extremal RLE configurations.")
     parser.add_argument("--exhaustive", action="store_true",
                         help="Also run O(N^3) exhaustive cross-product triple check.")
     args = parser.parse_args()
 
     paper_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    data_dir = os.path.join(paper_dir, "data")
 
-    print(f"Verifying {len(EXPECTED_BOARDS)} RLE configurations in data ...")
+    print(f"Verifying {len(EXPECTED_BOARDS)} RLE configurations ...")
     for label, fname, n_exp, N_exp, delta_exp, sha12_exp in EXPECTED_BOARDS:
-        fpath = os.path.join(data_dir, fname)
+        fpath = os.path.join(paper_dir, "thomas" if label == "T148" else "data", fname)
         check(os.path.isfile(fpath), f"Missing file: {fpath}")
         n, pts = load_rle(fpath)
         N = len(pts)

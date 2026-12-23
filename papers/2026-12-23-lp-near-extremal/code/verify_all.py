@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check the exact certificates, archived solver records and English manuscript.
-Run replay_bnb.py and replay_forcing.py to repeat the exclusion searches.
+See REPRODUCE.md and thomas/README.md for the separate solver replays.
 """
 from itertools import combinations, product
 from functools import lru_cache
 import argparse
+import subprocess
 import glob
 import runpy
 from pathlib import Path
@@ -278,7 +279,7 @@ def suite1(loaded):
         n, pts = loaded[label]
         got = detect_sym(n, pts)
         check(got == exp, f"Symmetry mismatch on {label}: got {got}, expected {exp}")
-    print("  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!")
+    print("  [OK] Exact symmetry groups verified for the original ten boards (Table 1)!")
 
     exp_sec = {"C148": 6417, "F74_0": 6598, "F74_1": 6680}
     for label, exp_cnt in exp_sec.items():
@@ -746,8 +747,19 @@ def compare_bounds(proved, records):
             check(check_int(records[label][key])==bounds[key], f"{label} {key} mismatch")
 
 
+def check_dimensions(record, n, N):
+    for field,value in [('n',n),('N',N),('Delta',2*n-N)]:
+        check(check_int(record[field])==value, f'figure field {field}')
+
+
+def check_graph_summary(record, clique, n_colors):
+    check(check_int(record['omega_lb'])==clique, 'budget-eleven clique summary')
+    check(check_int(record['chi_ub'])==n_colors, 'budget-eleven coloring summary')
+    check(record['exact'] is True, 'budget-eleven status')
+
+
 def suite4(loaded, profiles):
-    print("\n=== SUITE 4: Compatibility Graphs G_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===")
+    print("\n=== SUITE 4: Compatibility Graphs Gamma_r(C_148) (r=2..11 Cliques, Colorings, & Exact Edges) ===")
     S_pts = loaded["C148"][1]
     S_set = set(S_pts)
     b_grid, _ = profiles["C148"]
@@ -907,11 +919,12 @@ def suite4(loaded, profiles):
                     edge_cnt += 1
                 elif pair_cost(pi, P11_list[j], 11) <= 11:
                     edge_cnt += 1
-    check(edge_cnt == 1002915, f"G_11(C_148) edge count mismatch: {edge_cnt} != 1002915")
-    print(f"  [OK] G_11(C_148): set(vertices)==P_11 (4,857), |E|={edge_cnt:,} exact, clique==P_5 (405), proper 405-coloring across all {same_pairs:,} same-color pairs!")
+    check(edge_cnt == 1002915, f"Gamma_11(C_148) edge count mismatch: {edge_cnt} != 1002915")
+    print(f"  [OK] Gamma_11(C_148): set(vertices)==P_11 (4,857), |E|={edge_cnt:,} exact, clique==P_5 (405), proper 405-coloring across all {same_pairs:,} same-color pairs!")
 
     # 4B. Verify gr_clique_bounds_C148.json for r = 2..10
     gr = json.load(open(os.path.join(REPO_ROOT, "certificates/gr_clique_bounds_C148.json")))["series"]
+    check_graph_summary(gr['11'],len(clique_pts),len(by_col))
     expected_omega = {2: (1, 1), 3: (1, 1), 4: (4, 4), 5: (7, 8), 6: (23, 23), 7: (37, 37), 8: (76, 77), 9: (126, 129), 10: (216, 250)}
     for r in range(2, 11):
         entry = gr[str(r)]
@@ -943,7 +956,7 @@ def suite4(loaded, profiles):
         if r in (9,10):
             bounds["verify"](
                 r, entry, ep, masks, pair_cost)
-    print("  [OK] G_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!")
+    print("  [OK] Gamma_r(C_148) for r=2..10: all cliques & supplied proper colorings independently verified!")
 
 
     # The 13-point set in Section 5 has no pair forcing a deletion.
@@ -1444,13 +1457,23 @@ def suite7(loaded, profiles, proved, stats):
     m_tab1 = re.search(r"\\label\{tab:master\}.*?\\bottomrule", tex, re.S)
     check(m_tab1 is not None, "Table 1 not found in lp_near_extremal_en.tex")
     tab1_body = m_tab1.group(0)
+    base = Path(REPO_ROOT,'thomas')
+    t_local = json.loads((base/'local.json').read_text())
+    t_core = json.loads((base/'core.json').read_text())
+    t_lp = json.loads((base/'thomas_lp.json').read_text())
+    t_board = load_rle(base/'T148.rle')
+    loaded = dict(loaded, T148=t_board)
+    profiles = dict(profiles, T148=compute_blocking_counts(*t_board))
+    check(detect_sym_t1(*t_board)=='C4', 'rotation group')
     t1_patterns = [
+        ("T148", r"\$T_\{148\}\$"),
         ("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$"),
         ("D90", r"\$\\Dboard\{90\}\$"), ("P90", r"\$\\Pboard\{90\}\$"),
         ("D92", r"\$\\Dboard\{92\}\$"), ("P92", r"\$\\Pboard\{92\}\$"),
         ("D94", r"\$\\Dboard\{94\}\$"), ("D96", r"\$\\Dboard\{96\}\$"), ("D98", r"\$\\Dboard\{98\}\$"),
     ]
     exp_sym_tex = {
+        "T148": "$C_4$",
         "C148": "trivial", "F74_0": "trivial", "F74_1": "trivial",
         "D90": "$C_4$", "P90": "trivial", "D92": "$C_4$", "P92": "trivial",
         "D94": "$C_4$", "D96": "$C_2$", "D98": "$C_4$",
@@ -1491,14 +1514,29 @@ def suite7(loaded, profiles, proved, stats):
         exp_sha12 = canonical_sha256(pts)[:12]
         check(m_sha is not None and m_sha.group(1) == exp_sha12,
               f"Table 1 SHA-256 mismatch {label}: {cols[8]} != {exp_sha12}")
-    print("  [OK] Table 1 numerical, symmetry and digest fields verified (10/10 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!")
+    print("  [OK] Table 1 numerical, symmetry and digest fields verified (11/11 rows: n, N, Delta, b_mean, b_max, |P2|/|P5|, sym, SHA-256)!")
 
     ulp = json.load(open(os.path.join(REPO_ROOT, "certificates/unified_support_lp_ax.json")))
     compare_bounds(proved, ulp)
+    for name in ulp:
+        check_dimensions(ulp[name],loaded[name][0],len(loaded[name][1]))
+    cyclic = json.loads(Path(REPO_ROOT,'certificates/cyclic_cores.json').read_text())
+    cyclic['T148'] = t_core['cyclic']
+    proved = dict(proved,T148={'lp_rho_lb':6,'r_sat':6})
+    ulp['T148'] = dict(proved['T148'],by_r={})
+    for r in range(2,8):
+        if r==2:
+            opt = 0
+        elif r==7:
+            opt = r+2
+        else:
+            rec = t_lp[str(r)]
+            opt = sum(w for p,w in rec['Y'])/rec['D']
+        ulp['T148']['by_r'][str(r)] = dict(k_LP_ax=opt,P_r=sum(b<=r for b in profiles['T148'][1]))
     m_tab2 = re.search(r"\\label\{tab:lp_n75\}.*?\\bottomrule", tex, re.S)
     check(m_tab2 is not None, "Table 2 not found in lp_near_extremal_en.tex")
     tab2_body = m_tab2.group(0)
-    for label, bpat in [("C148", r"\$C_\{148\}\$"), ("F74_0", r"\$F_\{74,0\}\$"), ("F74_1", r"\$F_\{74,1\}\$")]:
+    for label,bpat in t1_patterns[:4]:
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab2_body, re.M)
         check(row_m is not None, f"Table 2 row {label} not found")
         cols = [c.strip() for c in row_m.group(1).split("&")]
@@ -1515,17 +1553,18 @@ def suite7(loaded, profiles, proved, stats):
             exp_val_str = f"{ref['k_LP_ax']:.3f}"
             check(val_str == exp_val_str, f"Table 2 k_LP mismatch {label} r={r}: {val_str} != {exp_val_str}")
             check(pr_int == ref["P_r"], f"Table 2 |P_r| mismatch {label} r={r}: {pr_int} != {ref['P_r']}")
-    print("  [OK] Table 2: 18 entries agree with stored numerical values, support sizes and markers.")
+    print("  [OK] Table 2: 24 entries agree with stored numerical values, support sizes and markers.")
 
     anat = json.load(open(os.path.join(REPO_ROOT, "certificates/minimizer_anatomy_n75.json")))
     m_tab3 = re.search(r"\\label\{tab:dmin\}.*?\\bottomrule", tex, re.S)
     check(m_tab3 is not None, "Table 4 not found in lp_near_extremal_en.tex")
     tab3_body = m_tab3.group(0)
+    t_graph = runpy.run_path(str(Path(REPO_ROOT,'code/local_checks.py')))['graphs'](set(t_board[1]))
     for k in range(1, 9):
         row_re = re.search(rf"^\s*{k}\s*&([^\n]+?)\\\\", tab3_body, re.M)
         check(row_re is not None, f"Table 4 row k={k} not found")
         cols = [c.strip() for c in row_re.group(1).split("&")]
-        check(len(cols) == 6, f"Table 4 row k={k} col count != 6")
+        check(len(cols) == 8, f"Table 4 row k={k} col count != 8")
         for idx, bname in enumerate(["C148", "F74_0", "F74_1"]):
             if str(k) in anat[bname]:
                 rec = anat[bname][str(k)]
@@ -1536,15 +1575,21 @@ def suite7(loaded, profiles, proved, stats):
                       f"Table 4 (|V+|,|E|) mismatch {bname} k={k}")
             else:
                 check((bname,k)==("F74_1",8))
-                check(cols[2*idx:]==["13","(37, 30)"])
-    check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body,
+                check(cols[2*idx:2*idx+2]==["13","(37, 30)"])
+        entry = t_local['12']['best'][str(k)]
+        _,edges = t_graph(tuple(map(tuple,entry['A'])))
+        n_vertices = len(set(v for e in edges for v in e))
+        check(cols[6:]==[str(entry['d']), f'({n_vertices}, {len(edges)})'],f'T148 cost row {k}')
+    check(r"\rho(C_{148}) \ge 12" in tab3_body and r"\rho(F_{74,0}) \ge 13" in tab3_body and r"\rho(F_{74,1}) \ge 13" in tab3_body and r"\rho(T_{148}) \ge 13" in tab3_body,
           "Table 4 rho lower bounds mismatch")
-    print("  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (24 witness costs and graph sizes, stated radius bounds)!")
+    print("  [OK] Table 4 in lp_near_extremal_en.tex verified cell-by-cell (32 witness costs and graph sizes, stated radius bounds)!")
 
     im = json.load(open(os.path.join(REPO_ROOT, "certificates/inclusion_minimal_prop_cores_10boards.json")))["boards"]
     m_tab4 = re.search(r"\\label\{tab:forcing\}.*?\\bottomrule", tex, re.S)
     check(m_tab4 is not None, "Table 6 not found in lp_near_extremal_en.tex")
     tab4_body = m_tab4.group(0)
+    im['T148'] = dict(minimal_core_size=t_core['prefix']['size'],single_pt_partial_count=t_core['prefix']['partial'])
+    stats = dict(stats,T148=(t_core['rcrit'],t_core['best']['size'],t_core['c_pref'],t_core['g_pref'],t_core['prefix']['size']))
     for label, bpat in t1_patterns:
         row_m = re.search(rf"^\s*{bpat}\s*&([^\n]+?)\\\\", tab4_body, re.M)
         check(row_m is not None, f"Table 6 row {label} not found")
@@ -1557,10 +1602,12 @@ def suite7(loaded, profiles, proved, stats):
         check(lp==ulp[label]["lp_rho_lb"] and sat==ulp[label]["r_sat"])
         check(inc==im[label]["minimal_core_size"])
         radii = {"C148":12, "F74_0":13, "F74_1":13}
+        radii['T148'] = 13
         radii.update(runpy.run_path(str(Path(__file__).with_name("replay_bnb.py")))["LARGE"])
-        check(list(map(int,cols))==[n,N,delta,lp,radii[label],sat,crit,U,pref,gain,inc,
+        check(cols[-1]==(str(cyclic[label]["size"]) if label in cyclic else "--"), label)
+        check(list(map(int,cols[:-1]))==[n,N,delta,lp,radii[label],sat,crit,U,pref,gain,inc,
                                    im[label]["single_pt_partial_count"]],label)
-    print("  [OK] Table 6: ten rows, including search bounds and final partial counts.")
+    print("  [OK] Table 6: eleven rows, including cyclic cores and partial counts.")
 
     # Table 3 counts come from the cost histograms validated in suite 5.
     rows = tex.split(r"\label{tab:subsets}")[1].split(r"\bottomrule")[0]
@@ -1573,24 +1620,28 @@ def suite7(loaded, profiles, proved, stats):
     # Timings describe this run only. Match all case identifiers and node counts.
     events = Path(REPO_ROOT,"verification/timings.txt").read_text().splitlines()
     check(len(events)==100 and events[-1]=='All 99 exclusion searches returned UNSAT.')
+    t_events = (base/'timings.txt').read_text().splitlines()
+    check(len(t_events)==9)
     times = {}
-    for event in events[:-1]:
+    for event in events[:-1]+t_events:
         name,k,r,result,nodes,seconds = event.split()
         key = (name,int(r),int(k))
         check(result=='UNSAT' and key not in times and 0<=float(seconds)<math.inf)
         times[key] = (int(nodes),float(seconds))
     archived = json.loads(Path(REPO_ROOT,"verification/bnb.json").read_text())
+    archived += [dict(z,input='T148.txt') for z in json.loads((base/'exclusions.json').read_text())['records']]
     check({key:x[0] for key,x in times.items()} ==
           {(Path(z['input']).stem,z['r'],z['target_k']):z.get('nodes',0) for z in archived})
     rejected = {(Path(z['input']).stem,z['r'],z['target_k']):z.get('prune_mvc',0) for z in archived}
-    check(sum(z.get('prune_color',0) for z in archived)==1579 and '1,579' in tex)
-    check(sum(z.get('nodes',0) for z in archived)==76479151 and '76,479,151' in tex)
+    check(sum(z.get('prune_color',0) for z in archived[:99])==1579 and '1,579' in tex)
+    check(sum(z.get('nodes',0) for z in archived[:99])==76479151 and '76,479,151' in tex)
     timing_body = tex.split(r"\label{tab:times}")[1].split(r"\bottomrule")[0]
     for name,math_name,r,k in [('C148','C_{148}',11,8),('F74_0_emb_0_0','F_{74,0}',11,8),
-                                ('F74_0_emb_0_0','F_{74,0}',12,9),('F74_1_emb_0_0','F_{74,1}',12,8)]:
+                                ('F74_0_emb_0_0','F_{74,0}',12,9),('F74_1_emb_0_0','F_{74,1}',12,8),
+                                ('T148','T_{148}',12,9)]:
         nodes,seconds = times[name,r,k]
         check(f'$'+math_name+f'$ & $({r},{k})$ & {nodes:,} & {rejected[name,r,k]:,} & {seconds:.1f}'+r'\\' in timing_body, name)
-    print("  [OK] Table 3 subset counts, Table 5 runtimes and 99 archived node counts.")
+    print("  [OK] Table 3 subset counts, Table 5 runtimes and 108 archived node counts.")
 
 
     glp = json.load(open(os.path.join(REPO_ROOT, "certificates/global_lp_rational_cert_n75.json")))
@@ -1612,13 +1663,13 @@ def suite7(loaded, profiles, proved, stats):
     g11_c = json.load(open(os.path.join(REPO_ROOT, "certificates/g11_C148_405_cert.json")))
     lns_c = json.load(open(os.path.join(REPO_ROOT, "certificates/lns_and_polishing_summary.json")))
 
-    # Check omega(G_r) sequence r=2..9 and r=11 from gr_clique_bounds_C148.json
+    # Check omega(Gamma_r) sequence r=2..9 and r=11 from gr_clique_bounds_C148.json
     om_seq = ",\\, ".join(str(gr_c[str(r)]["omega_lb"]) for r in range(2, 10))
-    check(f"({om_seq})" in tex, f"omega(G_r) sequence ({om_seq}) missing from lp_near_extremal_en.tex")
+    check(f"({om_seq})" in tex, f"omega(Gamma_r) sequence ({om_seq}) missing from lp_near_extremal_en.tex")
     check(r"\omega(\Gamma_{11}(C_{148}))=\chi(\Gamma_{11}(C_{148}))=405" in tex
           and len(g11_c['clique_indices'])==405, 'omega at eleven')
     check(r"\omega(\Gamma_{10}(C_{148}))=216" in tex, 'bounds at ten')
-    check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "G_11 edge count missing from lp_near_extremal_en.tex")
+    check(f"{gr_c['11']['n_edges']:,}".replace(",", "{,}") in tex, "Gamma_11 edge count missing from lp_near_extremal_en.tex")
     col_cnts = defaultdict(int)
     for c_id in g11_c["coloring"]:
         col_cnts[c_id] += 1
@@ -1670,7 +1721,22 @@ def suite7(loaded, profiles, proved, stats):
     cyclic = json.loads(Path(REPO_ROOT,"certificates/cyclic_cores.json").read_text())
     for name in ('start','size'):
         check(','.join(str(cyclic[k][name]) for k in ('C148','F74_1','D90','P92','D94','D96')) in tex)
-    check("805 stalls" in tex and "74 partial cascades" in tex and "879 single" in tex)
+    removals = sum(x['minimal_core_size'] for x in im.values())
+    partial = sum(x['single_pt_partial_count'] for x in im.values())
+    check(f"{removals-partial} stalls" in tex and f"{partial} partial cascades" in tex and f"{removals} single" in tex)
+    g = t_lp['global']
+    sx,sy = (sum(w for p,w in g[z]) for z in ('X','Y'))
+    frac = Fraction(sx,sy-sx)
+    check(r'\tfrac{%d}{%d}'%(frac.numerator,frac.denominator) in tex, 'T148 global LP')
+    check(r'(M_3,M_4,M_5,M_6,M_7)=(13,10,7,7,7)' in tex, 'T148 tests')
+    check(r'\omega(\Gamma_{11}(T_{148}))=\chi(\Gamma_{11}(T_{148}))=444' in tex)
+    check('26 excluded neighborhoods' in tex and '325 pairs' in tex)
+    check('62 points' in tex and '25 synchronous rounds' in tex)
+    for t in (4,5,6,7):
+        row = t_local['11']['tests'][str(t)]['counts']
+        if t==4:
+            row = [row[str(k)] for k in range(4,12)]
+        check(r',\ '.join(f'{v:,}'.replace(',','{,}') for v in row) in tex, f'T148 order {t}')
     metadata = Path(REPO_ROOT,"arxiv/metadata.txt").read_text()
     abstract = tex.split(r"\begin{abstract}")[1].split(r"\end{abstract}")[0]
     check(abstract.split()==metadata.split("Abstract\n")[1].split(),"Abstract mismatch")
@@ -1678,7 +1744,7 @@ def suite7(loaded, profiles, proved, stats):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 10 strong forcing sets (time depends on hardware)")
+    ap.add_argument("--verify-cpsat", action="store_true", help="Also re-run CP-SAT INFEASIBLE proofs on all 11 strong forcing sets (time depends on hardware)")
     ap.add_argument("--cpsat-workers", type=int, default=1, help="Number of CP-SAT search workers when --verify-cpsat is enabled (default: 1)")
     ap.add_argument("--cpsat-timeout", type=float, default=120.0, help="Per-board CP-SAT timeout in seconds when --verify-cpsat is enabled (default: 120.0)")
     args = ap.parse_args()
@@ -1691,12 +1757,15 @@ def main():
     suite5(loaded)
     stats = suite6(loaded, profiles, verify_cpsat=args.verify_cpsat, cpsat_workers=args.cpsat_workers, cpsat_timeout=args.cpsat_timeout)
     suite7(loaded, profiles, proved, stats)
-    print(f"\nSeven suites completed in {time.time()-t0:.2f}s.")
+    subprocess.run([sys.executable,'-I','-B',str(Path(REPO_ROOT,'thomas/verify.py'))],check=True)
+    if args.verify_cpsat:
+        subprocess.run([sys.executable,'-I','-B','core.py','--cp-sat'],cwd=Path(REPO_ROOT,'thomas'),check=True)
+    print(f"\nSeven suites and T148 checks completed in {time.time()-t0:.2f}s.")
     print("Directly verified: geometry, explicit costs, rational inequalities, cliques, colorings and propagation.")
     print("Stored records only: exclusions, numerical LP table, historical summaries,")
     print("budget-ten independent-set exclusion and completeness of the t-set families.")
     print("Solver replays: branch-and-bound NOT RUN, GLOP NOT RUN, CP-SAT " +
-          ("10/10 INFEASIBLE" if args.verify_cpsat else "NOT RUN"))
+          ("11/11 INFEASIBLE" if args.verify_cpsat else "NOT RUN"))
 
 
 if __name__ == "__main__":

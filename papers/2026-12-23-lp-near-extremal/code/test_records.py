@@ -30,6 +30,17 @@ for key in bounds['C148']:
     reject(checks['compare_bounds'],bounds,other)
 print('Rejected 10 invalid RLE inputs and both single-field LP mutations.')
 
+dims = dict(n=75,N=148,Delta=2)
+checks['check_dimensions'](dims,75,148)
+for field in dims:
+    reject(checks['check_dimensions'],dict(dims,**{field:dims[field]+1}),75,148)
+summary = dict(omega_lb=405,chi_ub=405,exact=True)
+checks['check_graph_summary'](summary,405,405)
+for field in summary:
+    reject(checks['check_graph_summary'],dict(summary,**{field:False}),405,405)
+reject(checks['check_graph_summary'],dict(summary,omega_lb=404),405,405)
+print('Rejected inconsistent board dimensions, clique values and graph status.')
+
 # Compare the pruning, skip recursion and cover enumeration to brute force.
 from itertools import combinations
 from random import Random

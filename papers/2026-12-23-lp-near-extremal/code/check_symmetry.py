@@ -15,16 +15,18 @@ core = runpy.run_path(str(root/'code/verify_all.py'))
 check = core['check']
 boards = core['load_all_boards']()
 
+boards['T148']=core['load_rle'](root/'thomas/T148.rle')
+
 def orbit(key):
     n,pts = boards[key]
     return {frozenset((n-1-x if h else x,n-1-y if v else y)
                       for a,b in pts for x,y in [(b,a) if t else (a,b)])
             for h,v,t in product([False,True],repeat=3)}
 
-images = set.union(*(orbit(key) for key in ('C148','F74_0','F74_1')))
+images = set.union(*(orbit(key) for key in ('C148','F74_0','F74_1','T148')))
 overlaps = Counter(len(u&v) for u,v in combinations(images,2))
-check(len(images)==24 and sum(overlaps.values())==276 and max(overlaps)==9)
-print('24 distinct seeds. Pair counts for overlaps 0 through 9:',
+check(len(orbit('T148'))==2 and len(images)==26 and sum(overlaps.values())==325 and max(overlaps)==9)
+print('26 distinct seeds. Pair counts for overlaps 0 through 9:',
       [overlaps[i] for i in range(10)])
 for key,other,bound in [('D90','P90',162),('D92','P92',169)]:
     points = set(boards[key][1])

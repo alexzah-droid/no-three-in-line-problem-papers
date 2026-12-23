@@ -1,6 +1,8 @@
 """Regenerate the three manuscript figures from the accompanying records."""
 import json
 import os
+from fractions import Fraction
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -42,7 +44,7 @@ for r_ex in range(2,12):
     rec = gr_cert["series"][str(r_ex)]
     assert rec.get("exact") is True, f"gr_clique_bounds_C148.json r={r_ex} is not marked exact!"
 
-# Load all 10 strong forcing upper bounds directly from archived forcing certificates
+# The original ten tested subsets have separate forcing certificates.
 FORCING_FILES = {
     "C148":  "phase4/forcing_set_C148_size67.json",
     "F74_0": "phase4/forcing_set_F74_0_emb_0_0_size65.json",
@@ -61,28 +63,60 @@ for lbl, rel in FORCING_FILES.items():
     pts = fj.get("C_points") or fj.get("anchor_points") or fj.get("C_pts") or fj.get("forcing_set") or fj.get("points") or fj.get("C")
     forcing_ub[lbl] = len(pts)
 
+# T148 has exact rational witnesses. Reconstruct the plotted support-LP
+# objectives from their insertion weights, through the first saturation.
+thomas = Path(REPO_ROOT, "thomas")
+t_local = json.loads((thomas / "local.json").read_text())
+t_core = json.loads((thomas / "core.json").read_text())
+t_lp = json.loads((thomas / "thomas_lp.json").read_text())
+t_size = len((thomas / "T148.txt").read_text().splitlines())
+t_first = min(map(int, t_local["geometry"]["blockers"]))
+t_values = {r: Fraction(0) for r in range(2, t_first)}
+for r, cert in t_lp.items():
+    if r.isdigit():
+        t_values[int(r)] = Fraction(sum(w for _, w in cert["Y"]), cert["D"])
+t_sat = min(r for r, value in t_values.items() if value == r + 2*75 - t_size)
+ulp["T148"] = {
+    "N": t_size, "r_sat": t_sat,
+    "by_r": {str(r): {"k_LP_ax": float(value)} for r, value in t_values.items()},
+}
+min_anat["T148"] = t_local["12"]["best"]
+incl_min["boards"]["T148"] = {
+    "c_pref": t_core["c_pref"], "minimal_core_size": len(t_core["prefix"]["points"]),
+}
+forcing_ub["T148"] = len(t_core["best"]["points"])
+
 
 def save(fig,stem):
     for suffix in (".pdf",".png"):
         fig.savefig(os.path.join(FIG_DIR,stem+suffix),dpi=220)
     plt.close(fig)
 
-colors = ["#174b7a","#b44321","#16765f"]
-names = [r"$C_{148}$",r"$F_{74{,}0}$",r"$F_{74{,}1}$"]
-keys = ["C148","F74_0","F74_1"]
+
+def series_plot(ax, x, y, marker, ink, title, size=4):
+    # Keep every data point above crossing lines, including ties.
+    ax.plot(x, y, lw=.9, color=ink, zorder=2)
+    ax.plot(x, y, ls="none", marker=marker, ms=size, mec="white",
+            mew=.4, color=ink, label=title, zorder=3)
+
+
+colors = ["#174b7a","#b44321","#16765f","#7845a5"]
+names = [r"$C_{148}$",r"$F_{74{,}0}$",r"$F_{74{,}1}$",r"$T_{148}$"]
+keys = ["C148","F74_0","F74_1","T148"]
+markers = "os^D"
 
 # Stop at first saturation. Separate the seven larger boards vertically.
 fig,(a,b)=plt.subplots(1,2,figsize=(6.1,2.77),gridspec_kw={"width_ratios":[1,1.08]})
 fig.subplots_adjust(left=.085,right=.97,bottom=.18,top=.88,wspace=.37)
-for key,title,ink,dx,m in zip(keys,names,colors,[-.14,0,.14],"os^"):
+for key,title,ink,dx,m in zip(keys,names,colors,[-.30,-.10,.10,.30],markers):
     row = ulp[key]
     r = np.arange(2,row["r_sat"]+1)
     excess = [row["by_r"][str(i)]["k_LP_ax"]-i for i in r]
-    a.plot(r+dx,excess,marker=m,ms=4,lw=1,color=ink,label=title)
-a.axhline(1,ls="--",lw=.8,color="#777777")
-a.axhline(2,ls=":",lw=.8,color="#333333")
+    series_plot(a, r+dx, excess, m, ink, title)
+a.axhline(1,ls="--",lw=.8,color="#777777",zorder=1)
+a.axhline(2,ls=":",lw=.8,color="#333333",zorder=1)
 a.set(xticks=range(2,8),xlabel=r"Budget $r$",ylabel=r"LP excess over $r$",
-      title=r"(a) Excess on $G_{75}$",ylim=(-2,2.35))
+      title=r"(a) Excess on $G_{75}$",ylim=(-2.22,2.35))
 a.legend(loc="lower right",frameon=False,handlelength=1.3)
 large=["D90","P90","D92","P92","D94","D96","D98"]
 for j,key in enumerate(large):
@@ -102,19 +136,20 @@ for sp in b.spines.values():
 save(fig,"fig1_lp_saturation")
 
 fig,(a,b)=plt.subplots(1,2,figsize=(6.1,3.15))
-fig.subplots_adjust(left=.08,right=.985,bottom=.27,top=.89,wspace=.35)
+fig.subplots_adjust(left=.08,right=.985,bottom=.29,top=.89,wspace=.35)
 ks=np.arange(1,9)
-for key,name,ink,dx,m in zip(keys,names,colors,[-.19,0,.19],"os^"):
-    a.plot(ks+dx,[min_anat[key][str(k)]["d"] for k in ks],color=ink,marker=m,ms=4,lw=1,label=name)
+for key,name,ink,dx,m in zip(keys,names,colors,[-.36,-.12,.12,.36],markers):
+    series_plot(a, ks+dx, [min_anat[key][str(k)]["d"] for k in ks], m, ink, name)
 a.plot(ks,ks,":",color="#555555",lw=.9,label=r"$d=k$")
 a.set(xticks=ks,xlabel=r"Insertions $k$",ylabel=r"Minimum deletions",title=r"(a) Exact costs on $G_{75}$",ylim=(0,14))
-a.legend(ncol=2,loc="upper center",bbox_to_anchor=(.5,-.22),frameon=False)
+a.legend(ncol=3,loc="upper center",bbox_to_anchor=(.5,-.195),frameon=False,
+         handlelength=1.1,handletextpad=.45,columnspacing=1.1)
 rs=np.arange(2,12)
 joint=[max(k for k in ks if min_anat["C148"][str(k)]["d"]<=r) for r in rs]
-b.plot(rs-.18,joint,"o-",ms=4,lw=1,color=colors[0],label="Joint")
+series_plot(b, rs-.18, joint, "o", colors[0], "Joint", size=4.5)
 b.plot(rs,rs+ulp["C148"]["Delta"],"--",lw=1,color="#333333",label="Row bound")
 series=gr_cert["series"]
-b.plot(rs+.18,[series[str(r)]["omega_lb"] for r in rs],"s-",ms=3.6,lw=1,color=colors[1],label="Clique")
+series_plot(b, rs+.18, [series[str(r)]["omega_lb"] for r in rs], "s", colors[1], "Clique")
 for r,x,y in [(9,5.25,92),(10,6.1,315)]:
     value=series[str(r)]["omega_lb"]
     b.annotate(str(value),xy=(r+.18,value),xytext=(x,y),fontsize=8.5,
@@ -123,7 +158,7 @@ omega=series["11"]["omega_lb"]
 for y,ink in [(omega,colors[1]),(joint[-1],colors[0]),(11+ulp["C148"]["Delta"],"black")]:
     b.text(11.48,y,str(y),va="center",color=ink,fontsize=8.5)
 b.set(yscale="log",xticks=rs,xlim=(1.5,12.85),ylim=(.75,750),title=r"(b) Bounds on $C_{148}$",xlabel=r"Budget $r$",ylabel="Set size (log scale)")
-b.legend(ncol=2,loc="upper center",bbox_to_anchor=(.5,-.22),frameon=False,columnspacing=1.1,handlelength=1.4)
+b.legend(ncol=2,loc="upper center",bbox_to_anchor=(.5,-.195),frameon=False,columnspacing=1.1,handlelength=1.4)
 for ax in (a,b):
     ax.grid(axis="y")
 save(fig,"fig2_dmin_and_clique_gap")
@@ -151,7 +186,7 @@ ax2.set_xticklabels([lbl for _, lbl in board_specs], fontsize=9)
 ax2.set_ylabel(r"Fraction of $N$ (%)")
 
 ax2.set_ylim(38, 98)
-ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3, frameon=False,
+ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=False,
            framealpha=0.95, edgecolor="#cccccc", columnspacing=0.8)
 
 save(fig,"fig3_forcing_cliff_and_scaling")

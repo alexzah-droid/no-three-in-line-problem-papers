@@ -1,4 +1,5 @@
 2908 independent-set decisions checked
+Accepted 5 clean endings and rejected 12 malformed final records.
 Pair costs: [(6, 4), (7, 251), (8, 3063), (9, 13679), (10, 21378), (11, 1246)]
 Graph and target SHA-256: a8055a78cdaea0d3a7c38f4b39723aa61a0f504c0611929fa8547c52036db02a
 Independent set of size 94: UNSAT calls: 29490801
