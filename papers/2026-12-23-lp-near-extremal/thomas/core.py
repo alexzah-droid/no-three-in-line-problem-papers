@@ -158,7 +158,7 @@ def replay(pts, source):
                 prefix=prefix, start=j, cyclic=cyclic, best=certify(best), forcing=forcing)
 
 
-def cp_sat(pts, seed, workers=1, timeout=120.0):
+def cp_sat(pts, seed, workers=1, timeout=120.0, linearization_level=2):
     from ortools.sat.python import cp_model
     # Alternative-completion model. Rebuild the eligible cells by checking
     # directions to all seed points, independently of the secant routine.
@@ -204,7 +204,7 @@ def cp_sat(pts, seed, workers=1, timeout=120.0):
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = workers
     solver.parameters.random_seed = 1
-    solver.parameters.linearization_level = 2
+    solver.parameters.linearization_level = linearization_level
     solver.parameters.max_time_in_seconds = timeout
     status = solver.solve(model)
     print("CP-SAT", len(core), len(candidates), solver.status_name(status))
