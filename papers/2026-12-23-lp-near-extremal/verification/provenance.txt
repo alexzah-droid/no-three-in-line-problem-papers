@@ -1,0 +1,6 @@
+431023 F74_0 all 148 coordinates agree
+431024 F74_1 all 148 coordinates agree
+5537561
+Catalogue matches all eight source boards plus the orbit and crop sources.
+3834f5d
+Catalogue matches all eight source boards plus the orbit and crop sources.

@@ -1,3 +1,32 @@
+
+=== SUITE 1: Coordinates, T(S)=0, SHA-256, Table 1 Profiles & Near-Twin Rotations ===
+  [OK] C148 : n=75, N=148, sha=29028d00e321, b_mean=8.68, b_max=19, |P2|=4, |P5|=405
+  [OK] F74_0: n=75, N=148, sha=88548b69d099, b_mean=9.09, b_max=17, |P2|=2, |P5|=338
+  [OK] F74_1: n=75, N=148, sha=1210ef0b677f, b_mean=9.10, b_max=18, |P2|=4, |P5|=330
+  [OK] D90  : n=90, N=168, sha=e782120b4c19, b_mean=8.46, b_max=18, |P2|=12, |P5|=900
+  [OK] P90  : n=90, N=172, sha=85d75cc7d5ec, b_mean=8.83, b_max=86, |P2|=22, |P5|=643
+  [OK] D92  : n=92, N=172, sha=e28b5d5af459, b_mean=8.47, b_max=18, |P2|=4, |P5|=872
+  [OK] P92  : n=92, N=174, sha=cb936d10361d, b_mean=8.64, b_max=87, |P2|=18, |P5|=693
+  [OK] D94  : n=94, N=180, sha=1eea53fbedb3, b_mean=8.88, b_max=18, |P2|=8, |P5|=620
+  [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
+  [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
+  [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
+  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
+
+=== SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===
+  [OK] All 10 expected rational dual certificates verified in exact Fraction arithmetic!
+  [OK] All 32 exact rational duals verified for n >= 90 (Table 6 LP rho >= 4/5 from rational inequalities)!
+  [OK] C148 : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=7.799353 < 8)
+  [OK] F74_0: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.236942 < 7)
+  [OK] F74_1: exact rational saturation at r_sat=6 (primal r_sat & x=1 exact; dual(r_sat-1)=6.088865 < 7)
+  [OK] D90  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=17.542161 < 19)
+  [OK] P90  : exact rational saturation at r_sat=7 (primal r_sat & x=1 exact; dual(r_sat-1)=11.913838 < 14)
+  [OK] D92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=19.546812 < 20)
+  [OK] P92  : exact rational saturation at r_sat=9 (primal r_sat & x=1 exact; dual(r_sat-1)=17.356712 < 18)
+  [OK] D94  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.778852 < 15)
+  [OK] D96  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.503068 < 15)
+  [OK] D98  : exact rational saturation at r_sat=8 (primal r_sat & x=1 exact; dual(r_sat-1)=13.549076 < 15)
 C148 0 0 0.00000000
 C148 1 0 0.00000000
 C148 2 4 1.00000000

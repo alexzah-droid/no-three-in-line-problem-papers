@@ -1,0 +1,5 @@
+G4: 72/72 decisions agree with direct enumeration. SAT witnesses checked.
+C148: 10/10 decisions agree with the independent pair and triple test.
+Rejected eight malformed coordinate files and five invalid arguments.
+Rejected 10 invalid RLE inputs and both single-field LP mutations.
+1080 clique threshold checks on 180 small graphs agree with direct enumeration.

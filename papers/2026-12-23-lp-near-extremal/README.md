@@ -10,6 +10,8 @@ The 24 minimum deletion costs for one through eight insertions on the three boar
 
 A configuration of 149 or 150 points could share at most 136 points with any symmetry image of C148 and at most 135 with any image of either embedded solution. The [overlap check](code/check_symmetry.py) enumerates 24 distinct images and checks all 276 pairs. The largest intersection between different seeds is nine.
 
+For pairwise compatibility on C148, the maximum clique size at budget nine is **126**. At ten the certified interval is **[216, 232]**. The upper endpoint uses a cover after pruning. On the larger boards the cropped witnesses give radius intervals [10, 158] for D90 and [10, 164] for D92.
+
 ## Start here
 
 From this directory, verify the files, run the standard-library checks and create a source bundle in a fresh directory.
@@ -19,17 +21,19 @@ sha256sum -c MANIFEST.sha256
 python3 -I -B code/verify_rle.py --exhaustive
 python3 -I -B code/verify_all.py
 python3 -I -B code/check_symmetry.py
+python3 -I -B code/test_records.py
 OUT=$(mktemp -d)
 python3 -I -B code/package_arxiv.py "$OUT/lp_near_extremal_arxiv.tar.gz"
 ~~~
 
 On macOS use `shasum -a 256 -c MANIFEST.sha256`. The source bundle contains the English manuscript with embedded bibliography and three vector figures. All four files are in this directory tree. The [metadata](arxiv/metadata.txt) is for manual entry. No upload is performed.
 
-The standard checks verify feasibility, explicit costs, rational inequalities and propagation. They also compare all four tables with the records. The [solver instructions](REPRODUCE.md) repeat 99 exclusion searches, ten uniqueness tests and the numerical LP calculations. Reading a recorded status alone cannot establish infeasibility.
+The standard checks verify feasibility, explicit costs, rational inequalities and propagation. They also compare all six tables with the records. The [solver instructions](REPRODUCE.md) repeat 99 exclusion searches, ten uniqueness tests and the numerical LP calculations. Reading a recorded status alone cannot establish infeasibility.
 
 ## Evidence
 
 - [Two cyclic minimizers and three compatibility examples](certificates/local_examples.json) include explicit insertions, deletion witnesses, cycles and subset-cost distributions. [Independent cover checks](code/local_checks.py) branch on edge endpoints and reconstruct the 32-point example.
+- [Clique certificates](certificates/gr_clique_bounds_C148.json) and the [budget-nine and ten checker](code/clique_bounds.py) supplement the 405-color certificate at budget eleven. Suite 4 runs these tests.
 - [Phase 2](phase2/) and [phase 3](phase3/) contain earlier exclusion records and 23 forest representatives. The 24th table entry uses the `F74_1` witness in `local_examples.json`.
 - [Rational LP certificates](certificates/) and the [comparison of line models](verification/line-comparison.txt) distinguish the axial relaxation from the full model. The [phase 7 data dictionary](phase7/README.md) explains historical values and indexing.
 - [Phase 4](phase4/) and [phase 7](phase7/) contain fixed subsets and propagation records. The [92-point subset on P92](certificates/forcing_set_P92_size92.json) is stored separately.
@@ -59,8 +63,8 @@ The C++ solver reads whitespace-separated coordinates (`x y`), one pair per line
 
 ## Provenance
 
-The two embedded solutions use the orientation in the [C148 note](../crystal-75-c148/c148_en.tex), with zero offset. Their identifiers in Flammenkamp's `all_known_solutions` snapshot are one-based lines 431,023 and 431,024. The SHA-256 reported in that note is `40951f87a20bc206462bdd531f55c85a1ef0616e13dae857cf6afd141cbee8a0`. This identifies the cited snapshot. The checker works directly from the supplied coordinates.
+The two embedded solutions use the orientation in the [C148 note](../crystal-75-c148/c148_en.tex), with zero offset. Their identifiers in Flammenkamp's `all_known_solutions` snapshot are one-based lines 431,023 and 431,024. The SHA-256 reported in that note is `40951f87a20bc206462bdd531f55c85a1ef0616e13dae857cf6afd141cbee8a0`. This identifies the cited snapshot. The [optional archive check](code/check_archive.py) verified the digest and both decoded records. The remaining computations use the supplied coordinates directly.
 
-In the [pinned catalogue](https://github.com/ThomasPrellberg/ntil/blob/5537561d6a5e891808a0e0b4fa58a826c81aff73/data/records.json), transpose the record at 74 to obtain `F74_0`. Direct records at 90, 92, 94, 96 and 98 need no change. Extend the boards of side 89 and 91 by an empty right column and bottom row for `P90` and `P92`. The catalogue credits kiro_conic for the direct boards at 90 and 92, JackYBT (Gemini and Codex) for the other five, and Harrison Green for the 80-square seed in Appendix B.
+In the [pinned catalogue](https://github.com/ThomasPrellberg/ntil/blob/5537561d6a5e891808a0e0b4fa58a826c81aff73/data/records.json), transpose the record at 74 to obtain `F74_0`. Direct records at 90, 92, 94, 96 and 98 need no change. Extend the boards of side 89 and 91 by an empty right column and bottom row for `P90` and `P92`. The catalogue credits Thomas Prellberg at side 74, kiro_conic for the direct boards at 90 and 92, JackYBT (Gemini and Codex) for the other five and the [95-square source](phase7/source95.rle), and Harrison Green for the historical 80-square seed.
 
-We compared the source records with the [23 December snapshot](https://github.com/ThomasPrellberg/ntil/tree/3834f5d2da1010ee143f48594851db405c1d09c5). All eight source boards and the 80-square seed agree. The [companion note on 35 lower bounds](../ntil-tabu-records/) gives the same catalogue bounds for the six sides considered here. In particular 148 at side 75 follows by padding the side-74 record. It is not a proof of maximality.
+We compared the source records with the [23 December snapshot](https://github.com/ThomasPrellberg/ntil/tree/3834f5d2da1010ee143f48594851db405c1d09c5). The eight source boards, the 80-square seed and the side-95 crop source agree. The [companion note on 35 lower bounds](../ntil-tabu-records/) gives the same catalogue bounds for the six sides considered here. In particular 148 at side 75 follows by padding the side-74 record. It is not a proof of maximality.

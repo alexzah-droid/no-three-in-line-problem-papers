@@ -1,5 +1,5 @@
 {
-  "description": "Reproducible per-trial log of C4-orbit LNS on padded n=80 -> n in {82,84,86} (cand_orbs <= 350 filter, 10s CP-SAT cap), companion D88 C4-LNS (8s CP-SAT cap), and CP-SAT polishing summaries.",
+  "description": "Archived outcomes and reconstructible incumbent geometry for padded trials of C4-orbit LNS on padded n=80 -> n in {82,84,86} (cand_orbs <= 350 filter, 10s CP-SAT cap), companion D88 C4-LNS (8s CP-SAT cap), and CP-SAT polishing summaries.",
   "c4_lns_padded_summary_by_keep": {
     "26": {
       "keep_m": 26,
@@ -9,7 +9,7 @@
       "cand_max": 47,
       "optimal_trapped": 9,
       "alt_160": 0,
-      "time_limit": 0,
+      "feasible_without_optimality_proof": 0,
       "unknown": 0,
       "too_wide": 0,
       "max_new_orbits": 0
@@ -22,7 +22,7 @@
       "cand_max": 204,
       "optimal_trapped": 6,
       "alt_160": 0,
-      "time_limit": 3,
+      "feasible_without_optimality_proof": 3,
       "unknown": 0,
       "too_wide": 0,
       "max_new_orbits": 2
@@ -35,7 +35,7 @@
       "cand_max": 313,
       "optimal_trapped": 0,
       "alt_160": 0,
-      "time_limit": 9,
+      "feasible_without_optimality_proof": 9,
       "unknown": 0,
       "too_wide": 0,
       "max_new_orbits": 17
@@ -48,7 +48,7 @@
       "cand_max": 428,
       "optimal_trapped": 0,
       "alt_160": 0,
-      "time_limit": 1,
+      "feasible_without_optimality_proof": 1,
       "unknown": 0,
       "too_wide": 8,
       "max_new_orbits": 18
@@ -61,7 +61,7 @@
       "cand_max": 831,
       "optimal_trapped": 0,
       "alt_160": 0,
-      "time_limit": 0,
+      "feasible_without_optimality_proof": 0,
       "unknown": 0,
       "too_wide": 9,
       "max_new_orbits": 0
@@ -74,7 +74,7 @@
       "cand_max": 1155,
       "optimal_trapped": 0,
       "alt_160": 0,
-      "time_limit": 0,
+      "feasible_without_optimality_proof": 0,
       "unknown": 0,
       "too_wide": 9,
       "max_new_orbits": 0

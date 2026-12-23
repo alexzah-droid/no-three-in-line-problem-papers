@@ -10,7 +10,9 @@ seed = core['load_rle'](root/'phase7/green80.rle')[1]
 core['verify_t0'](80,seed)
 trials = json.loads((root/'certificates/lns_and_polishing_summary.json').read_text())
 solved = 0
-for t in trials['c4_lns_padded_trials']:
+rows = trials['c4_lns_padded_trials']
+check(len(rows)==54)
+for t in rows:
     n = t['n']
     h = n//2
     shift = h-40
@@ -36,4 +38,4 @@ for t in trials['c4_lns_padded_trials']:
     core['verify_t0'](n,sorted(points))
     solved += 1
 check(solved==28 and len(trials['c4_lns_D88_trials'])==15)
-print('54 retained sets and candidate counts, 28 valid incumbents. No optimality replay.')
+print(f'{len(rows)} retained sets and candidate counts, {solved} valid incumbents. D88: 15 rows counted only. No optimality replay.')

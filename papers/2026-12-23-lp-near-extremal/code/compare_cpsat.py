@@ -44,6 +44,8 @@ def solve(r,k):
     status = solver.solve(model)
     print(r,k,len(candidates),solver.status_name(status),
           f'{solver.wall_time:.3f}',f'{monotonic()-start:.3f}',flush=True)
+    if status == cp_model.UNKNOWN:
+        print('Inconclusive at this time limit.',flush=True)
     if status not in (cp_model.INFEASIBLE,cp_model.UNKNOWN):
         raise RuntimeError('Unexpected CP-SAT result')
 

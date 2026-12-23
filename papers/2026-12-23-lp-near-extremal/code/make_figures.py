@@ -40,8 +40,8 @@ s12 = json.load(open(os.path.join(REPO_ROOT, "phase7/step1_2a_results.json")))
 examples = json.load(open(os.path.join(REPO_ROOT, "certificates/local_examples.json")))
 min_anat["F74_1"]["8"] = {"d": len(examples["F74_1"]["R"])}
 
-# Verify exact-search completion flags for r=2..8 and r=11 before plotting as exact
-for r_ex in [2, 3, 4, 5, 6, 7, 8, 11]:
+# Verify exact-search completion flags for r=2..9 and r=11 before plotting as exact
+for r_ex in [2, 3, 4, 5, 6, 7, 8, 9, 11]:
     rec = gr_cert["series"][str(r_ex)]
     assert rec.get("exact") is True, f"gr_clique_bounds_C148.json r={r_ex} is not marked exact!"
 
@@ -117,11 +117,13 @@ joint=[max(k for k in ks if min_anat["C148"][str(k)]["d"]<=r) for r in rs]
 b.plot(rs-.10,joint,"o-",ms=4,lw=1,color=colors[0],label="Joint")
 b.plot(rs,rs+ulp["C148"]["Delta"],"--",lw=1,color="#333333",label="Row bound")
 series=gr_cert["series"]
-b.plot(rs[:7]+.10,[series[str(r)]["omega_lb"] for r in rs[:7]],"s-",ms=3.6,lw=1,color=colors[1],label="Clique")
-for r,xy in [(9,(3.4,140)),(10,(4.9,360))]:
-    lo,hi=(series[str(r)][k] for k in ("omega_lb","chi_ub"))
-    b.plot([r,r],[lo,hi],marker="_",lw=1.8,color=colors[1])
-    b.annotate(f"[{lo}, {hi}]",xy=(r,(lo+hi)/2),xytext=xy,fontsize=8.5,arrowprops=dict(arrowstyle="-",lw=.55))
+b.plot(rs[:8]+.10,[series[str(r)]["omega_lb"] for r in rs[:8]],"s-",ms=3.6,lw=1,color=colors[1],label="Clique")
+b.annotate("126",xy=(9.1,126),xytext=(5.4,126),fontsize=8.5,
+           arrowprops=dict(arrowstyle="-",lw=.55))
+lo,hi=(series["10"][k] for k in ("omega_lb","omega_ub"))
+b.plot([10,10],[lo,hi],marker="_",lw=1.8,color=colors[1])
+b.annotate(f"[{lo}, {hi}]",xy=(10,(lo+hi)/2),xytext=(4.6,360),fontsize=8.5,
+           arrowprops=dict(arrowstyle="-",lw=.55))
 omega=series["11"]["omega_lb"]
 b.scatter([11],[omega],marker="s",color=colors[1],s=15)
 for y,ink in [(omega,colors[1]),(joint[-1],colors[0]),(11+ulp["C148"]["Delta"],"black")]:
@@ -155,7 +157,7 @@ pref_pct = [100.0 * pref / ulp[k]["N"] for k, _, pref in board_specs]
 ax2.set_axisbelow(True)
 ax2.grid(True, axis="y")
 for i in range(len(board_specs)):
-    ax2.plot([xb[i], xb[i]], [min(fc_pct[i], min_pct[i]), pref_pct[i]], color="#cfd8dc", linewidth=1.3, zorder=2)
+    ax2.plot([xb[i], xb[i]], [min_pct[i], pref_pct[i]], color="#cfd8dc", linewidth=1.3, zorder=2)
 
 # Small horizontal offsets (-0.14 for U(S), +0.14 for c_inc) + hollow triangle so nearby values (e.g. F74_0 65 vs 64, P90 90 vs 92) remain distinct
 ax2.scatter(xb,        pref_pct, color="#c62828", marker="s", s=26, zorder=4, label=r"Prefix $c_{\mathrm{pref}}/N$")
