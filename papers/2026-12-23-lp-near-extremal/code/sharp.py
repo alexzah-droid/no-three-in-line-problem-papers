@@ -2,7 +2,7 @@
 from collections import defaultdict
 
 
-def survivors(full=False):
+def survivors(full=False, *, use_six_bound=True):
     for h in range(16):
         for m in range(16 - h, (77 - 5*h)//2 + 1):
             s = m + h - 16
@@ -15,7 +15,7 @@ def survivors(full=False):
                     L = 2*(20*x + 13*y + 7*z - 35*s)
                     # R = a + b + c + 2r. A negative R gives an empty range.
                     for r in range(R//2 + 1):
-                        if s == 6 and r > 2*h:
+                        if use_six_bound and s == 6 and r > 2*h:
                             continue
                         q = R - 2*r
                         for a in range(min(5*x, q) + 1):
@@ -47,6 +47,18 @@ def survivors(full=False):
 
 def main():
     profiles = defaultdict(set)
+    tuples = list(survivors(full=True))
+    relaxed = list(survivors(use_six_bound=False))
+    counts = len(tuples), len(relaxed), len({profile for profile, _ in relaxed})
+    if counts != (175, 375, 13):
+        raise ValueError(f"Unexpected enumeration counts {counts}")
+    special = [(e, f, 3*z-c-e-f, a, c, b, r)
+               for h, s, x, y, z, e, f, a, b, c, r in tuples
+               if (x, y, z) == (0, 15, 8)]
+    if sorted(special) != sorted((0, 24, 0, 0, 0, 14-2*r, r) for r in range(3, 8)):
+        raise ValueError("Unexpected exceptional tuples")
+    print("Tuples", counts[0])
+    print("Without the s=6 bound:", counts[1], "tuples in", counts[2], "profiles")
     for profile, e in survivors():
         profiles[profile].add(e)
     print("h m s x y z | e")

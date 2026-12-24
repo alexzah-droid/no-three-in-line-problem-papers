@@ -1,0 +1,4 @@
+T148 58 SHA-256 c322a58f15d2656b548e4e63285ea71271820f40feb17aab9515cb805de0f083
+Candidates 950, outside 860, closure 60 rounds [[(24, 69), (50, 5)]]
+No alternative at size 148. DFS calls 151061
+CP-SAT 58 950 INFEASIBLE

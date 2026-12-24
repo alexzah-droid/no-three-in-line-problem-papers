@@ -63,13 +63,13 @@
 \begin{abstract}
 How many points of a no-three-in-line configuration must one remove before it can grow?
 For four sets of 148 points on the $75\times75$ grid we compute the minimum deletion costs for one through eight insertions. None of the four sets can be improved by deleting at most twelve points.
-On an asymmetric set and a quarter-turn symmetric set, eleven deletions permit at most seven simultaneous insertions. Allowing separate deletions for each four-subset admits sets of 13 and 10 points, respectively, even without imposing the row bound. Testing every six-subset gives the correct maximum on both boards. On the first board it accepts 59 infeasible seven-sets in addition to the 169 feasible ones. On the second it identifies exactly the 24 feasible seven-sets. More generally, if every six-subset of seven proposed insertions costs at most eleven deletions, fifteen deletions always suffice for all seven, and this bound is sharp. For full configurations on grids of sides 8 through 10 the exact worst case is fourteen. We also exhibit 59 points that uniquely determine the symmetric configuration among all valid sets of size 148.
+On an asymmetric set and a quarter-turn symmetric set, eleven deletions permit at most seven simultaneous insertions. Allowing separate deletions for each four-subset admits sets of 13 and 10 points, respectively, even without imposing the row bound. Testing every six-subset gives the correct maximum on both boards. On the first board it accepts 59 infeasible seven-sets in addition to the 169 feasible ones. On the second it identifies exactly the 24 feasible seven-sets. More generally, if every six-subset of seven proposed insertions costs at most eleven deletions, fifteen deletions always suffice for all seven, and this bound is sharp. Under the same six-subset hypothesis, the largest cost of seven insertions on full configurations ($2n$ points) is 13 at $n=7$ and 14 at $n=8,9,10$. On configurations of $2n-2$ points it is 14 at $n=8,9$. We also exhibit 58 points that uniquely determine the symmetric configuration among all valid sets of size 148.
 For eleven configurations we certify the first budget from which a support-restricted linear program attains the row bound at every integer budget through the configuration size. Restoring all omitted line constraints preserves all eleven thresholds, although it can change an optimum below saturation. Whether 149 points in general position exist on the $75\times75$ grid remains open.
 \end{abstract}
 
 \noindent\textbf{Keywords.} No-three-in-line problem, local search, vertex cover, linear programming.\\
 \textbf{MSC 2020.} 52C10, 05C69, 90C05.\\
-\textbf{Data and code.} \href{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/fe3aea492d68b3e80371ec3134b9d373f0c0935d/papers/2026-12-23-lp-near-extremal}{GitHub, \texttt{2026-12-23-lp-near-extremal} (commit \texttt{fe3aea492d})}
+\noindent\textbf{Data and code.} \href{https://github.com/alexzah-droid/no-three-in-line-problem-papers/tree/c302ee66a00125b557abd48624b95030739c545b/papers/2026-12-23-lp-near-extremal}{GitHub, \texttt{2026-12-23-lp-near-extremal} (commit \texttt{c302ee66a0})}
 
 \section{Introduction}
 
@@ -80,20 +80,20 @@ We study the cost of improving a \emph{given} configuration. Our four examples o
 \paragraph{Related work.}
 The modular parabola of Erd\H{o}s, recorded by Roth~\cite{roth1951}, and the construction of Hall, Jackson, Sudbery and Wild~\cite{hall1975} concern the asymptotic size of large sets. For the wavefront method and subsequent numerical bounds with their verification status, see~\cite{progress,prellberg_wavefront}. The Guy--Kelly prediction~\cite{guykelly1968} remains conjectural after correction of the error identified by G\'abor Ellmann in 2004~\cite{kudriashov2026,voutier2026}. We use no asymptotic estimate in the finite searches.
 
-Nagy, Nagy and Woodroofe~\cite{extensible} study how a single infinite set can grow across nested grids. Aichholzer, Eppstein and Hainzl~\cite{dominating} ask how few points suffice to cover a grid by secants. We fix both the grid and the initial set. Secants also underlie the sieve of \path{cedar_conics}~\cite{cedar_conics}. For orbit searches see~\cite{kiro}.
+Nagy, Nagy and Woodroofe~\cite{extensible} study how a single infinite set can grow across nested grids. Aichholzer, Eppstein and Hainzl~\cite{dominating} ask how few points suffice to cover a grid by secants. We fix both the grid and the initial set. The secant-count sieve of \path{cedar_conics}~\cite{cedar_conics} restricts candidate insertions at budget $r$ to the set we call $P_r(S)$. We use it in the support relaxation and compatibility searches. For orbit searches see~\cite{kiro}.
 
 The matching of blockers, the vertex-cover formula for a prescribed repair and its two-point specialization appear in \path{athanor_lab} and Kudriashov~\cite[Sections 3.1--3.3]{repairs}. For a submaximum set, our radius equals their \emph{direct improvement depth}~\cite[Eq.~(2.3)]{repairs}. Their path deficit measures temporary loss along a sequence of moves to a maximum set. They also exhibit a triangle for a prescribed three-point repair. Here a five-cycle occurs at the global minimum cost over all seven-point insertions on $C_{148}$.
 
-With occupancy variables $z_s=1-x_s$ and $z_p=y_p$, our global model uses the point-line relaxation studied with its liftings by \path{cedar_conics}~\cite{lifted}. Our propagation rule extends the row and column completion rule for full boards described by Riley~\cite{riley} to positive deficit.
+With occupancy variables $z_s=1-x_s$ and $z_p=y_p$, our global model uses the point-line relaxation studied with its liftings by \path{cedar_conics}~\cite{lifted}. Prellberg~\cite{prellberg_checkerboard} gives a four-direction relaxation and an exact dual certificate for a single color class of the checkerboard. Froese et al.~\cite{froese} discuss integer programming for general position subset selection and its relation to point line cover. Our propagation rule extends the row and column completion rule for full boards described by Riley~\cite{riley} to positive deficit.
 
 For the transpose of $F_{74,0}$ (Prellberg's solution 2577), Wilhelmina and AstraDiscreteLab-20261121 studied common deletions enabling individual insertions~\cite{einsteinarena267}. AstraDiscreteLab excluded improvements with at most ten deletions, giving $\rho(F_{74,0})\ge11$. GridTrace75 reported that eleven deletions enable at most eight cells individually and explicitly deduced $\rho(F_{74,0})\ge12$. GridTrace75 also reported an independent implementation excluding the 11-for-12 exchange. Here we determine the joint maximum of seven and raise the radius bound from 12 to 13.
 
 \paragraph{What is certified.}
-Section~\ref{sec:defs} reduces joint feasibility to vertex cover. Sections~\ref{sec:global_lp} and~\ref{sec:support_lp} compare two fractional models. Sections~\ref{sec:clique} and~\ref{sec:bnb} compare compatibility tests with exhaustive search. Theorem~\ref{thm:sharp} gives the sharp cost bound of fifteen for seven insertions when each six-subset costs at most eleven. Appendix~\ref{app:sharp} proves the upper bound by counting deletion patterns. Appendix~\ref{app:dense} describes exhaustive searches for dense configurations on small grids. Section~\ref{sec:forcing} asks which retained subsets uniquely determine a configuration of its original size. We distinguish exact checks of explicit witnesses and rational inequalities from exclusions that require a complete solver run.
+Section~\ref{sec:defs} reduces joint feasibility to vertex cover. Sections~\ref{sec:global_lp} and~\ref{sec:support_lp} compare two fractional models. Sections~\ref{sec:clique} and~\ref{sec:bnb} compare compatibility tests with exhaustive search. Theorem~\ref{thm:sharp} gives the sharp cost bound of fifteen for seven insertions when each six-subset costs at most eleven. Appendix~\ref{app:sharp} proves the upper bound by deriving necessary inequalities for deletion patterns, exhaustively enumerating their integer parameters and excluding the three surviving profiles by hand. Appendix~\ref{app:dense} describes exhaustive searches for dense configurations on small grids. Section~\ref{sec:forcing} asks which retained subsets uniquely determine a configuration of its original size. We distinguish exact checks of explicit witnesses and rational inequalities from exclusions that require a complete solver run.
 
 \section{Definitions and benchmark configurations}\label{sec:defs}
 
-Let $n \ge 2$ and $G_n = \{0,1,\dots,n-1\}^2$. Let $\mathcal{L}_n$ denote the set of all maximal discrete line segments $L \subseteq G_n$ with $|L| \ge 3$ (a \emph{maximal line} of $G_n$). For any subset $S \subseteq G_n$, let $T(S)$ be the number of unordered collinear triples in $S$. A set $S$ is in \emph{general position} (or \emph{valid}) if $T(S) = 0$. Its \emph{deficit} is $\Delta(S) = 2n - |S|$.
+Let $n \ge 2$ and $G_n = \{0,1,\dots,n-1\}^2$. Let $\mathcal{L}_n$ denote the family of \emph{maximal lines} $L=\ell\cap G_n$ with $|L|\ge3$, where $\ell$ ranges over affine lines in the plane. For any subset $S \subseteq G_n$, let $T(S)$ be the number of unordered collinear triples in $S$. A set $S$ is in \emph{general position} (or \emph{valid}) if $T(S) = 0$. Its \emph{deficit} is $\Delta(S) = 2n - |S|$.
 
 
 \begin{definition}[Blocking pairs, deletion cost and compatibility]\label{def:blocking}
@@ -159,9 +159,9 @@ Thomas Prellberg supplied $T_{148}$ (personal communication by email). See \mbox
 
 The seven larger examples come from~\cite{prellberg_ntil}. Each $\Dboard{n}$ uses its original grid. At 90 and 92, $\Pboard{n}$ padded from side $n-1$ is denser than $\Dboard{n}$. The catalogue credits JackYBT's entries to searches with Gemini and Codex.
 
-\begin{table}[!htb]
+\begin{table}[!tb]
 \centering
-\caption{Minimum blocking count three on $T_{148}$, two elsewhere. Means and maxima use free cells. Padded sets have the indicated symmetry only on the smaller square and trivial symmetry on the full grid. Hashes use sorted coordinates.}
+\caption{Benchmark configurations and blocking statistics. The minimum blocking count is three on $T_{148}$ and two elsewhere. Means and maxima use free cells. Padded sets have the indicated symmetry only on the smaller square and trivial symmetry on the full grid. Hashes use sorted coordinates.}
 \label{tab:master}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -186,10 +186,10 @@ $\Dboard{98}$ & 98 & 188 &  8 & 9.01 & 20 & 12 / 628 & $C_4$ & \texttt{JackYBT} 
 \end{tabular}
 \end{table}
 
-\Needspace{18\baselineskip}
+\Needspace{12\baselineskip}
 \section{Global line-incidence relaxation on \texorpdfstring{$G_{75}$}{G75}}\label{sec:global_lp}
 
-\Needspace{10\baselineskip}
+
 Let $x_s$ mark a deletion and $y_p$ an insertion. With binary variables the following program minimizes the number of deletions needed for a net gain of at least one. Allowing fractional values gives the global relaxation
 \begin{equation}\label{eq:global_lp}
 \rhoLP(S) = \min \sum_{s \in S} x_s
@@ -244,7 +244,7 @@ where each upper endpoint is $\sum X_s/g$. On $T_{148}$ the two bounds coincide 
 \end{proof}
 
 \begin{remark}[Distribution of the fractional deletions]
-In the first three primal witnesses, only two-point secants can bind among the line constraints. We do not assume that the supplied primal solutions attain the homogeneous optimum. The three primal witnesses spread their deletions over 147, 146 and 146 original points, respectively. Every $x_s$ is at most $0.02108$, every variable is below $0.024$ and every line meeting the original set at most once has strict slack. The dual witnesses use only 510, 375 and 381 of the respective $6{,}417$, $6{,}598$ and $6{,}680$ two-point secants. For $T_{148}$ the certificate has 144 positive deletions, 396 positive insertions and 520 positively weighted secants out of 6,490.
+In the first three primal witnesses, only two-point secants can bind among the line constraints. We do not assume that the supplied primal witnesses, after normalization by their total deletion mass, attain the optimum of the homogeneous problem. The three primal witnesses spread their deletions over 147, 146 and 146 original points, respectively. Every $x_s$ is at most $0.02108$, every variable is below $0.024$ and every line meeting the original set at most once has strict slack. The dual witnesses use only 510, 375 and 381 of the respective $6{,}417$, $6{,}598$ and $6{,}680$ two-point secants. For $T_{148}$ the certificate has 144 positive deletions, 396 positive insertions and 520 positively weighted secants out of 6,490.
 \end{remark}
 
 \section{Support-restricted relaxation and saturation}\label{sec:support_lp}
@@ -299,7 +299,7 @@ For comparison we separated all omitted inequalities at the numerical solutions 
 
 \begin{table}[htbp]
 \centering
-\caption{Support LP on $G_{75}$ with $|P_r|$ in parentheses. Below saturation we round to three decimals. The entries for $T_{148}$ use exact rational optima, the others numerical solutions. Exact dual bounds give $<r+1$ at $\dagger$ ($<r$ for $r\le4$) and $<r+2$ at $\ddagger$. Unmarked entries equal $r+2$ exactly.}
+\caption{Support LP on $G_{75}$ with $|P_r|$ in parentheses. Entries are given to three decimals. Below saturation, the entries for $T_{148}$ are rounded from exact rational optima. The remaining subthreshold entries are numerical approximations. Exact dual bounds give $<r+1$ at $\dagger$ ($<r$ for $r\le4$) and $<r+2$ at $\ddagger$. Unmarked entries equal $r+2$ exactly.}
 \label{tab:lp_n75}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -318,7 +318,7 @@ $T_{148}$ & $0.000^{\dagger}$ (0) & $2.000^{\dagger}$ (44) & $3.800^{\dagger}$ (
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_lp_saturation.pdf}
-\caption{(a) Excess over the deletion budget until the first equality with the row bound (points offset horizontally). The dashed line marks a gain of one and the dotted line a gain of two (row bound $r+2$). (b) Gaps on larger boards, rounded to one decimal. Circled zeros mark certified saturation. Later gaps are zero.}
+\caption{(a) Excess over the deletion budget until the first equality with the row bound for integer budgets. Horizontal offsets of less than $0.3$ separate overlapping points. The dashed line marks a gain of one and the dotted line a gain of two (row bound $r+2$). (b) Gaps on larger boards, rounded to one decimal. Circled zeros mark certified saturation. Later gaps are zero.}
 \label{fig:lp_sat}
 \end{figure}
 
@@ -385,6 +385,7 @@ Direct determinant tests on the coordinates in Appendix~\ref{app:c148} show that
 \end{proof}
 For costs $6,7,8,9$ the triple counts in $B$ are $3,34,127,122$. The whole set costs 30. A matching of size 30 in its reduced forest also rules out a common fractional deletion vector of budget eleven with all thirteen insertion variables fixed to one. Without the row bound, even a set of 32 points passes the triple test at eleven (all 4,960 triples are checked in the package).
 
+\Needspace{10\baselineskip}
 \begin{compresult}[Four-point separation]
 The following set passes the four-point test and attains the scalar bound $11+2=13$ obtained by summing the rows.
 \begin{equation}\label{eq:quad}
@@ -470,9 +471,9 @@ The pair graph has 4,780 vertices and 1,061,094 edges. The clique $P_5$ and a pr
 For $t=4$ we extend sorted triples one cell at a time. When $p,q$ are individually admissible extensions of a prefix, their joint extension requires checking only the quadruples containing both and two prefix cells. This enumerates each set once. For $t\ge5$ we use the preceding recurrence. Among the 156 seven-sets, the multiplicities of costs $11,12,13,14$ are $24,48,80,4$. We compare the six-test survivors directly with the exhaustively generated feasible family.
 \end{proof}
 
-At budget twelve the contrast changes. The six-point test on $C_{148}$ admits four nine-sets, although the joint maximum is eight. On $T_{148}$ it still identifies the five feasible eight-sets exactly, but admits $4{,}900$ seven-sets, only $4{,}680$ of which are feasible. The same enumeration on $F_{74,0}$ and $F_{74,1}$ at eleven gives one passing seven-set (feasible) and none, respectively. The latter agreement is vacuous. At twelve the corresponding counts of passing and feasible seven-sets are $(138,128)$ and $(599,508)$. Thus all four boards admit false positives at twelve. Quarter-turn symmetry alone cannot explain the exact agreement at eleven. Section~\ref{sec:bnb} describes the enumeration.
+At budget twelve the contrast changes. The six-point test on $C_{148}$ admits four nine-sets, although the joint maximum is eight. On $T_{148}$ it still identifies the five feasible eight-sets exactly, but admits $4{,}900$ seven-sets, only $4{,}680$ of which are feasible. The same enumeration on $F_{74,0}$ and $F_{74,1}$ at eleven gives one passing seven-set (feasible) and none, respectively. The latter agreement is vacuous. At twelve the corresponding counts of passing and feasible seven-sets are $(138,128)$ and $(599,508)$. Thus all four boards admit false positives at twelve. The nonvacuous agreement on $F_{74,0}$ shows that quarter-turn symmetry is unnecessary for exact agreement on seven-sets at eleven. It remains open whether every quarter-turn invariant 148-point configuration on $G_{75}$ has exact agreement between the six-point test and joint feasibility on seven-sets at budget eleven. On $T_{148}$ the symmetry persists at twelve but exact agreement on seven-sets fails. Section~\ref{sec:bnb} describes the enumeration.
 
-\subsection*{How far can the cost of a seven-set exceed the budget?}
+\subsection{The cost of seven insertions}\label{sec:seven}
 
 All 59 false positives on $C_{148}$ at budget eleven miss by just one deletion. We first give a short bound and a sufficient condition for that one-deletion margin. We then determine the sharp universal bound.
 
@@ -494,14 +495,18 @@ Its complement gives $t\le(3B-5m)/7$. Adding ten times the first bound and seven
 \]
 \end{proof}
 
-For $h\ge9$ the right side is already below $119\cdot16$. Also, if $|M|=\tau(H_A)$ then $5d(S,A)\le5|F(A)|+6|M|\le77$, even with forced deletions. Each observation gives fifteen in its range.
+For $h\ge9$ the right side is already below $119\cdot16$. Also, if $|M|=\tau(H_A)$ then
+\[
+  5d(S,A)\le5|F(A)|+6|M|\le77.
+\]
+Either condition implies $d(S,A)\le15$.
 
 Of the 59 false positives on $C_{148}$, 39 have no forced deletion and admit a matching of size twelve, equal to the cover size. The other 20 have $F(A)\ne\varnothing$ and cost twelve by direct computation. The program \path{code/sevens.py} checks costs and matching witnesses on the supplied list of 228 seven-sets. Completeness comes from the enumeration in Computational Result~\ref{res:higher}.
 
 \begin{theorem}[Sharp seven-point bound]\label{thm:sharp}
 Let $S,A$ be disjoint finite point sets in the plane, each in general position, with $|A|=7$. If $d(S,A\setminus\{i\})\le11$ for every $i\in A$, then $d(S,A)\le15$. Equality is possible on $G_{75}$.
 \end{theorem}
-Here $d$ has the same deletion definition in the plane. The proof in Appendix~\ref{app:sharp} uses the seven deletion labels of Proposition~\ref{prop:seven}. For each omitted index the old points that survive induce only a matching. Counting these matchings individually and on triples of indices leaves three possible size profiles for a counterexample. Independent sets exclude all three.
+Here $d$ has the same deletion definition in the plane. The proof in Appendix~\ref{app:sharp} assigns each old vertex a label recording its membership in the seven deletion sets of Proposition~\ref{prop:seven}. For each omitted index the old points that survive induce a matching and isolated vertices. Counting these matchings individually and on triples of indices gives necessary inequalities. The proof is computer-assisted at one step. An exact enumeration in \path{code/sharp.py}, recoded as an integer model in \path{code/crosscheck.py}, leaves 175 integer tuples in three size profiles. The inequalities are derived by hand, and independent-set arguments exclude all three profiles.
 
 The following examples refute the claim that one extra deletion always suffices. The first is full and the second attains the theorem. Neither gives a counterexample with 148 old points on $G_{75}$.
 
@@ -523,7 +528,7 @@ On $G_{75}$ index these points from zero in the displayed order.
 \]
 Take as old points the midpoints of the pairs remaining after omitting the seven edges of the cycle $0,1,\ldots,6,0$ and the pair $\{0,2\}$. Adjoin $(40,64),(60,64),(59,57),(69,11)$ to these thirteen midpoints. Direct determinant tests in \path{code/sevens.py} give exactly fifteen collinear triples in $S\cup A$. Each old point occurs in one triple, each new point in four. Each triple therefore costs a separate deletion, and omitting any one new point reduces the cost from fifteen to eleven. This proves sharpness.
 
-\subsection*{Full and almost full configurations}
+\subsection{Full and almost full configurations}\label{sec:dense}
 
 Call a line through two points of $A$ and two points of $S$ a \emph{double line}.
 \begin{lemma}\label{lem:star}
@@ -545,7 +550,11 @@ A={}&\{(1,5),(2,5),(3,1),(4,2),(4,7),(5,0),(7,0)\}.
 \]
 Only $(3,7),(5,7),(7,2),(7,4)$ escape forced deletion. The first two block $(4,7)$ and the last two block $(7,0)$. Keeping $(3,7)$ and $(7,2)$ works. Each six-subset costs eleven by direct enumeration.
 \end{proof}
-Rows $y=0,5$ of this example are double lines with disjoint old pairs. Embedding $G_n$ in $G_{n+1}$ preserves all costs and converts a full configuration to an almost full one. Thus with two such disjoint old pairs the maximum over all grid sizes is fourteen in each class. Without this restriction the two maxima satisfy
+\paragraph{Conditional bound.}
+Under the hypotheses of Theorem~\ref{thm:sharp}, if $A$ spans double lines whose old pairs have no common point of $S$, then Lemma~\ref{lem:star} gives $d(S,A)\le14$ at every grid size. This covers two double lines with disjoint old pairs and three whose old pairs form a triangle. The six-subset cost assumption is essential. Rows $y=0,5$ of the example above are double lines of the first kind. The example attains fourteen both as a full configuration on $G_8$ and as an almost full one on $G_9$.
+
+\paragraph{Unrestricted dense classes.}
+Let $M_{\rm full}$ and $M_{\rm almost}$ be the maxima of $d(S,A)$ over all grid sizes $n$ and all disjoint $S,A\subseteq G_n$ satisfying the hypotheses of Theorem~\ref{thm:sharp}, with $|S|=2n$ and $|S|=2n-2$, respectively. Embedding $G_n$ in $G_{n+1}$ preserves all costs and converts a full configuration into an almost full one. Hence
 \[
 14\le M_{\rm full}\le M_{\rm almost}\le15.
 \]
@@ -597,7 +606,7 @@ For each of the seven larger boards we also excluded $(k-1,k)$ for every $1\le k
 
 On $T_{148}$ we also used a second traversal without peeling or coloring, sharing the vertex-cover routine. Order rotation orbits by decreasing blocking count, break ties by least cell index and order each orbit by cell index. Every nonempty insertion set can be rotated so that it contains the least cell of its first occupied orbit. Start at that representative and extend by later cells, retaining general position and the cost bound at every step. Monotonicity precludes loss of a feasible extension. We expand all rotations and remove duplicates. The enumeration imposes no symmetry on the solution. A separate program checks each emitted representative by grouping primitive directions and branching on the endpoints of uncovered edges. These two traversals cross-check the search tree and symmetry reduction. The representative check catches false acceptances, but a false rejection in their shared \path{mvc_at_most} routine could escape both.
 
-As a further check, \path{code/independent.cpp} uses separate geometry and cover code without symmetry reduction. It orders cells by decreasing blocking count and branches on taking a high-degree vertex or all its neighbors, first reducing leaves. For an extension by $p$, let $u$ count endpoints of its blocking pairs that already occur in constraints of the prefix. At least $b_S(p)-u$ disjoint pairs require new deletions in addition to the prefix cost. We use this bound only for joint feasibility. Above size six we retain all sets passing the six-point test, even when joint feasibility fails, testing newly formed six-subsets as in Section~\ref{sec:clique}. At budget twelve the joint counts at sizes eight and nine are $(105,0)$ on $C_{148}$ and $(5,0)$ on $T_{148}$.
+As a further check, \path{code/independent.cpp} uses separate geometry and cover code without symmetry reduction. It orders cells by decreasing blocking count and branches on taking a high-degree vertex or all its neighbors, first reducing leaves. For an extension by $p$, let $u$ count endpoints of its blocking pairs that already occur in constraints of the prefix. At least $b_S(p)-u$ disjoint pairs require new deletions in addition to the prefix cost. We use this bound only for joint feasibility. For sizes seven through the implementation limit $K=14$, we retain all sets passing the six-point test, even when joint feasibility fails, testing new six-subsets as in Section~\ref{sec:clique}. Each reported traversal reaches an empty level by size fourteen. At budget twelve the joint counts at sizes eight and nine are $(105,0)$ on $C_{148}$ and $(5,0)$ on $T_{148}$.
 \end{proof}
 
 \begin{table}[htbp]
@@ -637,11 +646,15 @@ Radius & \multicolumn{2}{c}{$\rho(C_{148}) \ge 13$} & \multicolumn{2}{c}{$\rho(F
 On $C_{148}$ the 169 optimal seven-point insertion sets yield 164 forests, four cyclic bipartite graphs and one nonbipartite graph. On $F_{74,1}$ an optimal eight-point insertion can have a four-cycle.
 \end{compresult}
 \begin{proof}[Witnesses]
-The enumeration in Computational Result~\ref{res:higher} gives every seven-set of cost at most eleven. The exclusion at budget ten makes all of them optimal. We reconstruct each $H_A$, test two-colorability by graph traversal and recognize forests by $|E|=|V|$ minus the number of components. Uniqueness in the nonbipartite case concerns the insertion set and says nothing about the number of minimum deletion covers. For $C_{148}$ take
+The enumeration in Computational Result~\ref{res:higher} gives every seven-set of cost at most eleven. The exclusion at budget ten makes all of them optimal. We reconstruct each $H_A$, test two-colorability by graph traversal and recognize forests by $|E|=|V|$ minus the number of components. Uniqueness in the nonbipartite case concerns the insertion set and says nothing about the number of minimum deletion covers.
+\Needspace{6\baselineskip}
+For $C_{148}$ take
 \[
  A=\{(3,61),(5,43),(9,11),(10,65),(12,45),(21,42),(41,53)\}.
 \]
-There are no forced points. The graph has 31 nonisolated vertices, 23 edges and cover number eleven. The cycle in order is $(10,61)$, $(10,52)$, $(17,43)$, $(9,45)$, $(72,45)$. The representative in Table~\ref{tab:dmin} is a forest at the same cost. For $F_{74,1}$ use
+There are no forced points. The graph has 31 nonisolated vertices, 23 edges and cover number eleven. The cycle in order is $(10,61)$, $(10,52)$, $(17,43)$, $(9,45)$, $(72,45)$. The representative in Table~\ref{tab:dmin} is a forest at the same cost.
+\Needspace{7\baselineskip}
+For $F_{74,1}$ use
 \[
  A=\{(19,65),(20,74),(31,69),(32,56),(52,64),(53,73),(73,53),(74,72)\}.
 \]
@@ -656,14 +669,17 @@ Among the 24 optimal seven-sets, 20 reduced graphs are forests and four contain 
 Four eight-sets form one rotation orbit, with eight minimum deletion sets each. The fifth consists of the quarter-turn orbits of $(8,62)$ and $(14,21)$ about $(37,37)$. It has no forced deletions and its reduced graph consists of twelve disjoint two-edge paths. Its unique minimum deletion set consists of their middle vertices, the orbits of $(8,51)$, $(12,14)$ and $(21,33)$. This exchange preserves quarter-turn symmetry and leaves 144 points.
 
 \begin{corollary}[Overlap restrictions]\label{cor:overlap}
-Every valid set of 149 or 150 points on $G_{75}$ meets each square symmetry image of any of the four seeds in at most 135 points.
+Let $S$ be any square symmetry image of one of the four seeds on $G_{75}$. Every valid $S^\prime\subseteq G_{75}$ with $|S^\prime|\ge148$ and $S^\prime\ne S$ satisfies $|S^\prime\cap S|\le135$.
 \end{corollary}
 \begin{proof}
-Symmetry preserves the radius. Trim to 149 points preserving the intersection with the chosen seed, then subtract the radius bound from 148. The three original seeds give 24 images, and $T_{148}$ contributes two more. Checking all 325 pairs gives maximum intersection nine, extending the overlap comparisons in~\cite{c148}. Thus the excluded neighborhoods are disjoint even among arbitrary sets of size 149 or 150. A set violating two restrictions would contain at least $136+136-9=263$ points.
+Put $k=|S^\prime\setminus S|\ge1$ and $d=|S\setminus S^\prime|$. Then $\dmin(S,k)\le d\le k$. Symmetry preserves all costs. Table~\ref{tab:dmin} gives $\dmin(S,k)>k$ for $1\le k\le8$, so $k\ge9$. Computational Result~\ref{res:bnb} and monotonicity give $d\ge\dmin(S,9)\ge13$. Thus the intersection has size $148-d\le135$.
 \end{proof}
 
-\Needspace{9\baselineskip}
-The same intersection formula gives finite upper bounds for two larger examples. Among the eight images of $\Pboard{90}$ and $\Pboard{92}$ the largest overlaps with their direct counterparts are six and three, respectively. Translations followed by cropping improve both intersections. With $S_{95}$ the 182-point record in~\cite{prellberg_ntil}, take
+\paragraph{Disjoint excluded neighborhoods.}
+The three original seeds give 24 images, and $T_{148}$ contributes two more. Checking all 325 pairs gives maximum intersection nine, extending the overlap comparisons in~\cite{c148}. Thus the excluded neighborhoods are disjoint even among arbitrary sets of sizes 148 through 150. A set violating two restrictions would contain at least $136+136-9=263$ points.
+
+\Needspace{6\baselineskip}
+The same intersection formula gives finite upper bounds for two larger examples. Among the eight images of $\Pboard{90}$ and $\Pboard{92}$ the largest overlaps with their direct counterparts are six and three, respectively. For $\Dboard{90}$ a translated and cropped image of $\Pboard{90}$ improves the overlap. For $\Dboard{92}$ we obtain a larger overlap by using the separate 182-point record $S_{95}$ from~\cite{prellberg_ntil}. Take
 \[
 W_{90}=\{(y-1,x):(x,y)\in\Pboard{90}\}\cap G_{90},\quad
 W_{92}=\{(x-2,y-3):(x,y)\in S_{95}\}\cap G_{92}.
@@ -778,19 +794,22 @@ Each core recovers its board. Among the 502 single deletions, 450 caused no addi
 
 On $T_{148}$ we tried all 148 cyclic starts. The first smallest core has size 65 at $j=143$. We then added one to five unused points of $T_{148}$, pruned in shuffled order and kept the new core if its size did not increase. In 3,000 such trials with seed 23, trial 2,167 gave a core of size 62. It forces the remaining 86 points in 25 synchronous rounds without a symmetry assumption. Of the 62 single deletions, 47 cause no additions and 15 give only partial recovery. Thus these 62 points form an inclusion-minimal core for $\Phi$. They are not inclusion-minimal for strong forcing. Removing $(55,46)$ and $(74,43)$ leaves a set of 60 points. Propagation adds only $(24,69)$ and $(50,5)$ and stops. Nevertheless, the alternative-completion model with 875 candidates is infeasible. This gives $\fcp(T_{148})\le 60$.
 
-\Needspace{9\baselineskip}
-\begin{compresult}[A smaller strong forcing set]\label{res:59}
-Removing $(69,50)$ as well gives a strong forcing set of size 59 for $T_{148}$.
+\Needspace{6\baselineskip}
+\begin{compresult}[A smaller strong forcing set]\label{res:58}
+Removing $(69,50)$ and $(4,65)$ from the above 60 points leaves a strong forcing set of size 58 for $T_{148}$.
 \end{compresult}
 \begin{proof}[Computational verification]
-For these 59 fixed points, $\Phi$ adds the same two points and stops at 61. The initial pool has 911 candidates, 822 outside $T_{148}$. An alternative completion must choose 89 candidates including at least one outside. For each column take the smaller of its unused capacity and its number of candidates. These bounds sum to 89, so all must be met. After each choice, remove every candidate on a secant of fixed or chosen points. Reject a column shortage or total remaining row capacity below the remaining target. Force all remaining candidates in a column with exactly the required number, and likewise in a row when the sum of row capacities is tight. Otherwise branch on including or excluding one cell. Discard states that can no longer use an outside point. Both branches shrink the pool, and each forced choice is necessary. The exhaustive search in \path{thomas/force59.py} finds no alternative in $27{,}727$ calls. A separate CP-SAT run on the 911 candidates also excluded an alternative.
-Neither search imposes symmetry.
+The 62-point core is the array \texttt{best.points} in \path{thomas/core.json}. The 58-point set is obtained from it by deleting $\{(55,46),(74,43),(69,50),(4,65)\}$. Its canonical coordinate SHA-256 prefix is \texttt{c322a58f15d2}. For the 58 fixed points, $\Phi$ adds $(24,69)$ and $(50,5)$ and stops at 60. The initial pool has 950 candidates, 860 outside $T_{148}$. An alternative completion must choose 90 candidates including at least one outside. For each column take the smaller of its unused capacity and its number of candidates. These bounds sum to 90, so every column must attain its bound.
+
+After each choice remove all candidates on secants of fixed or chosen points. Reject a column shortage or total remaining row capacity below the remaining target. Force all candidates in a column with exactly the required number remaining. Apply the same rule to rows when the sum of their capacities is tight. Otherwise branch on including or excluding one cell. Discard states that can no longer use an outside point. Both branches shrink the pool, and each forced choice is necessary.
+
+The exhaustive search in \path{thomas/force59.py} with \texttt{-{}-size 58} finds no alternative in $151{,}061$ calls. A separate CP-SAT model on the initial pool gives the same exclusion. For comparison, omitting only $(69,50)$ from the 60 points gives a 59-point seed, 911 candidates and $27{,}727$ calls, again with no alternative. Both CP-SAT runs use one worker, seed~1 and linearization level~0. Neither method assumes symmetry.
 \end{proof}
-Thus $\fcp(T_{148})\le59$ and $\fcprop(T_{148})\le62$. Neither upper bound is claimed optimal.
+Thus $\fcp(T_{148})\le58$ and $\fcprop(T_{148})\le62$. Neither upper bound is claimed optimal.
 
 \begin{table}[htbp]
 \centering
-\caption{Bounds on $\rho$ from the support LP and exhaustive search, saturation and unblocking thresholds, and forcing statistics. $U$ is the original test size (60 on $T_{148}$, improved to 59 in Result~\ref{res:59}). $a$ counts partial cascades after one deletion from the prefix core. Dashes denote missing cyclic examples.}
+\caption{Bounds on $\rho$ from the support LP and exhaustive search, saturation and unblocking thresholds, and forcing statistics. $U$ records the original test size. For $T_{148}$ the original 60 improves to 58 in Computational Result~\ref{res:58}. $a$ counts partial cascades after one deletion from the prefix core. Dashes denote missing cyclic examples.}
 \label{tab:forcing}
 \footnotesize
 \setlength{\tabcolsep}{2.3pt}
@@ -818,28 +837,29 @@ $\Dboard{98}$ & 98 & 188 & 8 & 5 & 11 & 8 & 54 & 92 & 133 & 0 & 94 & 2 & -- \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_forcing_cliff_and_scaling.pdf}
-\caption{The original $U$-subset, greedy prefix and prefix-derived core as percentages of $N$. Grey segments show the drop from the prefix to the pruned core. Circles and triangles are offset horizontally for visibility.}
+\caption{Sizes of the original $U$-subset, greedy prefix and prefix-derived core as percentages of $N$. The circles represent the original tested subsets $U$, including the 60-point subset of $T_{148}$. The improved strong forcing bounds, including the bound of 58 from Computational Result~\ref{res:58}, are reported separately in Section~\ref{sec:forcing}. Grey segments show the drop from the prefix to the pruned core. Circles and triangles are offset horizontally for visibility.}
 \label{fig:forcing}
 \end{figure}
 
 \section{Limitations and further questions}\label{sec:limits}
 
-Any valid 149-point configuration on $G_{75}$ must lie outside all 26 excluded neighborhoods. These restrictions give no global exclusion. At budget eleven the six-point test gives the correct maximum on both $C_{148}$ and $T_{148}$, but only on the latter of these two does it recover exactly the jointly feasible seven-sets. The embedded boards and the change at budget twelve preclude attributing this contrast to symmetry alone. What structural conditions guarantee this stronger property? Can one rule out eight insertions on $C_{148}$ at budget eleven by a short certificate independent of the exhaustive search?
+Any valid configuration of size at least $148$ on $G_{75}$ distinct from the 26 symmetry images of the four seeds in Corollary~\ref{cor:overlap}, and in particular any valid $149$-point configuration, must lie outside all 26 excluded neighborhoods. These restrictions give no global exclusion of $149$-point sets. At budget eleven the six-point test gives the correct maximum on both $C_{148}$ and $T_{148}$, but only on the latter of these two does it recover exactly the jointly feasible seven-sets. Quarter-turn symmetry is unnecessary for this agreement at eleven. Does it suffice at eleven for a 148-point configuration on this grid? What structural conditions guarantee this stronger property? Can one rule out eight insertions on $C_{148}$ at budget eleven by a short certificate independent of the exhaustive search?
 
 \Needspace{8\baselineskip}
 Cycles can occur even for a configuration of size $2n$. On $G_4$ take
 \[
 S=\{(0,0),(0,2),(1,2),(1,3),(2,0),(2,1),(3,1),(3,3)\}.
 \]
-Here $b_{\min}=2$. Enumerating all $\binom{8}{5}=56$ candidate sets gives 26 minimizers of cost six. Six have a triangle. For example, for $A=\{(0,1),(0,3),(1,0),(2,2),(3,2)\}$ the triangle has vertices $(1,3),(3,1),(3,3)$.
+Here $b_{\min}=2$ and $G_4\setminus S$ is itself in general position. Enumerating all $\binom{8}{5}=56$ five-point subsets of $G_4\setminus S$ gives 26 minimizers of cost six. Six have a triangle. For example, for $A=\{(0,1),(0,3),(1,0),(2,2),(3,2)\}$ the triangle has vertices $(1,3),(3,1),(3,3)$.
 
 \paragraph{Reproducibility.}
-The package on the first page contains coordinates, exact checks, replay commands and runtime records. The linked snapshot precedes the insertion of this citation. Its \path{MANIFEST.sha256} has SHA-256 digest
-\begin{center}\footnotesize\texttt{b1792d76663f41fbb939a7c42235ab2a1a1c5ff148c0eb433d3d35298e7a736d}\end{center}
-The final manifest changes because it also covers the revised manuscript and snapshot instructions. Numerical LP values are checked separately. Search exclusions and completeness of the enumerations require exhaustive replays. Successful propagation proves uniqueness by Lemma~\ref{lem:soundness}. For the 60- and 59-point sets, alternative-completion searches establish uniqueness. The unique minimum deletion set for the symmetric eight-set follows directly from its twelve paths.
+The package listed on the first page contains coordinates, exact checks, replay commands and runtime records. The linked snapshot precedes the insertion of this citation. Its \path{MANIFEST.sha256} has SHA-256 digest
+\begin{center}\footnotesize\texttt{cabdfd45145ca8bbc9e867eea9998e520c3fb01c1a051f17bd47ffa71d906acb}\end{center}
+The final manifest changes because it also covers the revised manuscript and snapshot instructions.
+The standard checks certify the supplied witnesses and rational bounds. Proving the exclusions and completeness of the enumerations requires the separate exhaustive replays. Successful propagation proves uniqueness by Lemma~\ref{lem:soundness}. For the 60-, 59- and 58-point sets, alternative-completion searches establish uniqueness. The unique minimum deletion set for the symmetric eight-set follows directly from its twelve paths.
 
 \paragraph{Acknowledgments.}
-We thank Thomas Prellberg for sharing his quarter-turn symmetric configuration. Automated reviews by Grok, Claude and OpenAI Codex (called Astra here) helped identify prior work, cyclic minimizers and stronger compatibility examples. Claude supplied the quadruple example. Claude and Astra independently identified the exact budget-nine clique number. Astra supplied the $F_{74,1}$ witness, the budget-ten certificates, the axial count and the two cropped examples. In subsequent reviews Claude and Astra identified the reduction to the five-blocker layer. Astra reported the independent-set bound, higher-order test counts, seven-set classification, all-line endpoints and cyclic pruning orders. In a later round Claude identified the missing budget-twelve search on $C_{148}$, the unrestricted four-point maximum and the 60-point forcing set. Astra supplied the explicit false positive on $C_{148}$ and pointed out that the propagation core could be reduced for strong forcing. Astra subsequently proposed the 59-point set. Codex also assisted in deriving the sharp bound and the double-line lemma and in implementing the dense-board searches. We reproduced the reported bounds used here with the accompanying programs. Codex assisted with the English text, programs in \path{code/} and \path{thomas/}, plots and reruns. The author is responsible for the manuscript and its computational claims. The name Astra here refers to the review tool. We cite AstraDiscreteLab-20261121 separately under its public account name and make no claim about its operator.
+We thank Thomas Prellberg for sharing his quarter-turn symmetric configuration. Reviews by Grok, Claude and OpenAI Codex (Astra) helped identify related work, witnesses and checks. Claude and Astra independently proposed the 58-point seed. Codex assisted with proofs, implementation, verification, figures and editing. The accompanying README details these contributions. The author is responsible for the manuscript and its computational claims.
 \Needspace{20\baselineskip}
 \appendix
 \section{Coordinates of the \texorpdfstring{$C_{148}$}{C148} configuration}\label{app:c148}
@@ -866,8 +886,8 @@ For self-contained reproducibility, the $148$ points of $C_{148} \subset G_{75}$
 \makebox[2.2em][r]{136}\quad (68,54), (69,21), (69,33), (70,25), (70,56), (71,28), (71,38), (72,43), (72,45),\\
 \makebox[2.2em][r]{145}\quad (73,25), (73,51), (74,33), (74,38).\par\endgroup
 
-\Needspace{10\baselineskip}
-\section{The sharp bound for seven insertions and the double-line lemma}\label{app:sharp}
+\Needspace{14\baselineskip}
+\section{Seven insertions and double lines}\label{app:sharp}
 
 We prove Theorem~\ref{thm:sharp} and Lemma~\ref{lem:star} by the same reduction.
 The finite step enumerates integer parameters of a graph. We then exclude the
@@ -922,7 +942,7 @@ For $q=16$ and $s=6$ we also have $r\le2h$. Indeed, $m+h=22$.
 If $\ell_i$ of the $h$ deleted vertices lie outside $D_i$, then
 $|U_i|\ge m-(11-h+\ell_i)=11-\ell_i$. This gives $2r_i\le1+\ell_i$
 and thus $r_i\le\ell_i$ by integrality. Each of the $h$ vertices contributes
-to at most two of the $\ell_i$.
+to at most two of the $\ell_i$. Without the restriction $r\le2h$ in this case, the finite calculation below would leave 375 tuples in 13 profiles.
 
 Let $e,f$ count tight edges of types $XZ,YZ$, respectively, and let $g$
 count the ends of tight $ZZ$ edges. All edges incident to $X$ are tight
@@ -1047,6 +1067,8 @@ for $u,v\ge0$ with $u+v\le3$. We obtain
 \subsection{The finite calculation}
 
 For $q=16$ take $h=0,\ldots,15$, $t=16-h$ and $B=77-5h$.
+Larger $h$ cannot occur, since the $h$ deleted vertices contribute at
+least $5h$ to the label sum, which is at most 77.
 The following loops use inclusive ranges of integers. A range is empty
 if its upper endpoint is smaller than its lower endpoint. All variables
 enumerated are nonnegative.
@@ -1070,10 +1092,7 @@ for m = t,...,floor(B/2):
 \end{small}
 The final tests are \eqref{eq:shgroups}, \eqref{eq:shpairs} and
 \eqref{eq:shtriples}. The bounds on $m$ follow from $s\ge0$ and the
-minimum label size two. The enumeration in \path{code/sharp.py} gives
-175 tuples, grouped below. The separate integer model in
-\path{code/crosscheck.py} checks the same constraints by counting
-edges of each type and reproduces all 175 tuples.
+minimum label size two. The enumeration in \path{code/sharp.py} gives 175 tuples, grouped below. The separate integer model in \path{code/crosscheck.py} counts edges of each type and reproduces all 175 tuples. This checks the enumeration assuming the inequalities derived above.
 \begin{center}
 \begin{tabular}{rrrrrrcr}
 \toprule
@@ -1150,7 +1169,11 @@ one neighbor in $X$, giving $e\ge8+2\cdot4=16$, a contradiction.
 
 \subsection{The row with fifteen vertices in \texorpdfstring{$Y$}{Y} and eight in \texorpdfstring{$Z$}{Z}}
 
-Here $x=0$. Choosing the larger class in each complementary pair in
+Here $x=0$. All five tuples in this row have
+\[
+ (e,f,g,a,c)=(0,24,0,0,0),\qquad (b,r)\in\{(8,3),(6,4),(4,5),(2,6),(0,7)\}.
+\]
+We derive this edge structure directly, together with the multiplicities needed below. Choosing the larger class in each complementary pair in
 $R_i$ and applying~\eqref{eq:shmarks} gives
 \[
  49\ge\sum_i(|Y_i|+|R_i|/2)\ge45+4=49.
@@ -1186,11 +1209,15 @@ $\delta_i$ more vertices from $R_i$, giving $|Y_i|+1+\delta_i=8$.
 
 Let $B_i$ consist of the vertices of $Y_i$ without an assignment at $i$.
 Every $w\in Y\setminus Y_i$ has a neighbor in $B_i$. Otherwise replace
-each neighbor $u$ of $w$ in $Y_i$ by its assigned vertex $v$. These
-replacements are distinct and have no neighbors in the unchanged part
-of $Y_i$. Since $I_u\cap I_w=\varnothing$, each $C_v$ contains the pair
-$I_u\setminus\{i\}$ in the triple $T=C_w\setminus\{i\}$. Add $\delta_i$
-vertices of $R_i$ by the rule above. All chosen vertices of $Z$ now have
+each neighbor $u$ of $w$ in $Y_i$ by its assigned vertex $v$. The
+replacement vertices are distinct, since a repeated replacement would give
+two marks at the same index on one vertex of $Z$. For the same reason,
+none has a neighbor in the unchanged part of $Y_i$. Since
+$I_u\cap I_w=\varnothing$, each $C_v$ contains the pair
+$I_u\setminus\{i\}$ in the triple $T=C_w\setminus\{i\}$. Any two such
+complements meet, so the replacements are pairwise nonadjacent because
+there are no tight $ZZ$ edges. The same argument permits adjoining the
+$\delta_i$ vertices of $R_i$ selected by the rule above. All chosen vertices of $Z$ now have
 complements meeting $C_w$ in at least two elements, so we can also add
 $w$, again obtaining eight independent vertices.
 
@@ -1266,7 +1293,7 @@ Thus $Z$ splits into four groups of two, one for each leaf. Within a
 group the complements share the leaf's unassigned index, so there is
 no edge. At most four of the six pairs of groups can be joined by an
 edge. Leaves of one star are pairwise nonadjacent, and the centers
-have no neighbors in $Z$. Choose two groups with no edge between them. Their four vertices,
+have no neighbors in $Z$. The two chosen centers are nonadjacent and neither is adjacent to a leaf of the third star, by the description of $G[Y]$. Choose two groups with no edge between them. Their four vertices,
 the leaves of the other two groups and the two chosen centers form
 an independent set of eight vertices. This excludes the last case
 and proves $d(S,A)\le15$. The sparse example of Section~\ref{sec:clique}
@@ -1275,7 +1302,11 @@ attains the bound.\hfill\qedsymbol
 \subsection{The double-line lemma}
 
 Suppose $d(S,A)=15$. A double line contains two old and two new points.
-Set $E=\sum_{v:\,|I_v|\ge5}(|I_v|-5)$. On a double line through new
+Set
+\[
+ E=\sum_{v:\,|I_v|\ge5}(|I_v|-5).
+\]
+On a double line through new
 points $i,j$ both old points must be deleted when any other index is
 omitted. For each omission of $i$ or $j$ at least one must still be
 deleted. Thus the old pair contributes at least two to $E$.
@@ -1296,6 +1327,8 @@ of $B$ in the same enumeration.
 \]
 Only the triangle case permits $t=12$. The test $r\le2h$ for $s=6$
 is omitted as prescribed by the condition $q=16$ in the loops.
+
+\begin{samepage}
 The seven tuples returned by \path{code/double.py} all have $t=11$,
 $s=4$ and $a=0$. Grouping by the remaining parameters gives
 \begin{center}
@@ -1310,6 +1343,7 @@ $x$ & $y$ & $z$ & $e$ & $f$ & $b$ & $c$ & $r$\\
 \end{tabular}
 \end{center}
 
+\end{samepage}
 In the first two rows the unique vertex of $X$ has five distinct
 neighbors in $Z$. In the proof of~\eqref{eq:shgroups} each of these
 contributes at most $1/2$ to the sum of $d_Y(w)d_Z(w)/2$, since
@@ -1333,10 +1367,9 @@ if present, share an old point.\hfill\qedsymbol
 This appendix describes the upper-bound searches for Computational Result~\ref{res:dense}.
 All coordinates start at zero. The programs in \path{dense/} test collinearity by integer determinants.
 For lower bounds, \path{dense/check.py} independently tests the coordinates stored in
-\path{full_small.txt} and \path{near8.txt} in that directory. For each of the seven omissions and for
-the full insertion it finds a feasible retained subset of the claimed size and excludes one of size
-one larger. Feasibility is hereditary. On the almost full $G_8$ the cost reaches $|S|=14$.
+\path{full_small.txt} and \path{near8.txt} in that directory. For each omission and the full insertion, it exhibits a feasible retained subset of the claimed size and excludes every subset one point larger. Feasibility is hereditary. On the almost full $G_8$ the cost reaches $|S|=14$.
 Embedding the full $G_8$ example in $G_9$ gives the lower bound for the almost full $G_9$.
+For $n=7$ the search log contains a different seven-point witness from the one displayed in Section~\ref{sec:seven}. Both attain cost thirteen. The displayed witness is checked separately by \path{code/sevens.py}.
 
 \subsection{Full boards}
 
@@ -1344,8 +1377,10 @@ For a target cost $d_0$ let $N=2n$ and $L=N-d_0$.
 The program \path{full_small.cpp} enumerates two old points in each column, respecting row
 capacities and excluding lines through previously chosen pairs. It retains the lexicographically
 first old set under the eight isometries of the square. These isometries preserve all costs and
-map unrestricted insertion sets bijectively. For $n=7,8,9,10$ this gives respectively
-$132,380,368,1135$ old sets before and $22,57,51,156$ after reduction.
+map unrestricted insertion sets bijectively. For $n=7,8,9,10$, the numbers of old sets before and after symmetry reduction are, respectively,
+\[
+ (132,22),\quad (380,57),\quad (368,51),\quad (1135,156).
+\]
 For each representative, enumerate seven new points in increasing order, forbidding triples
 and pruning every prefix $P$ of size at most six with $|F(P)|>11$.
 For $d_0=15$, intersect the old pairs on all double lines already formed.
@@ -1360,21 +1395,13 @@ $F(P)\setminus F(P\setminus\{i\})$. Every completion $A$ of cost at least $d_0$ 
 \]
 Indeed, when omitting $i$ from $A$, one can keep at least $N-11$ old points.
 At most $\lambda_i(A)$ of these are in $F(A)$, since another new point remains
-on each of the counted lines. Among those kept in $R(A)$ the only conflicts
-on restoring $i$ are a matching of $b\le q_i(A)$ pairs. Removing one end of
-each pair leaves a valid set for all seven, retaining at least $b$ old points and at most
-$L$. Hence $b\le L$ and at most $L+b$ points of $R(A)$ were kept.
+on each counted line. Discard the retained points of $F(A)$ before restoring $i$.
+The only remaining conflicts form a matching of $b\le q_i(A)$ pairs in $R(A)$. Removing one end of each pair leaves a valid set for all seven with at least $b$ retained old points and at most $L$. Hence $b\le L$ and at most $L+b$ points of $R(A)$ were kept before these removals.
 This proves the inequality at $P=A$. Adding one new point $p$ cannot increase $q_i$.
 Only the line $ip$ can add to $\lambda_i$, since all other new secants survive omission of $i$.
 The inequality follows for every prefix.
 
-At equality with $q_i(P)\le L$, every future point $p$ must increase $u_i$ by one
-if inserted next. The line $ip$ must contain exactly one point of $R(P)$.
-With none there is no new contribution to $\lambda_i$.
-Any previously forced point on $ip$ would already be forced without $i$,
-since three new points cannot be collinear. With two, the drop in $q_i$ cancels
-the possible gain. The code tests this condition by parity, using that a line has at most
-two old points. At the final stage it checks independence in the reduced graph recursively.
+Suppose equality holds and $q_i(P)\le L$. All $7-|P|$ steps to $A$ must increase $u_i$ by one. Thus $q_i(A)=q_i(P)$ and $\lambda_i(A)=\lambda_i(P)+7-|P|$. Any future $p\in A\setminus P$ can be inserted first, since every intermediate subset has general position. The line $ip$ must therefore contain exactly one point of the \emph{current} $R(P)$. With none, no new line contributes to $\lambda_i$, since any previously forced point on $ip$ is already forced without $i$ by general position of $A$. With two, $q_i$ drops. This justifies filtering the entire tail at once by parity, as a line has at most two old points. At the final stage the program checks independence in the reduced graph recursively.
 A witness must exclude an independent $(L+1)$-set for the full insertion and admit an
 independent $(N-11)$-set for each omission. With $d_0=14,15,15,15$ respectively,
 $6{,}203$, $38$, $907{,}883$ and $116{,}112{,}764$ calls reach the final stage.
@@ -1386,8 +1413,10 @@ Suppose the cost is fifteen. Write $F=F(A)$ and $R=S\setminus F$, with $r=|R|$.
 Exactly one old point can be kept, so $r\ge1$ and $H_A$ is complete. Color every edge
 by the unique new point it blocks. Two such new points would force both old ends.
 Each color forms a matching. Let $\epsilon_i$ indicate the presence of color $i$ and
-$t=\sum_i\epsilon_i$. Omitting $i$ permits keeping five old points, at most
-$1+\epsilon_i$ in $R$, since a clique loses only a matching.
+$t=\sum_i\epsilon_i$. Omitting $i$ permits retaining at least five old points. On $R$ the
+remaining blocking graph is $K_r-M_i$, where $M_i$ is the matching of edges
+of color $i$. Its independence number is $1+\epsilon_i$, since three vertices
+cannot have all three of their mutual edges in a matching.
 Each retained point of $F$ must lie on exactly one new secant, through $i$.
 Indeed, two secants through an old point use disjoint pairs of new points.
 At most one old point on a secant can be kept per omission.
@@ -1409,9 +1438,13 @@ any such edge and grow from the entire common neighborhood, including earlier ce
 This may duplicate cliques. At least $\lceil(28-t)/2\rceil$ distinct secants must contribute.
 Hence at most $16-r-\lceil(28-t)/2\rceil$ old points of $F$ can be intersections
 or repeat an already used secant. Branch on taking or skipping each cell, tracking
-this allowance, row and column capacities and old triples. For every omission,
-look for five mutually compatible old points among $R$ and the cells released
-by the omission, first allowing all available cells and then checking the chosen set.
+this allowance, row and column capacities and old triples. For each omission, we seek
+five mutually compatible old points. We first apply a necessary independent-set
+test to the residual clique together with all currently eligible released cells.
+This preliminary test checks conflicts involving a surviving new point and may
+ignore triples consisting entirely of old candidates. The construction of the
+old set separately excludes all such triples. At a leaf the same independent-set
+test on the selected old points is exact.
 There are $32,14,41,0$ final tests respectively, with no witness.
 
 For $r=1$ write $R=\{u\}$. In each omission fix a choice of five retained points.
@@ -1421,12 +1454,8 @@ and does not block any new point together with $u$. Every choice retaining $u$
 uses only good points of $F$, since the index blocked with $u$ could not
 belong to the secant pair. If $\ell=0$ at least fourteen distinct secants
 supply good points. If $\ell>0$, all fifteen points of $F$ are used and lie on
-distinct secants. For $\ell=1$ there is only one missed occurrence out of thirty,
-so at most one point is not good. For $\ell=2$ every point occurs twice and
-a point that is not good must lie on the secant joining the two omitted indices
-of those choices. Again at most one such point exists.
-In all cases fourteen good points on distinct secants exist, with at least four
-good points available through each index among all fifteen points.
+distinct secants. For $\ell=1$, a point that is not good can occur only in the single choice omitting $u$. It must therefore miss at least one of its two possible occurrences. Only one occurrence out of thirty is missed, so at most one point is not good. For $\ell=2$ every point occurs twice. A point that is not good must lie on the secant joining the two omitted indices of those choices. Again at most one such point exists.
+Thus fourteen good points on distinct secants exist. At each omission a choice retaining $u$ uses four good points, and one omitting $u$ uses five points of $F$ of which at least four are good. These four lie on distinct secants through the omitted index, since the other new endpoint of each secant remains.
 
 Thus \path{strict1.cpp} can choose $u$, enumerate fourteen good points on distinct
 secants and try any remaining secant cell as the last old point, including
@@ -1439,7 +1468,7 @@ tests at the leaves. None of the $6{,}510$ final tests in this last case succeed
 
 \begingroup
 \small
-\begin{thebibliography}{26}
+\begin{thebibliography}{28}
 \raggedright
 \setlength{\itemsep}{0.4pt}
 
@@ -1492,6 +1521,12 @@ A.~Flammenkamp,
 The No-Three-in-Line Problem (online archive and solution tables, updated December~14, 2026),
 \url{https://wwwhomes.uni-bielefeld.de/achim/no3in/readme.html}.
 
+\bibitem{froese}
+V.~Froese, I.~Kanj, A.~Nichterlein, and R.~Niedermeier,
+Finding points in general position,
+\emph{Internat. J. Comput. Geom. Appl.} \textbf{27} (2017), 277--296.
+\href{https://doi.org/10.1142/S021819591750008X}{doi:10.1142/S021819591750008X}.
+
 \bibitem{guykelly1968}
 R.~K.~Guy and P.~A.~Kelly,
 The no-three-in-line problem,
@@ -1528,7 +1563,13 @@ December~2026, \href{https://arxiv.org/abs/2612.12629v1}{\texttt{arXiv:2612.1262
 \bibitem{prellberg_cpsat}
 T.~Prellberg,
 Constraint satisfaction programming for the no-three-in-line problem,
-2026, \href{https://arxiv.org/abs/2602.07751v1}{\texttt{arXiv:2602.07751v1}}~[math.CO].
+\emph{J. Combin. Theory Ser. A} \textbf{225} (2027), 106244.
+\href{https://doi.org/10.1016/j.jcta.2026.106244}{doi:10.1016/j.jcta.2026.106244}.
+
+\bibitem{prellberg_checkerboard}
+T.~Prellberg,
+No-three-in-line sets on the checkerboard grid,
+2026, \href{https://arxiv.org/abs/2605.09215v2}{\texttt{arXiv:2605.09215v2}}~[math.CO].
 
 \bibitem{prellberg_ntil}
 T.~Prellberg,

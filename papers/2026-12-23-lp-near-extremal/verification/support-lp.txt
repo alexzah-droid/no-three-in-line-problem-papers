@@ -11,7 +11,7 @@
   [OK] D96  : n=96, N=184, sha=3de1d3a2ce2d, b_mean=8.67, b_max=18, |P2|=6, |P5|=774
   [OK] D98  : n=98, N=188, sha=f98cd676b119, b_mean=9.01, b_max=20, |P2|=12, |P5|=628
   [OK] Near-twin rotations verified: |P92 \ R_91(P92)| = 2, |D96 \ R_96(D96)| = 4
-  [OK] Exact symmetry groups verified for all 10 boards (Table 1)!
+  [OK] Exact symmetry groups verified for the original ten boards (Table 1)!
   [OK] Exact two-point secant counts verified on G_75: 6,417 (C148), 6,598 (F74_0), 6,680 (F74_1)!
 
 === SUITE 3: Support-Restricted LP Duals (10/10) & Exact Rational Saturation (10/10) ===

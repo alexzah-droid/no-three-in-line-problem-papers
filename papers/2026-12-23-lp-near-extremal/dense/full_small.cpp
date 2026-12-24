@@ -23,7 +23,7 @@ inline U mark(int x){return U(1)<<x;}
 inline Bit cell(int x){return Bit(1)<<x;}
 int n,N,H,goal,skip=0,limit=0;
 uint64_t raw=0,canon=0,leaves=0;
-int S[20],cols[10],holes[80],a[7];
+int S[20],rowCount[10],holes[80],a[7];
 Bit lines[100][100];
 M ban[80][80], doubled[80], through[80][20];
 U common[80][80];
@@ -232,17 +232,16 @@ void board(){
 }
 void old(int k,Bit forbid) {
     if(k==N){board();return;}
-    int row=k/2;
-    // Fill each row with two points. The column capacity forces
-    // equality in all columns at a complete placement.
+    int x=k/2;
+    // The first coordinate x indexes a geometric column. Each y has capacity two.
     for(int c=k%2?S[k-1]%n+1:0;c<n;c++) {
-        int p=row*n+c;
-        if(cols[c]>=2||(forbid&cell(p)))continue;
-        S[k]=p;cols[c]++;
+        int p=x*n+c;
+        if(rowCount[c]>=2||(forbid&cell(p)))continue;
+        S[k]=p;rowCount[c]++;
         Bit next=forbid;
         for(int j=0;j<k;j++)next|=lines[p][S[j]];
         old(k+1,next);
-        cols[c]--;
+        rowCount[c]--;
     }
 }
 int main(int argc,char**argv){
